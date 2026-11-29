@@ -188,11 +188,9 @@ com.google.android.accessibility.talkback.nikafocus.NikaGeminiVisual
 com.google.android.accessibility.talkback.nikafocus.NikaGeminiVisual
 .perform(service, 
 com.google.android.accessibility.talkback.nikafocus.NikaGeminiVisual
-.START));
 com.google.android.accessibility.talkback.nikafocus.NikaGeminiVisual
 .perform(service, 
 com.google.android.accessibility.talkback.nikafocus.NikaGeminiVisual
-.END_VALUE));
     addScriptTool(
         menu,
         R.id.inspect_item,
