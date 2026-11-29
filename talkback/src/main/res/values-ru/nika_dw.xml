@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_dw_title">Голосовой ввод: слова и знаки</string>
+    <string name="nika_dw_menu_summary">Слова, которые становятся знаками (точка, запятая), и свой словарь</string>
+    <string name="nika_dw_builtin">Встроенные слова (точка, запятая, вопросительный знак и другие)</string>
+    <string name="nika_dw_caps">Заглавная буква после точки</string>
+    <string name="nika_dw_words">Мой словарь</string>
+    <string name="nika_dw_list">Показать встроенные слова</string>
+    <string name="nika_dw_help">Одна строка: слово, разделитель и знак. Разделитель: тире с пробелами, знак «=» или стрелка. Пример: точка - . Ваши слова главнее встроенных. Чтобы добавить новую строку, нажмите Enter.</string>
+    <string name="nika_dw_empty">пусто</string>
+    <string name="nika_keys_debounce_title">Защита от двойного нажатия</string>
+    <string-array name="nika_keys_debounce_entries">
+        <item>Выключено</item>
+        <item>50 мс</item>
+        <item>100 мс</item>
+        <item>150 мс</item>
+        <item>250 мс</item>
+        <item>400 мс</item>
+    </string-array>
+</resources>

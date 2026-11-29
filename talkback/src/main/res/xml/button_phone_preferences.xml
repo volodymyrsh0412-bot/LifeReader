@@ -30,6 +30,13 @@
         android:summary="%s"
         android:entries="@array/nika_keys_multi_entries"
         android:entryValues="@array/nika_keys_multi_values" />
+  <ListPreference
+        android:key="nika_keys_debounce_ms"
+        android:defaultValue="100"
+        android:title="@string/nika_keys_debounce_title"
+        android:summary="%s"
+        android:entries="@array/nika_keys_debounce_entries"
+        android:entryValues="@array/nika_keys_debounce_values" />
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
         android:key="nika_keys_cat_d0"
         android:title="@string/nika_key_d0">

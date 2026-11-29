@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_dw_title">Voice typing: words and signs</string>
+    <string name="nika_dw_menu_summary">Words that become signs (comma, period) and your own list</string>
+    <string name="nika_dw_builtin">Built-in words (period, comma, question mark and others)</string>
+    <string name="nika_dw_caps">Capital letter after a period</string>
+    <string name="nika_dw_words">My list of words</string>
+    <string name="nika_dw_list">Show the built-in words</string>
+    <string name="nika_dw_help">One line is a word, a separator and a sign. Separator: a dash with spaces, = or an arrow. Example: period - . Your words win over the built-in ones. Press Enter to add a new line.</string>
+    <string name="nika_dw_empty">empty</string>
+    <string name="nika_keys_debounce_title">Protection from a double press</string>
+    <string-array name="nika_keys_debounce_entries">
+        <item>Off</item>
+        <item>50 ms</item>
+        <item>100 ms</item>
+        <item>150 ms</item>
+        <item>250 ms</item>
+        <item>400 ms</item>
+    </string-array>
+    <string-array name="nika_keys_debounce_values">
+        <item>0</item>
+        <item>50</item>
+        <item>100</item>
+        <item>150</item>
+        <item>250</item>
+        <item>400</item>
+    </string-array>
+</resources>

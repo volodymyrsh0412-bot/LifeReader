@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_dw_title">Галасавы ўвод: словы і знакі</string>
+    <string name="nika_dw_menu_summary">Словы, якія становяцца знакамі (кропка, коска), і свой слоўнік</string>
+    <string name="nika_dw_builtin">Убудаваныя словы (кропка, коска, пытальнік і іншыя)</string>
+    <string name="nika_dw_caps">Вялікая літара пасля кропкі</string>
+    <string name="nika_dw_words">Мой слоўнік</string>
+    <string name="nika_dw_list">Паказаць убудаваныя словы</string>
+    <string name="nika_dw_help">Адзін радок: слова, падзельнік і знак. Падзельнік: працяжнік з прабеламі, знак «=» або стрэлка. Прыклад: кропка - . Вашы словы важнейшыя за ўбудаваныя. Каб дадаць новы радок, націсніце Enter.</string>
+    <string name="nika_dw_empty">пуста</string>
+    <string name="nika_keys_debounce_title">Абарона ад падвойнага націску</string>
+    <string-array name="nika_keys_debounce_entries">
+        <item>Выключана</item>
+        <item>50 мс</item>
+        <item>100 мс</item>
+        <item>150 мс</item>
+        <item>250 мс</item>
+        <item>400 мс</item>
+    </string-array>
+</resources>

@@ -149,7 +149,7 @@ object NikaDictation {
     val s = minOf(a, b).coerceIn(0, old.length)
     val e = maxOf(a, b).coerceIn(0, old.length)
     val sep = if (s > 0 && !old[s - 1].isWhitespace()) " " else ""
-    val ins = sep + text
+    val ins = sep + NikaDictWords.apply(service, text)
     val args = Bundle()
     args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, old.substring(0, s) + ins + old.substring(e))
     if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) {

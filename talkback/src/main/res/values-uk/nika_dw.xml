@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_dw_title">Голосовий ввід: слова і знаки</string>
+    <string name="nika_dw_menu_summary">Слова, що стають знаками (крапка, кома), і свій словник</string>
+    <string name="nika_dw_builtin">Вбудовані слова (крапка, кома, знак питання та інші)</string>
+    <string name="nika_dw_caps">Велика літера після крапки</string>
+    <string name="nika_dw_words">Мій словник</string>
+    <string name="nika_dw_list">Показати вбудовані слова</string>
+    <string name="nika_dw_help">Один рядок: слово, розділювач і знак. Розділювач: тире з пробілами, знак «=» або стрілка. Приклад: крапка - . Ваші слова мають перевагу над вбудованими. Щоб додати новий рядок, натисніть Enter.</string>
+    <string name="nika_dw_empty">порожньо</string>
+    <string name="nika_keys_debounce_title">Захист від подвійного натискання</string>
+    <string-array name="nika_keys_debounce_entries">
+        <item>Вимкнено</item>
+        <item>50 мс</item>
+        <item>100 мс</item>
+        <item>150 мс</item>
+        <item>250 мс</item>
+        <item>400 мс</item>
+    </string-array>
+</resources>

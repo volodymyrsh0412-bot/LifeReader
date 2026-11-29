@@ -48,6 +48,7 @@ class NikaKeyActions(private val service: TalkBackService) {
     const val PREF_SKIP_EDIT = "nika_keys_skip_edit"
     const val PREF_HOLD_MS = "nika_keys_hold_ms"
     const val PREF_MULTI_MS = "nika_keys_multi_ms"
+    const val PREF_DEBOUNCE_MS = "nika_keys_debounce_ms"
     const val PREF_DEBUG = "nika_keys_debug"
     val TYPES = arrayOf("tap1", "hold", "tap2", "tap3")
 
@@ -62,6 +63,8 @@ class NikaKeyActions(private val service: TalkBackService) {
     var taps = 0
     var holdTask: Runnable? = null
     var tapTask: Runnable? = null
+    var lastDownAt = 0L
+    var ignoreUp = false
   }
 
   private val handler = Handler(Looper.getMainLooper())
@@ -274,6 +277,14 @@ class NikaKeyActions(private val service: TalkBackService) {
       if (event.repeatCount > 0) {
         return true
       }
+      val debounce = prefs.getString(PREF_DEBOUNCE_MS, "100")?.toLongOrNull() ?: 100L
+      val nowDown = android.os.SystemClock.uptimeMillis()
+      if (debounce > 0 && nowDown - state.lastDownAt < debounce) {
+        state.ignoreUp = true
+        return true
+      }
+      state.lastDownAt = nowDown
+      state.ignoreUp = false
       state.down = true
       state.held = false
       state.tapTask?.let { handler.removeCallbacks(it) }
@@ -296,6 +307,10 @@ class NikaKeyActions(private val service: TalkBackService) {
     if (event.action == KeyEvent.ACTION_UP) {
       state.holdTask?.let { handler.removeCallbacks(it) }
       state.holdTask = null
+      if (state.ignoreUp) {
+        state.ignoreUp = false
+        return true
+      }
       if (!state.down) {
         return true
       }

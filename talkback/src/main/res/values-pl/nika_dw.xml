@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_dw_title">Pisanie głosem: słowa i znaki</string>
+    <string name="nika_dw_menu_summary">Słowa zamieniane na znaki (kropka, przecinek) i własna lista</string>
+    <string name="nika_dw_builtin">Wbudowane słowa (kropka, przecinek, pytajnik i inne)</string>
+    <string name="nika_dw_caps">Wielka litera po kropce</string>
+    <string name="nika_dw_words">Moja lista słów</string>
+    <string name="nika_dw_list">Pokaż wbudowane słowa</string>
+    <string name="nika_dw_help">Jeden wiersz to słowo, separator i znak. Separator: myślnik ze spacjami, znak = lub strzałka. Przykład: kropka - . Twoje słowa mają pierwszeństwo. Aby dodać nowy wiersz, naciśnij Enter.</string>
+    <string name="nika_dw_empty">puste</string>
+    <string name="nika_keys_debounce_title">Ochrona przed podwójnym naciśnięciem</string>
+    <string-array name="nika_keys_debounce_entries">
+        <item>Wyłączone</item>
+        <item>50 ms</item>
+        <item>100 ms</item>
+        <item>150 ms</item>
+        <item>250 ms</item>
+        <item>400 ms</item>
+    </string-array>
+</resources>

@@ -137,6 +137,11 @@
         android:summary="@string/nika_nr_menu_summary"
         android:title="@string/nika_nr_title" />
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+        android:fragment="com.google.android.accessibility.talkback.preference.base.DictWordsFragment"
+        android:key="pref_nika_dict_words"
+        android:summary="@string/nika_dw_menu_summary"
+        android:title="@string/nika_dw_title" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:fragment="com.google.android.accessibility.talkback.preference.base.KeepAliveFragment"
         android:key="pref_nika_keepalive"
         android:summary="@string/nika_ka_menu_summary"
