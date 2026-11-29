@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_readnotifs">Read notifications</string>
+    <string name="nika_nr_menu_summary">Reads all notifications of the shade, from all apps</string>
+    <string name="nika_nr_title">Notification reading</string>
+    <string name="nika_nr_access">Notification access</string>
+    <string name="nika_nr_access_on">Allowed</string>
+    <string name="nika_nr_access_off">Not allowed. Tap to allow</string>
+    <string name="nika_nr_app">App name</string>
+    <string name="nika_nr_time">Time</string>
+    <string name="nika_nr_text">Text of the notification</string>
+    <string name="nika_nr_links">Read links as they are</string>
+    <string name="nika_nr_ongoing">Ongoing notifications</string>
+    <string name="nika_nr_apps">Skipped apps</string>
+    <string name="nika_nr_apps_count">Skipped: %1$d</string>
+    <string name="nika_nr_noaccess">Give Nika access to notifications, then run the action again</string>
+    <string name="nika_nr_wait">Getting notifications, wait</string>
+    <string name="nika_nr_none">No notifications</string>
+    <string name="nika_nr_count">Notifications: %1$d</string>
+    <string name="nika_nr_word_link">link</string>
+</resources>

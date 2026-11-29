@@ -93,7 +93,7 @@ object NikaNotificationFormat {
     val template = prefs.getString(PREF_TEMPLATE, "") ?: ""
     val noEmoji = prefs.getBoolean(PREF_NO_EMOJI, false)
     val maxWords = (prefs.getString(PREF_MAX_WORDS, "0") ?: "0").toIntOrNull() ?: 0
-    if (!app && !time && typeOn && head && text && template.isEmpty() && !noEmoji && maxWords <= 0) {
+    if (!app && !time && typeOn && head && text && template.isEmpty() && !noEmoji && maxWords <= 0 && !NikaNotifFilters.isOn(context)) {
       return defaultText
     }
     val bodyText: CharSequence? =
@@ -144,7 +144,7 @@ object NikaNotificationFormat {
       val words = out.split(" ").filter { it.isNotEmpty() }
       if (words.size > maxWords) out = words.take(maxWords).joinToString(" ")
     }
-    return out
+    return NikaNotifFilters.process(context, packageName?.toString(), out) ?: ""
   }
 
   private fun appLabel(context: Context, packageName: CharSequence?): CharSequence? {

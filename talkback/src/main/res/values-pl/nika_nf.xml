@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_nf_head">Filtry powiadomień</string>
+    <string name="nika_nf_dict">Słownik zamian (po jednej w wierszu: słowo=zamiana)</string>
+    <string name="nika_nf_block">Nie czytaj, jeśli tekst zawiera słowa (po przecinku)</string>
+    <string name="nika_nf_allow">Czytaj tylko jeśli tekst zawiera słowa (po przecinku)</string>
+    <string name="nika_nf_nolinks">Nie czytaj linków</string>
+    <string name="nika_nf_norepeat">Pomijaj powtarzające się części</string>
+    <string name="nika_np_head">Czytanie co jakiś czas</string>
+    <string name="nika_np_on">Czytaj nowe powiadomienia co jakiś czas</string>
+    <string name="nika_np_min">Jak często, minut</string>
+    <string name="nika_np_quiet_on">Godziny ciszy</string>
+    <string name="nika_np_quiet_from">Początek godzin ciszy (GG:MM)</string>
+    <string name="nika_np_quiet_to">Koniec godzin ciszy (GG:MM)</string>
+    <string name="nika_nf_empty">Pusto</string>
+    <string name="nika_act_repeatnotif">Powtórz ostatnie powiadomienie</string>
+</resources>

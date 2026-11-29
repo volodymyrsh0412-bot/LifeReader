@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_la_open">Відкрити посилання: %1$s</string>
+    <string name="nika_la_copy_link">Копіювати посилання: %1$s</string>
+    <string name="nika_la_call">Набрати номер %1$s</string>
+    <string name="nika_la_copy_number">Копіювати номер %1$s</string>
+    <string name="nika_la_copied">Скопійовано</string>
+    <string name="nika_la_none">У цьому елементі немає посилань і номерів</string>
+    <string name="nika_act_links">Посилання і номери</string>
+</resources>

@@ -1,0 +1,132 @@
+/*
+ * Copyright 2026 Nika contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not
+ * use this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ * License for the specific language governing permissions and limitations under
+ * the License.
+ */
+package com.google.android.accessibility.talkback.nikafocus
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.view.accessibility.AccessibilityNodeInfo
+import com.google.android.accessibility.talkback.R
+import com.google.android.accessibility.talkback.TalkBackService
+import com.google.android.accessibility.utils.NikaDiag
+import com.google.android.accessibility.utils.Performance
+import com.google.android.accessibility.utils.output.FeedbackItem
+import com.google.android.accessibility.utils.output.SpeechController
+
+/**
+ * Nika: links and phone numbers in the focused message (Telegram, Viber, WhatsApp and others) as
+ * items of the Nika menu: open a link, copy it, dial a number, copy it. Several of them are
+ * several items, so the person goes among them as in any menu.
+ */
+object NikaLinkActions {
+  const val VALUE = "nika_link_actions"
+  private const val MAX_ITEMS = 6
+  private val LINK =
+    Regex("((https?|viber|tg)://|www\\.|\\b(t\\.me|wa\\.me|youtu\\.be)/)[^\\s<>\"']+", RegexOption.IGNORE_CASE)
+  private val PHONE = Regex("(?<![\\d])\\+?\\d[\\d\\s().\\-]{5,17}\\d(?![\\d])")
+
+  class Entry(val title: String, private val action: () -> Unit) {
+    fun run() {
+      try {
+        action()
+      } catch (e: RuntimeException) {
+        NikaDiag.log("links", "failed: $e")
+      }
+    }
+  }
+
+  @JvmStatic fun isAction(value: String?): Boolean = value == VALUE
+
+  private fun texts(node: AccessibilityNodeInfo?, depth: Int, out: StringBuilder) {
+    if (node == null || depth > 3 || out.length > 4000) return
+    node.text?.let { out.append(it).append('\n') }
+    node.contentDescription?.let { out.append(it).append('\n') }
+    for (i in 0 until node.childCount) texts(node.getChild(i), depth + 1, out)
+  }
+
+  private fun clean(link: String): String = link.trimEnd('.', ',', ';', ':', ')', '!', '?')
+
+  /** The menu items for the links and numbers of the node. */
+  @JvmStatic
+  fun entries(service: TalkBackService, node: AccessibilityNodeInfo?): List<Entry> {
+    val result = ArrayList<Entry>()
+    try {
+      val sb = StringBuilder()
+      texts(node, 0, sb)
+      val text = sb.toString()
+      if (text.isBlank()) return result
+      val links = LINK.findAll(text).map { clean(it.value) }.distinct().take(MAX_ITEMS).toList()
+      for (l in links) {
+        result.add(Entry(service.getString(R.string.nika_la_open, l)) { open(service, l) })
+        result.add(Entry(service.getString(R.string.nika_la_copy_link, l)) { copy(service, l) })
+      }
+      val numbers =
+        PHONE.findAll(text)
+          .map { it.value.trim() }
+          .filter { n -> n.count { it.isDigit() } in 7..15 && links.none { it.contains(n) } }
+          .distinct()
+          .take(MAX_ITEMS)
+          .toList()
+      for (n in numbers) {
+        result.add(Entry(service.getString(R.string.nika_la_call, n)) { dial(service, n) })
+        result.add(Entry(service.getString(R.string.nika_la_copy_number, n)) { copy(service, n) })
+      }
+    } catch (e: RuntimeException) {
+      NikaDiag.log("links", "search failed: $e")
+    }
+    return result
+  }
+
+  /** The action for a gesture or a key: the first link is opened, or the first number is dialed. */
+  @JvmStatic
+  fun perform(service: TalkBackService): Boolean {
+    val list = entries(service, service.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY))
+    if (list.isEmpty()) {
+      say(service, service.getString(R.string.nika_la_none))
+    } else {
+      list[0].run()
+    }
+    return true
+  }
+
+  private fun open(service: TalkBackService, link: String) {
+    val url = if (link.contains("://")) link else "https://" + link
+    service.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+  }
+
+  private fun dial(service: TalkBackService, number: String) {
+    val n = number.filter { it.isDigit() || it == '+' }
+    service.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(n))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+  }
+
+  private fun copy(service: TalkBackService, text: String) {
+    val cm = service.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+    cm.setPrimaryClip(ClipData.newPlainText("nika", text))
+    say(service, service.getString(R.string.nika_la_copied))
+  }
+
+  private fun say(service: TalkBackService, text: String) {
+    service.speechController.speak(
+      text,
+      SpeechController.QUEUE_MODE_FLUSH_ALL,
+      FeedbackItem.FLAG_NO_HISTORY or FeedbackItem.FLAG_FORCE_FEEDBACK_ALL,
+      null,
+      Performance.EVENT_ID_UNTRACKED,
+    )
+  }
+}

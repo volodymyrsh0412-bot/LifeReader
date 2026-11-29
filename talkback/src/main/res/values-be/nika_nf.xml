@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_nf_head">Фільтры апавяшчэнняў</string>
+    <string name="nika_nf_dict">Слоўнік замен (па адной у радку: слова=замена)</string>
+    <string name="nika_nf_block">Не чытаць, калі ў тэксце ёсць словы (праз коску)</string>
+    <string name="nika_nf_allow">Чытаць толькі калі ў тэксце ёсць словы (праз коску)</string>
+    <string name="nika_nf_nolinks">Не чытаць спасылкі</string>
+    <string name="nika_nf_norepeat">Прапускаць паўторныя часткі</string>
+    <string name="nika_np_head">Чытанне праз пэўны час</string>
+    <string name="nika_np_on">Чытаць новыя апавяшчэнні праз пэўны час</string>
+    <string name="nika_np_min">Як часта, хвілін</string>
+    <string name="nika_np_quiet_on">Ціхія гадзіны</string>
+    <string name="nika_np_quiet_from">Пачатак ціхіх гадзін (ГГ:ХХ)</string>
+    <string name="nika_np_quiet_to">Канец ціхіх гадзін (ГГ:ХХ)</string>
+    <string name="nika_nf_empty">Пуста</string>
+    <string name="nika_act_repeatnotif">Паўтарыць апошняе апавяшчэнне</string>
+</resources>

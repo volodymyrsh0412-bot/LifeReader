@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_nf_head">Filters of notifications</string>
+    <string name="nika_nf_dict">Dictionary of replacements (one per line: word=replacement)</string>
+    <string name="nika_nf_block">Do not read if the text has these words (separated by commas)</string>
+    <string name="nika_nf_allow">Read only if the text has these words (separated by commas)</string>
+    <string name="nika_nf_nolinks">Do not read links</string>
+    <string name="nika_nf_norepeat">Skip repeated parts</string>
+    <string name="nika_np_head">Reading from time to time</string>
+    <string name="nika_np_on">Read new notifications from time to time</string>
+    <string name="nika_np_min">How often, minutes</string>
+    <string name="nika_np_quiet_on">Quiet hours</string>
+    <string name="nika_np_quiet_from">Quiet hours start (HH:MM)</string>
+    <string name="nika_np_quiet_to">Quiet hours end (HH:MM)</string>
+    <string name="nika_nf_empty">Empty</string>
+    <string name="nika_act_repeatnotif">Repeat the last notification</string>
+</resources>

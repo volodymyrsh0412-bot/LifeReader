@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_readnotifs">Czytaj powiadomienia</string>
+    <string name="nika_nr_menu_summary">Czyta wszystkie powiadomienia z paska od wszystkich aplikacji</string>
+    <string name="nika_nr_title">Czytanie powiadomień</string>
+    <string name="nika_nr_access">Dostęp do powiadomień</string>
+    <string name="nika_nr_access_on">Dozwolony</string>
+    <string name="nika_nr_access_off">Niedozwolony. Dotknij, aby zezwolić</string>
+    <string name="nika_nr_app">Nazwa aplikacji</string>
+    <string name="nika_nr_time">Czas</string>
+    <string name="nika_nr_text">Tekst powiadomienia</string>
+    <string name="nika_nr_links">Czytaj linki bez zmian</string>
+    <string name="nika_nr_ongoing">Powiadomienia stałe</string>
+    <string name="nika_nr_apps">Pomijane aplikacje</string>
+    <string name="nika_nr_apps_count">Pominięto: %1$d</string>
+    <string name="nika_nr_noaccess">Daj Nice dostęp do powiadomień i uruchom akcję ponownie</string>
+    <string name="nika_nr_wait">Pobieram powiadomienia, poczekaj</string>
+    <string name="nika_nr_none">Brak powiadomień</string>
+    <string name="nika_nr_count">Powiadomień: %1$d</string>
+    <string name="nika_nr_word_link">link</string>
+</resources>

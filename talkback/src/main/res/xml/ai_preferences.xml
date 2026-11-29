@@ -10,9 +10,4 @@
           android:name="script_id"
           android:value="ai-agent" />
   </com.google.android.accessibility.material.preference.AccessibilitySuitePreference>
-  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:fragment="com.google.android.accessibility.talkback.preference.base.GeminiSettingsFragment"
-        android:key="pref_nika_gemini_settings"
-        android:summary="@string/summary_pref_gemini_support_disabled"
-        android:title="@string/title_pref_gemini_settings" />
 </PreferenceScreen>

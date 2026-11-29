@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_readnotifs">Читать уведомления</string>
+    <string name="nika_nr_menu_summary">Читает все уведомления шторки от всех приложений</string>
+    <string name="nika_nr_title">Чтение уведомлений</string>
+    <string name="nika_nr_access">Доступ к уведомлениям</string>
+    <string name="nika_nr_access_on">Разрешён</string>
+    <string name="nika_nr_access_off">Не разрешён. Нажмите, чтобы разрешить</string>
+    <string name="nika_nr_app">Название приложения</string>
+    <string name="nika_nr_time">Время</string>
+    <string name="nika_nr_text">Текст уведомления</string>
+    <string name="nika_nr_links">Читать ссылки как есть</string>
+    <string name="nika_nr_ongoing">Постоянные уведомления</string>
+    <string name="nika_nr_apps">Пропускаемые приложения</string>
+    <string name="nika_nr_apps_count">Пропущено: %1$d</string>
+    <string name="nika_nr_noaccess">Дайте Нике доступ к уведомлениям и запустите действие ещё раз</string>
+    <string name="nika_nr_wait">Получаю уведомления, подождите</string>
+    <string name="nika_nr_none">Уведомлений нет</string>
+    <string name="nika_nr_count">Уведомлений: %1$d</string>
+    <string name="nika_nr_word_link">ссылка</string>
+</resources>

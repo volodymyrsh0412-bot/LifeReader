@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_readnotifs">Читати сповіщення</string>
+    <string name="nika_nr_menu_summary">Читає всі сповіщення шторки від усіх додатків</string>
+    <string name="nika_nr_title">Читання сповіщень</string>
+    <string name="nika_nr_access">Доступ до сповіщень</string>
+    <string name="nika_nr_access_on">Дозволено</string>
+    <string name="nika_nr_access_off">Не дозволено. Натисніть, щоб дозволити</string>
+    <string name="nika_nr_app">Назва додатка</string>
+    <string name="nika_nr_time">Час</string>
+    <string name="nika_nr_text">Текст сповіщення</string>
+    <string name="nika_nr_links">Читати посилання як є</string>
+    <string name="nika_nr_ongoing">Постійні сповіщення</string>
+    <string name="nika_nr_apps">Пропущені додатки</string>
+    <string name="nika_nr_apps_count">Пропущено: %1$d</string>
+    <string name="nika_nr_noaccess">Дайте Ніці доступ до сповіщень і запустіть дію ще раз</string>
+    <string name="nika_nr_wait">Отримую сповіщення, зачекайте</string>
+    <string name="nika_nr_none">Сповіщень немає</string>
+    <string name="nika_nr_count">Сповіщень: %1$d</string>
+    <string name="nika_nr_word_link">посилання</string>
+</resources>

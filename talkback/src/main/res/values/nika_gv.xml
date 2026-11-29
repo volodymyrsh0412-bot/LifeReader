@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nika_act_gem_visual">Gemini: visual helper (start / end)</string>
+    <string name="nika_act_gem_visual">Visual helper (start / end)</string>
     <string name="nika_gv_missing">Gemini is not installed. Install the Gemini app from Google Play.</string>
     <string name="nika_gv_starting">Starting the visual helper</string>
     <string name="nika_gv_started">Visual helper started</string>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_la_open">Адкрыць спасылку: %1$s</string>
+    <string name="nika_la_copy_link">Капіяваць спасылку: %1$s</string>
+    <string name="nika_la_call">Набраць нумар %1$s</string>
+    <string name="nika_la_copy_number">Капіяваць нумар %1$s</string>
+    <string name="nika_la_copied">Скапіявана</string>
+    <string name="nika_la_none">У гэтым элеменце няма спасылак і нумароў</string>
+    <string name="nika_act_links">Спасылкі і нумары</string>
+</resources>

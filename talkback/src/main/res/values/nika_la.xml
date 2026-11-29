@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_la_open">Open link: %1$s</string>
+    <string name="nika_la_copy_link">Copy link: %1$s</string>
+    <string name="nika_la_call">Dial number %1$s</string>
+    <string name="nika_la_copy_number">Copy number %1$s</string>
+    <string name="nika_la_copied">Copied</string>
+    <string name="nika_la_none">No links or numbers in this item</string>
+    <string name="nika_act_links">Links and numbers</string>
+</resources>

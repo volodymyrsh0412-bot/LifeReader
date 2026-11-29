@@ -25,6 +25,7 @@ object NikaExtraActions {
       "nika_dictate",
       "nika_read_notifs",
       "nika_link_actions",
+      "nika_repeat_notif",
     )
 
   @JvmStatic fun isExtra(value: String?): Boolean = value != null && VALUES.contains(value)

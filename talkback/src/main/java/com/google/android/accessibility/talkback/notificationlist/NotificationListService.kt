@@ -109,6 +109,7 @@ class NotificationListService : NotificationListenerService() {
     /** Connects the listener when Backtalk starts, if it is needed. */
     @JvmStatic
     fun onBacktalkStarted(context: Context) {
+      com.google.android.accessibility.talkback.nikafocus.NikaNotifPeriodic.start(context)
       if (instance == null && isNeeded(context) && NotificationList.isAccessGranted(context)) {
         rebind(context)
       }

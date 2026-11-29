@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_readnotifs">Чытаць апавяшчэнні</string>
+    <string name="nika_nr_menu_summary">Чытае ўсе апавяшчэнні шторкі ад усіх праграм</string>
+    <string name="nika_nr_title">Чытанне апавяшчэнняў</string>
+    <string name="nika_nr_access">Доступ да апавяшчэнняў</string>
+    <string name="nika_nr_access_on">Дазволена</string>
+    <string name="nika_nr_access_off">Не дазволена. Націсніце, каб дазволіць</string>
+    <string name="nika_nr_app">Назва праграмы</string>
+    <string name="nika_nr_time">Час</string>
+    <string name="nika_nr_text">Тэкст апавяшчэння</string>
+    <string name="nika_nr_links">Чытаць спасылкі як ёсць</string>
+    <string name="nika_nr_ongoing">Пастаянныя апавяшчэнні</string>
+    <string name="nika_nr_apps">Прапушчаныя праграмы</string>
+    <string name="nika_nr_apps_count">Прапушчана: %1$d</string>
+    <string name="nika_nr_noaccess">Дайце Ніцы доступ да апавяшчэнняў і запусціце дзеянне яшчэ раз</string>
+    <string name="nika_nr_wait">Атрымліваю апавяшчэнні, пачакайце</string>
+    <string name="nika_nr_none">Апавяшчэнняў няма</string>
+    <string name="nika_nr_count">Апавяшчэнняў: %1$d</string>
+    <string name="nika_nr_word_link">спасылка</string>
+</resources>
