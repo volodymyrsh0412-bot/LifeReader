@@ -65,6 +65,9 @@ class ScriptsFragment : ScriptInstallFragment() {
     screen.action(getString(R.string.script_import), getString(R.string.script_import_summary)) {
       openScript.launch(arrayOf("*/*"))
     }
+    screen.action(getString(R.string.nika_plugin_paste), getString(R.string.nika_plugin_paste_summary)) {
+      pasteScript()
+    }
     screen.item(Preference(requireContext()), getString(R.string.script_sources)) {
       fragment = ScriptSourcesFragment::class.java.name
     }
@@ -91,6 +94,20 @@ class ScriptsFragment : ScriptInstallFragment() {
         )
       }
     }
+  }
+
+  private fun pasteScript() {
+    val manager = requireContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+    val clip = manager.primaryClip
+    var text = ""
+    if (clip != null && clip.itemCount > 0) {
+      text = clip.getItemAt(0).coerceToText(requireContext()).toString()
+    }
+    if (!text.contains("manifest")) {
+      toast(getString(R.string.nika_plugin_paste_empty))
+      return
+    }
+    read { text.toByteArray(Charsets.UTF_8) }
   }
 
   private fun importScript(uri: Uri) {

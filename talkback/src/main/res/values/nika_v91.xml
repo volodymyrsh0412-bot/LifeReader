@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_plugin_paste">Install plugin from clipboard</string>
+  <string name="nika_plugin_paste_summary">Copy the plugin code, for example from a Telegram message, and tap here</string>
+  <string name="nika_plugin_paste_empty">The clipboard has no plugin code</string>
+</resources>

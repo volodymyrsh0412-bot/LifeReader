@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_plugin_paste">Усталяваць плагін з буфера абмену</string>
+  <string name="nika_plugin_paste_summary">Скапіруйце код плагіна, напрыклад з паведамлення ў Telegram, і націсніце тут</string>
+  <string name="nika_plugin_paste_empty">У буферы абмену няма кода плагіна</string>
+</resources>

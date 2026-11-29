@@ -97,7 +97,7 @@ object UpdateChecker {
         NEW_CHANNEL
       }
     val json = fetchRelease(context, channel) ?: throw IOException("GitHub has no $channel release: " + RELEASES_URL + channel)
-    return parseRelease(json, BuildConfig.COMMIT_COUNT, BuildConfig.COMMIT_HASH, apkName())
+    return parseRelease(json, BuildConfig.COMMIT_COUNT, BuildConfig.COMMIT_HASH, apkName())?.let { it.copy(changes = com.google.android.accessibility.talkback.nikafocus.NikaChangeLine.changes(context, it.changes)) }
   }
 
   /**

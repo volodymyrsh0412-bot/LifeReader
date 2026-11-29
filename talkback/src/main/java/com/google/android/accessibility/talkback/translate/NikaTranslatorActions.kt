@@ -33,6 +33,7 @@ object NikaTranslatorActions {
     listOf(
       Action("nika_tr_last", R.string.nika_act_tr_last),
       Action("nika_tr_focus", R.string.nika_act_tr_focus),
+      Action("nika_tr_selection", R.string.nika_act_tr_selection),
       Action("nika_tr_clipboard", R.string.nika_act_tr_clipboard),
       Action("nika_tr_screen", R.string.nika_act_tr_screen),
     )
@@ -51,6 +52,7 @@ object NikaTranslatorActions {
     when (value) {
       "nika_tr_last" -> translator.translateLastSpoken()
       "nika_tr_focus" -> translator.translateFocus()
+      "nika_tr_selection" -> translator.translateSelection()
       "nika_tr_clipboard" -> translator.translateClipboard()
       "nika_tr_screen" -> translator.translateScreen()
       else -> return false

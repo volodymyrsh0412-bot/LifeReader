@@ -28,7 +28,7 @@ for rec in raw.split("\x1e"):
     if mode != "smartkey" and app == "smartkey":
         continue
     uk = ""
-    if re.search("[\u0456\u0457\u0454\u0491\u0406\u0407\u0404\u0490]", subject):
+    if re.search("[\u0456\u0457\u0454\u0491\u0406\u0407\u0404\u0490]", subject) or (ru and re.search("[\u0400-\u04FF]", subject)):
         uk = subject
     elif re.search("[\u0400-\u04FF]", subject):
         if not ru:

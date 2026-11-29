@@ -25,6 +25,17 @@ object NikaChangeLine {
   // Old lines that still use the old names of the app are hidden.
   private val OLD_NAME = Regex("Нік(?![а-яіїєґ])|Ник(?![а-я])")
 
+  /**
+   * The change of the newest version only, in the language of the phone. The lines of the release notes
+   * have the three texts divided by two paragraph signs. Empty when there is no text in that language.
+   */
+  @JvmStatic
+  fun changes(context: Context, lines: List<String>): List<String> {
+    val first = lines.firstOrNull() ?: return emptyList()
+    val text = pick(context, first.replace("\u00A7\u00A7", "\t"))
+    return if (text.length > 1) listOf(text) else emptyList()
+  }
+
   /** The text of the language of the phone only; an empty string when there is no text in that language. */
   @JvmStatic
   fun pick(context: Context, line: String): String {

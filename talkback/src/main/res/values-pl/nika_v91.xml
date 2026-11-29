@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_plugin_paste">Zainstaluj wtyczkę ze schowka</string>
+  <string name="nika_plugin_paste_summary">Skopiuj kod wtyczki, na przykład z wiadomości w Telegramie, i naciśnij tutaj</string>
+  <string name="nika_plugin_paste_empty">W schowku nie ma kodu wtyczki</string>
+</resources>

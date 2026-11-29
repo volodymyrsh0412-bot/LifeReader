@@ -121,6 +121,35 @@ class NikaTranslator private constructor(private val service: TalkBackService) {
     start(text)
   }
 
+  fun translateSelection() {
+    val text = selectedText()
+    if (text.isNullOrBlank()) {
+      say(service.getString(R.string.nika_tr_no_selection), true)
+      return
+    }
+    start(text)
+  }
+
+  private fun selectedText(): String? {
+    return try {
+      val root = service.rootInActiveWindow ?: return null
+      val node =
+        root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+          ?: root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
+          ?: return null
+      val own = node.text?.toString() ?: return null
+      val selStart = node.textSelectionStart
+      val selEnd = node.textSelectionEnd
+      if (selStart >= 0 && selEnd > selStart && selEnd <= own.length) {
+        own.substring(selStart, selEnd)
+      } else {
+        null
+      }
+    } catch (e: RuntimeException) {
+      null
+    }
+  }
+
   fun translateClipboard() {
     val text =
       try {

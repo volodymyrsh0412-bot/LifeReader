@@ -131,9 +131,7 @@ jobs:
             echo "build: $count"
             echo
             # %H cut to 7 characters, since %h can be longer when a short hash is ambiguous.
-            git log -n 50 --format='%H %s' HEAD | while IFS= read -r line; do
-              echo "- ${line:0:7} ${line:41}"
-            done
+            python3 .github/nika_notes.py nika
           } > release-notes.md
           # The phone build is backtalk.apk, which the updater on phones looks for, the watch build
           # is backtalk-wear.apk, which the updater on watches looks for, and the phone build

@@ -4,7 +4,7 @@
 export const manifest = {
   "id": "ai-agent",
   "name": "Nika AI",
-  "version": "1.4",
+  "version": "1.5",
   "author": "Nika",
   "description": "Виконує задачу на телефоні: ШІ читає екран і по одній дії натискає, вводить текст, прокручує й відкриває програми. Перед кожною дією питає підтвердження. Працює з Claude, Gemini, GPT, Grok, DeepSeek, Mistral, Groq, OpenRouter, власним сервісом і Vivo. Потрібен ключ вибраного сервісу.",
   "permissions": [
@@ -14,7 +14,8 @@ export const manifest = {
     "system",
     "speech",
     "network",
-    "dialogs"
+    "dialogs",
+    "clipboard"
   ],
   "commands": [
     {
@@ -33,6 +34,11 @@ export const manifest = {
       "id": "agentStop",
       "title": "Примусово зупинити агента",
       "gesture": "threeFingerTapAndHold",
+      "menu": true
+    },
+    {
+      "id": "createPlugin",
+      "title": "Створити плагін з опису",
       "menu": true
     }
   ],
@@ -397,6 +403,7 @@ const say = (text, interrupt) => {
 const T = (text) => { try { return backtalk._(text); } catch (e) { return text; } };
 
 const state = { running: false, stop: false, plan: '', log: [], voice: false, gen: 0 };
+let tokenBoost = false;
 
 // ---------------------------------------------------------------- читання екрана
 async function readScreen(limit) {
@@ -531,7 +538,7 @@ const PROVIDERS = {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
-        model: setting('claudeModel', DEFAULT_MODELS.claude), max_tokens: 1500, system,
+        model: setting('claudeModel', DEFAULT_MODELS.claude), max_tokens: tokenBoost ? 8000 : 1500, system,
         messages: [{ role: 'user', content: user }],
       }),
     }, 'Claude');
@@ -610,7 +617,7 @@ const PROVIDERS = {
         sessionId: uuid(),
         provider: 'vivo',
         messages: [{ role: 'user', content: system + '\n\n' + user, contentType: 'text' }],
-        extra: { temperature: 0, max_tokens: 1024 },
+        extra: { temperature: 0, max_tokens: tokenBoost ? 4000 : 1024 },
       }),
     }, 'Vivo');
     if (data.code !== undefined && data.code !== 0) throw new Error('Vivo: ' + (data.msg || 'невідома помилка') + ' (код ' + data.code + ')');
@@ -1007,6 +1014,123 @@ async function startAgent(byVoice) {
     }
   }
 }
+
+// ---------------------------------------------------------------- створення плагінів
+const P = (uk, ru, en) => (LANG === 'ru' ? ru : LANG === 'en' ? en : uk);
+const PLUGIN_PROMPT = [
+  'You write plugins for the Android screen reader Nika. A plugin is ONE JavaScript file that runs in QuickJS (modern JavaScript, async and await work). It has no require, no file system and no Java classes: everything goes through the global object "backtalk".',
+  'The file MUST start with: export const manifest = { ... };  The manifest holds only plain values (strings, numbers, booleans, arrays, objects): no variables, no function calls, no template strings with expressions.',
+  'Manifest fields: id (required, lowercase letters, digits, dots, dashes, underscores, starts with a letter or digit), name (required), author (required, write "Nika user"), version (text, "1.0"), description (one or two sentences), apps (optional list of package names; leave it out for a plugin that works in every app), permissions (list), commands (list), settings (optional list).',
+  'Permissions, ask only for what is needed: screen (read the screen, the focused item, the app in front), actions (click, type, scroll), speech (backtalk.speak, changing what is spoken), input (commands, gestures), network (fetch, https only), clipboard, system (back, home, notifications, openApp), notifications (the onNotification hook), dialogs (backtalk.ui).',
+  'Commands: { id: "name", title: "Title", menu: true }. Every command must have menu: true so the user can start it from the Nika menu; a gesture can be added with gesture: "twoFingerTap" (optional). Handle it with backtalk.onCommand("name", (event) => { ... }); event.node is the focused item. A plugin with commands needs the input permission.',
+  'API: backtalk.speak(text, { interrupt: true }); backtalk.onAppEnter((info) => ...) with info = { package, activity, window }; backtalk.onFocus((node, text) => ...) may return a text to say instead; backtalk.onNotification((info, text) => ...) with info = { package, title, text }, may return a text or false for silence; backtalk.screen.focused(), backtalk.screen.root(), backtalk.screen.find({ textContains: "..." }), backtalk.screen.findAll(query, limit); an item has text, contentDescription, id, className, clickable, editable, parent, children and the methods click(), longClick(), setText(text), focus(); backtalk.storage.get(key, fallback), backtalk.storage.set(key, value); backtalk.settings.get(key); await backtalk.ui.prompt(title, { hint }) gives text or null; await backtalk.ui.confirm(message) gives true or false; await backtalk.ui.alert(message); await backtalk.ui.choose(title, options); backtalk.clipboard.get(), backtalk.clipboard.set(text); backtalk.system.openApp(packageName), back(), home(), notifications(); fetch(url, { method, headers, body }) with https only, response.json() and response.text(); setTimeout, setInterval; backtalk.playTone(frequency, ms); backtalk.vibrate(ms).',
+  'Settings, optional: { key: "name", type: "switch" | "text" | "number" | "list", title: "Title", default: value }. A script can only read them with backtalk.settings.get(key).',
+  'Rules for the code: keep it short and simple; wrap risky calls in try/catch and say the error with backtalk.speak; never ask for or store passwords; never send the screen or the user data over the network unless the user asked for exactly that.',
+  'Write the names, titles, descriptions and spoken texts of the plugin in the language of the user request.',
+  'Answer ONLY with one JSON object, no other text, no code fences: {"code": "<the whole JavaScript file as one JSON string>", "note": "<one short sentence in the language of the user request: what the plugin does>"}',
+].join('\n');
+
+function extractPlugin(text) {
+  const body = String(text || '').replace(/```(?:json|javascript|js)?/gi, ' ').trim();
+  for (let i = 0; i < body.length; i += 1) {
+    if (body[i] !== '{') continue;
+    const chunk = balancedAt(body, i);
+    if (!chunk) continue;
+    const parsed = tryParse(chunk);
+    if (parsed && typeof parsed.code === 'string' && parsed.code.indexOf('manifest') >= 0) {
+      return { code: parsed.code.trim(), note: typeof parsed.note === 'string' ? parsed.note.trim() : '' };
+    }
+  }
+  const at = body.indexOf('export const manifest');
+  if (at >= 0) return { code: body.slice(at).trim(), note: '' };
+  return null;
+}
+
+function pluginFacts(code) {
+  const pick = (key) => {
+    const m = new RegExp(key + '\\s*:\\s*[\'"]([^\'"]*)[\'"]').exec(code);
+    return m ? m[1] : '';
+  };
+  const perms = /permissions\s*:\s*\[([^\]]*)\]/.exec(code);
+  return {
+    name: pick('name'),
+    description: pick('description'),
+    permissions: perms ? perms[1].replace(/['"\s]/g, '').split(',').filter(Boolean) : [],
+  };
+}
+
+const PERMISSION_TEXTS = {
+  screen: ['читати екран', 'читать экран', 'read the screen'],
+  actions: ['натискати, вводити текст і прокручувати', 'нажимать, вводить текст и прокручивать', 'click, type and scroll'],
+  speech: ['говорити і змінювати те, що вимовляється', 'говорить и менять то, что произносится', 'speak and change what is spoken'],
+  input: ['команди, жести і пункти меню', 'команды, жесты и пункты меню', 'commands, gestures and menu items'],
+  network: ['ходити в інтернет', 'ходить в интернет', 'use the internet'],
+  clipboard: ['буфер обміну', 'буфер обмена', 'the clipboard'],
+  system: ['системні дії: назад, додому, відкрити додаток', 'системные действия: назад, домой, открыть приложение', 'system actions: back, home, open an app'],
+  notifications: ['читати сповіщення', 'читать уведомления', 'read notifications'],
+  events: ['бачити всі події екрана', 'видеть все события экрана', 'see all screen events'],
+  passwords: ['бачити текст паролів', 'видеть текст паролей', 'see password text'],
+  dialogs: ['показувати вікна', 'показывать окна', 'show dialogs'],
+};
+
+async function askPluginWish(byVoice) {
+  if (byVoice && voiceAvailable()) {
+    try {
+      const heard = await listen(P('Слухаю, який плагін створити', 'Слушаю, какой плагин создать', 'Listening, which plugin to create'), 20);
+      if (heard) return heard;
+    } catch (e) { /* далі текстом */ }
+  }
+  const typed = await backtalk.ui.prompt(P('Який плагін створити?', 'Какой плагин создать?', 'Which plugin to create?'),
+    { hint: P('Опишіть своїми словами, що він має робити', 'Опишите своими словами, что он должен делать', 'Describe in your words what it should do') });
+  await sleep(400);
+  return typed;
+}
+
+let pluginBusy = false;
+async function createPlugin(byVoice) {
+  if (pluginBusy) { say(P('Плагін уже створюється', 'Плагин уже создаётся', 'A plugin is already being created')); return; }
+  pluginBusy = true;
+  try {
+    const wish = await askPluginWish(byVoice);
+    if (!wish || !String(wish).trim()) return;
+    say(P('Створюю плагін, це може тривати до хвилини', 'Создаю плагин, это может занять до минуты', 'Creating the plugin, it may take up to a minute'));
+    let reply;
+    tokenBoost = true;
+    try {
+      reply = await askModel(PLUGIN_PROMPT, 'User request: ' + String(wish).trim());
+    } finally {
+      tokenBoost = false;
+    }
+    const made = extractPlugin(reply);
+    if (!made || made.code.indexOf('export const manifest') < 0) {
+      say(P('Не вдалося створити плагін: відповідь не схожа на плагін. Спробуйте описати простіше', 'Не удалось создать плагин: ответ не похож на плагин. Попробуйте описать проще', 'Could not create the plugin: the answer is not a plugin. Try a simpler description'));
+      return;
+    }
+    const facts = pluginFacts(made.code);
+    const col = LANG === 'ru' ? 1 : LANG === 'en' ? 2 : 0;
+    const permLines = facts.permissions.map((p) => '- ' + (PERMISSION_TEXTS[p] ? PERMISSION_TEXTS[p][col] : p));
+    const message = [
+      facts.name ? P('Назва: ', 'Название: ', 'Name: ') + facts.name : '',
+      made.note || facts.description,
+      permLines.length ? P('Плагін просить дозволи:', 'Плагин просит разрешения:', 'The plugin asks for:') + '\n' + permLines.join('\n') : P('Плагін не просить дозволів', 'Плагин не просит разрешений', 'The plugin asks for no permissions'),
+      P('Скопіювати код у буфер обміну? Потім у налаштуваннях відкрийте «Скрипти» і натисніть «Встановити плагін з буфера обміну»; там ще раз покажуть дозволи.',
+        'Скопировать код в буфер обмена? Потом в настройках откройте «Скрипты» и нажмите «Установить плагин из буфера обмена»; там ещё раз покажут разрешения.',
+        'Copy the code to the clipboard? Then in the settings open Scripts and choose "Install plugin from clipboard"; the permissions are shown again there.'),
+    ].filter(Boolean).join('\n\n');
+    const ok = await backtalk.ui.confirm(message, { title: P('Плагін створено', 'Плагин создан', 'Plugin created') });
+    if (!ok) { say(P('Скасовано', 'Отменено', 'Cancelled')); return; }
+    backtalk.clipboard.set(made.code);
+    say(P('Код плагіна скопійовано. Відкрийте налаштування, Скрипти, Встановити плагін з буфера обміну',
+      'Код плагина скопирован. Откройте настройки, Скрипты, Установить плагин из буфера обмена',
+      'The plugin code is copied. Open settings, Scripts, Install plugin from clipboard'));
+  } catch (e) {
+    say(P('Не вдалося створити плагін: ', 'Не удалось создать плагин: ', 'Could not create the plugin: ') + (e && e.message ? e.message : e));
+    console.error(e && e.stack ? e.stack : String(e));
+  } finally {
+    pluginBusy = false;
+  }
+}
+backtalk.onCommand('createPlugin', () => { setTimeout(() => createPlugin(false), 0); });
 
 const toggle = (byVoice) => {
   if (state.running) {
