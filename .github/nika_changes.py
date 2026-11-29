@@ -1,4 +1,4 @@
-# Nika: writes the list of changes for the screen "What is new".
+# Nika: writes the change of the newest version for the screen "What is new".
 # A commit message: the first line is the Ukrainian text, then optional lines "ru: ...", "en: ...", "app: smartkey".
 import re
 import subprocess
@@ -36,9 +36,8 @@ for rec in raw.split("\x1e"):
     if not (uk or ru or en):
         continue
     entry = "\t".join([uk, ru, en])
-    if entry not in out:
-        out.append(entry)
-    if len(out) >= 25:
-        break
+    # Only the newest change is shown: the older ones are not kept.
+    out.append(entry)
+    break
 with open("talkback/src/main/assets/nika_changes.txt", "w", encoding="utf-8") as f:
     f.write("\n".join(out) + "\n")

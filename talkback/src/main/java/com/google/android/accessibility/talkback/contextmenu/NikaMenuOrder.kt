@@ -122,7 +122,9 @@ object NikaMenuOrder {
     val title = item.title?.toString() ?: ""
     return try {
       val id = item.itemId
-      if (id > 0) "i:" + context.resources.getResourceEntryName(id) else "t:$title"
+      val name = if (id > 0) context.resources.getResourceEntryName(id) else ""
+      // Commands of scripts share one id, so each of them is known by its title.
+      if (id > 0 && name != "script_command") "i:$name" else "t:$title"
     } catch (e: Exception) {
       "t:$title"
     }
@@ -156,7 +158,11 @@ object NikaMenuOrder {
   fun listForScreen(context: Context): List<Pair<String, String>> {
     val order = load(context, ORDER_KEY)
     val titles = loadTitles(context)
-    val deleted = load(context, DELETED_KEY).toHashSet()
+    val old = "i:script_command"
+    if (order.remove(old)) save(context, ORDER_KEY, order)
+    val gone = load(context, DELETED_KEY)
+    if (gone.remove(old)) save(context, DELETED_KEY, gone)
+    val deleted = gone.toHashSet()
     if (order.removeAll { deleted.contains(it) }) save(context, ORDER_KEY, order)
     var changed = false
     for ((key, title) in switchedOn(context)) {

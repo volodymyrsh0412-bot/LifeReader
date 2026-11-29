@@ -117,11 +117,6 @@
         android:summary="@string/nika_gv_app_menu_summary"
         android:title="@string/nika_gv_app_title" />
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:fragment="com.google.android.accessibility.talkback.preference.base.ReadNotifsFragment"
-        android:key="pref_nika_read_notifs"
-        android:summary="@string/nika_nr_menu_summary"
-        android:title="@string/nika_nr_title" />
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:fragment="com.google.android.accessibility.talkback.preference.base.DiagnosticsFragment"
         android:key="pref_nika_diag"
         android:summary="@string/nika_diag_summary"
@@ -136,6 +131,11 @@
         android:key="pref_nika_translator"
         android:summary="@string/nika_tr_summary"
         android:title="@string/nika_tr_title" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+        android:fragment="com.google.android.accessibility.talkback.preference.base.ReadNotifsFragment"
+        android:key="pref_nika_read_notifs"
+        android:summary="@string/nika_nr_menu_summary"
+        android:title="@string/nika_nr_title" />
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:fragment="com.google.android.accessibility.talkback.preference.base.KeepAliveFragment"
         android:key="pref_nika_keepalive"

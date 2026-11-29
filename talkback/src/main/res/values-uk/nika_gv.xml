@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="nika_act_gem_visual">Візуальний помічник (почати / завершити)</string>
+    <string name="nika_act_gem_visual">Візуальний помічник</string>
     <string name="nika_gv_missing">Gemini не встановлено. Встановіть застосунок Gemini з Google Play.</string>
     <string name="nika_gv_starting">Запускаю візуального помічника</string>
     <string name="nika_gv_started">Візуального помічника запущено</string>
