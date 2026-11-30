@@ -36,4 +36,36 @@
     <EditTextPreference android:key="nika_tr_nvdacn_pass" android:title="@string/nika_tr_nvdacn_pass_title" />
     <EditTextPreference android:key="nika_tr_vivo_model" android:title="@string/nika_tr_vivo_model_title" />
   </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory android:key="nika_ocr_cat" android:title="@string/nika_ocr_engine_title">
+    <ListPreference android:key="nika_ocr_engine" android:defaultValue="ai" android:title="@string/nika_ocr_engine_title" android:summary="%s" android:entries="@array/nika_ocr_engine_entries" android:entryValues="@array/nika_ocr_engine_values" />
+  </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory android:key="nika_tr_cat_links" android:title="@string/nika_tr_cat_links">
+    <Preference android:key="nika_tr_link_claude" android:title="@string/nika_tr_link_claude">
+      <intent android:action="android.intent.action.VIEW" android:data="https://console.anthropic.com/settings/keys" />
+    </Preference>
+    <Preference android:key="nika_tr_link_gemini" android:title="@string/nika_tr_link_gemini">
+      <intent android:action="android.intent.action.VIEW" android:data="https://aistudio.google.com/apikey" />
+    </Preference>
+    <Preference android:key="nika_tr_link_openai" android:title="@string/nika_tr_link_openai">
+      <intent android:action="android.intent.action.VIEW" android:data="https://platform.openai.com/api-keys" />
+    </Preference>
+    <Preference android:key="nika_tr_link_grok" android:title="@string/nika_tr_link_grok">
+      <intent android:action="android.intent.action.VIEW" android:data="https://console.x.ai" />
+    </Preference>
+    <Preference android:key="nika_tr_link_deepseek" android:title="@string/nika_tr_link_deepseek">
+      <intent android:action="android.intent.action.VIEW" android:data="https://platform.deepseek.com/api_keys" />
+    </Preference>
+    <Preference android:key="nika_tr_link_mistral" android:title="@string/nika_tr_link_mistral">
+      <intent android:action="android.intent.action.VIEW" android:data="https://console.mistral.ai/api-keys" />
+    </Preference>
+    <Preference android:key="nika_tr_link_groq" android:title="@string/nika_tr_link_groq">
+      <intent android:action="android.intent.action.VIEW" android:data="https://console.groq.com/keys" />
+    </Preference>
+    <Preference android:key="nika_tr_link_openrouter" android:title="@string/nika_tr_link_openrouter">
+      <intent android:action="android.intent.action.VIEW" android:data="https://openrouter.ai/keys" />
+    </Preference>
+    <Preference android:key="nika_tr_link_nvdacn" android:title="@string/nika_tr_link_nvdacn">
+      <intent android:action="android.intent.action.VIEW" android:data="https://nvdacn.com" />
+    </Preference>
+  </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
 </PreferenceScreen>

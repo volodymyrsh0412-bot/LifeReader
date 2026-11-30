@@ -4,7 +4,8 @@ plugins {
 
 apply from: "../shared.gradle"
 
-dependencies {
+dependencies {
+    implementation 'cz.adaptech.tesseract4android:tesseract4android:4.7.0'
     implementation project(':proguard')
     implementation project(':utils')
     implementation project(':brailleime')

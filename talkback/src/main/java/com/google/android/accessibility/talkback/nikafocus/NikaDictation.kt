@@ -104,6 +104,15 @@ object NikaDictation {
           .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
       val lang = NikaVoiceCmds.language(service)
       if (lang.isNotBlank()) intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+      val silence =
+        (com.google.android.accessibility.utils.SharedPreferencesUtils.getSharedPreferences(service)
+          .getString("nika_dict_silence", "0")
+          ?.toLongOrNull() ?: 0L) * 1000L
+      if (silence > 0L) {
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, silence)
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, silence)
+        intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, silence)
+      }
       started = true
       r.startListening(intent)
     } catch (e: RuntimeException) {

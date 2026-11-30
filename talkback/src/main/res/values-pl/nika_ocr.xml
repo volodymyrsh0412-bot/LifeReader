@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_ocr_screen">Odczytaj tekst na ekranie jako obraz (OCR)</string>
+    <string name="nika_act_ocr_focus">Odczytaj tekst elementu w fokusie jako obraz (OCR)</string>
+    <string name="nika_ocr_working">Rozpoznaję</string>
+    <string name="nika_ocr_downloading">Pobieram języki rozpoznawania, jednorazowo. Proszę czekać.</string>
+    <string name="nika_ocr_nothing">Nie znaleziono tekstu</string>
+    <string name="nika_ocr_fail">Nie udało się rozpoznać</string>
+    <string name="nika_ocr_noapi">To wymaga Androida 11 lub nowszego</string>
+    <string name="nika_ocr_no_key">Brak klucza Gemini. Dodaj go w ustawieniach tłumacza lub agenta AI.</string>
+    <string name="nika_ocr_noengine">Rozpoznawania offline nie ma w tej wersji</string>
+    <string name="nika_ocr_engine_title">Rozpoznawanie tekstu (OCR) na obrazach</string>
+    <string name="nika_dict_silence_title">Cisza przed zatrzymaniem pisania głosem</string>
+    <string name="nika_tr_cat_links">Gdzie dostać klucz</string>
+    <string name="nika_tr_link_nvdacn">Pobierz login i hasło: NVDACN (Vivo, Blue Vision)</string>
+    <string name="nika_tr_link_claude">Pobierz klucz: Claude</string>
+    <string name="nika_tr_link_gemini">Pobierz klucz: Gemini</string>
+    <string name="nika_tr_link_openai">Pobierz klucz: OpenAI</string>
+    <string name="nika_tr_link_grok">Pobierz klucz: Grok</string>
+    <string name="nika_tr_link_deepseek">Pobierz klucz: DeepSeek</string>
+    <string name="nika_tr_link_mistral">Pobierz klucz: Mistral</string>
+    <string name="nika_tr_link_groq">Pobierz klucz: Groq</string>
+    <string name="nika_tr_link_openrouter">Pobierz klucz: OpenRouter</string>
+    <string-array name="nika_ocr_engine_entries">
+        <item>Przez AI (Gemini, wymaga internetu)</item>
+        <item>Offline (Tesseract)</item>
+    </string-array>
+    <string-array name="nika_ocr_engine_values">
+        <item>ai</item>
+        <item>offline</item>
+    </string-array>
+    <string-array name="nika_dict_silence_entries">
+        <item>Standardowa</item>
+        <item>10 sekund</item>
+        <item>20 sekund</item>
+        <item>30 sekund</item>
+    </string-array>
+    <string-array name="nika_dict_silence_values">
+        <item>0</item>
+        <item>10</item>
+        <item>20</item>
+        <item>30</item>
+    </string-array>
+</resources>

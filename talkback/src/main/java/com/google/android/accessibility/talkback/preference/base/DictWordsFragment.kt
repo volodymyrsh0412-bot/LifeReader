@@ -43,6 +43,19 @@ class DictWordsFragment : TalkbackBaseFragment(R.xml.dictation_words_preferences
     val ctx = context ?: return
     val group: PreferenceGroup = preferenceScreen ?: return
     group.removeAll()
+    val silence = androidx.preference.ListPreference(ctx)
+    silence.key = "nika_dict_silence"
+    silence.title = getString(R.string.nika_dict_silence_title)
+    silence.entries = resources.getStringArray(R.array.nika_dict_silence_entries)
+    silence.entryValues = resources.getStringArray(R.array.nika_dict_silence_values)
+    silence.isPersistent = false
+    silence.value = SharedPreferencesUtils.getSharedPreferences(ctx).getString("nika_dict_silence", "0")
+    silence.summary = "%s"
+    silence.setOnPreferenceChangeListener { _, value ->
+      SharedPreferencesUtils.getSharedPreferences(ctx).edit().putString("nika_dict_silence", value as String).apply()
+      true
+    }
+    group.addPreference(silence)
     switch(group, NikaDictWords.PREF_BUILTIN, true, R.string.nika_dw_builtin)
     switch(group, NikaDictWords.PREF_CAPS, true, R.string.nika_dw_caps)
     val prefs = SharedPreferencesUtils.getSharedPreferences(ctx)

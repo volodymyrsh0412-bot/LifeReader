@@ -12,3 +12,6 @@
 
 # LiteRT-LM's native library calls back into its Java classes by name, and it has no rules.
 -keep class com.google.ai.edge.litertlm.** { *; }
+
+# Tesseract (offline OCR) is called by name.
+-keep class com.googlecode.tesseract.android.** { *; }

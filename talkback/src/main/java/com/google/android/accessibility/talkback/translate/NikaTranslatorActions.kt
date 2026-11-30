@@ -36,6 +36,8 @@ object NikaTranslatorActions {
       Action("nika_tr_selection", R.string.nika_act_tr_selection),
       Action("nika_tr_clipboard", R.string.nika_act_tr_clipboard),
       Action("nika_tr_screen", R.string.nika_act_tr_screen),
+      Action("nika_ocr_screen", R.string.nika_act_ocr_screen),
+      Action("nika_ocr_focus", R.string.nika_act_ocr_focus),
     )
 
   private fun find(value: String?): Action? = ACTIONS.firstOrNull { it.value == value }
@@ -55,6 +57,7 @@ object NikaTranslatorActions {
       "nika_tr_selection" -> translator.translateSelection()
       "nika_tr_clipboard" -> translator.translateClipboard()
       "nika_tr_screen" -> translator.translateScreen()
+      "nika_ocr_screen", "nika_ocr_focus" -> return com.google.android.accessibility.talkback.nikafocus.NikaOcr.perform(service, value)
       else -> return false
     }
     return true
