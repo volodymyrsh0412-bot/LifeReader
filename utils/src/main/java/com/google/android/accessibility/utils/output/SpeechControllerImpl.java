@@ -1221,6 +1221,11 @@ public class SpeechControllerImpl implements SpeechController {
       return;
     }
 
+    if (NikaAutoTranslate.intercept(
+        this, mContext, text, earcons, haptics, queueMode, flags, utteranceGroup, speechParams, nonSpeechParams,
+        startAction, rangeStartCallback, completedAction, eventId)) {
+      return;
+    }
     @Nullable SpeechFilter filter = speechFilter;
     boolean fromScript = speechParams != null && speechParams.containsKey(SPEECH_PARAM_FROM_SCRIPT);
     if (filter != null && !fromScript && !TextUtils.isEmpty(text)) {

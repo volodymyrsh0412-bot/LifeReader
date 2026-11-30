@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_tr_auto_title">Автоперевод озвучиваемого текста</string>
+    <string name="nika_act_tr_auto">Автоперевод: включить или выключить</string>
+    <string name="nika_tr_auto_on">Автоперевод включён</string>
+    <string name="nika_tr_auto_off">Автоперевод выключен</string>
+    <string-array name="nika_tr_auto_entries">
+        <item>Выключен</item>
+        <item>Только перевод</item>
+        <item>Сначала текст, потом перевод</item>
+        <item>Сначала перевод, потом текст</item>
+    </string-array>
+    <string-array name="nika_tr_auto_values">
+        <item>off</item>
+        <item>only</item>
+        <item>orig_first</item>
+        <item>trans_first</item>
+    </string-array>
+</resources>

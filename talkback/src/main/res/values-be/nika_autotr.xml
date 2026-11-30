@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_tr_auto_title">Аўтапераклад агучванага тэксту</string>
+    <string name="nika_act_tr_auto">Аўтапераклад: уключыць або выключыць</string>
+    <string name="nika_tr_auto_on">Аўтапераклад уключаны</string>
+    <string name="nika_tr_auto_off">Аўтапераклад выключаны</string>
+    <string-array name="nika_tr_auto_entries">
+        <item>Выключана</item>
+        <item>Толькі пераклад</item>
+        <item>Спачатку тэкст, потым пераклад</item>
+        <item>Спачатку пераклад, потым тэкст</item>
+    </string-array>
+    <string-array name="nika_tr_auto_values">
+        <item>off</item>
+        <item>only</item>
+        <item>orig_first</item>
+        <item>trans_first</item>
+    </string-array>
+</resources>

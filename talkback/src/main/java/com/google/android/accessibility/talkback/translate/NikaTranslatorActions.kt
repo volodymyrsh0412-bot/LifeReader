@@ -36,6 +36,7 @@ object NikaTranslatorActions {
       Action("nika_tr_selection", R.string.nika_act_tr_selection),
       Action("nika_tr_clipboard", R.string.nika_act_tr_clipboard),
       Action("nika_tr_screen", R.string.nika_act_tr_screen),
+      Action("nika_tr_auto_toggle", R.string.nika_act_tr_auto),
       Action("nika_ocr_screen", R.string.nika_act_ocr_screen),
       Action("nika_ocr_focus", R.string.nika_act_ocr_focus),
     )
@@ -57,6 +58,7 @@ object NikaTranslatorActions {
       "nika_tr_selection" -> translator.translateSelection()
       "nika_tr_clipboard" -> translator.translateClipboard()
       "nika_tr_screen" -> translator.translateScreen()
+      "nika_tr_auto_toggle" -> NikaAutoTranslateBridge.toggle(service)
       "nika_ocr_screen", "nika_ocr_focus" -> return com.google.android.accessibility.talkback.nikafocus.NikaOcr.perform(service, value)
       else -> return false
     }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_tr_auto_title">Automatyczne tłumaczenie czytanego tekstu</string>
+    <string name="nika_act_tr_auto">Automatyczne tłumaczenie: włącz lub wyłącz</string>
+    <string name="nika_tr_auto_on">Automatyczne tłumaczenie włączone</string>
+    <string name="nika_tr_auto_off">Automatyczne tłumaczenie wyłączone</string>
+    <string-array name="nika_tr_auto_entries">
+        <item>Wyłączone</item>
+        <item>Tylko tłumaczenie</item>
+        <item>Najpierw tekst, potem tłumaczenie</item>
+        <item>Najpierw tłumaczenie, potem tekst</item>
+    </string-array>
+    <string-array name="nika_tr_auto_values">
+        <item>off</item>
+        <item>only</item>
+        <item>orig_first</item>
+        <item>trans_first</item>
+    </string-array>
+</resources>

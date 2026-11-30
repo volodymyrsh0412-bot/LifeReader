@@ -292,7 +292,7 @@ class NikaTranslator private constructor(private val service: TalkBackService) {
   private fun languageName(code: String): String =
     LANGUAGES[code] ?: Locale.forLanguageTag(code).getDisplayLanguage(Locale.ENGLISH).ifEmpty { code }
 
-  private fun translate(text: String, code: String): String {
+  fun translate(text: String, code: String): String {
     val language = languageName(code)
     val mode = str("nika_tr_mode", "auto")
     val provider = str("nika_tr_provider", "gemini")

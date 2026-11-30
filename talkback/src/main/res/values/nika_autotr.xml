@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_tr_auto_title">Automatic translation of the spoken text</string>
+    <string name="nika_act_tr_auto">Automatic translation: on or off</string>
+    <string name="nika_tr_auto_on">Automatic translation is on</string>
+    <string name="nika_tr_auto_off">Automatic translation is off</string>
+    <string-array name="nika_tr_auto_entries">
+        <item>Off</item>
+        <item>The translation only</item>
+        <item>The text, then the translation</item>
+        <item>The translation, then the text</item>
+    </string-array>
+    <string-array name="nika_tr_auto_values">
+        <item>off</item>
+        <item>only</item>
+        <item>orig_first</item>
+        <item>trans_first</item>
+    </string-array>
+</resources>
