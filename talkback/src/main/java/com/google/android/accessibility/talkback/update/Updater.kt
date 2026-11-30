@@ -320,7 +320,7 @@ object Updater {
       return
     }
     installing = true
-    nikaWait(appContext) // nika-wait
+    com.google.android.accessibility.talkback.nikafocus.NikaUpdateFeedback.start(appContext) { installing } // nika-feedback
     val wifi = if (FormFactorUtils.isAndroidWear()) downloadNetwork(appContext) else null
     if (wifi == null) {
       downloadAndInstall(appContext, downloadUrl, network = null)
@@ -383,7 +383,7 @@ object Updater {
       if (code != HttpURLConnection.HTTP_OK) {
         throw IOException("Download returned HTTP $code")
       }
-      connection.inputStream.use { input -> file.outputStream().use { input.copyTo(it) } }
+      connection.inputStream.use { input -> file.outputStream().use { com.google.android.accessibility.talkback.nikafocus.NikaUpdateFeedback.copy(input, it, connection.contentLengthLong) } }
     } finally {
       connection.disconnect()
     }

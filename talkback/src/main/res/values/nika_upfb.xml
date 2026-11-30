@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_up_mode_title">While updating</string>
+    <string name="nika_up_step_title">Say the percents every</string>
+    <string name="nika_up_percent_said">%1$d percent</string>
+    <string name="nika_up_installing">Downloaded. Installing, please wait.</string>
+    <string-array name="nika_up_mode_entries">
+        <item>Voice only</item>
+        <item>Percents only</item>
+        <item>Sound only (rises)</item>
+        <item>Sound and percents</item>
+    </string-array>
+    <string-array name="nika_up_mode_values">
+        <item>voice</item>
+        <item>percent</item>
+        <item>sound</item>
+        <item>sound_percent</item>
+    </string-array>
+    <string-array name="nika_up_step_entries">
+        <item>Every 5 percent</item>
+        <item>Every 10 percent</item>
+        <item>Every 20 percent</item>
+        <item>Every 25 percent</item>
+    </string-array>
+    <string-array name="nika_up_step_values">
+        <item>5</item>
+        <item>10</item>
+        <item>20</item>
+        <item>25</item>
+    </string-array>
+</resources>

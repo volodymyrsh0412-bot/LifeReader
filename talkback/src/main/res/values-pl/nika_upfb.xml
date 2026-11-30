@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_up_mode_title">Podczas aktualizacji</string>
+    <string name="nika_up_step_title">Mów procenty co</string>
+    <string name="nika_up_percent_said">%1$d procent</string>
+    <string name="nika_up_installing">Pobrano. Instaluję, proszę czekać.</string>
+    <string-array name="nika_up_mode_entries">
+        <item>Tylko głos</item>
+        <item>Tylko procenty</item>
+        <item>Tylko dźwięk (rośnie)</item>
+        <item>Dźwięk i procenty</item>
+    </string-array>
+    <string-array name="nika_up_mode_values">
+        <item>voice</item>
+        <item>percent</item>
+        <item>sound</item>
+        <item>sound_percent</item>
+    </string-array>
+    <string-array name="nika_up_step_entries">
+        <item>Co 5 procent</item>
+        <item>Co 10 procent</item>
+        <item>Co 20 procent</item>
+        <item>Co 25 procent</item>
+    </string-array>
+    <string-array name="nika_up_step_values">
+        <item>5</item>
+        <item>10</item>
+        <item>20</item>
+        <item>25</item>
+    </string-array>
+</resources>

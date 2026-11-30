@@ -57,5 +57,32 @@ class UpdatesFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
       true
     }
     group.addPreference(check)
+    val upMode = androidx.preference.ListPreference(group.context)
+    upMode.key = "nika_up_mode"
+    upMode.title = getString(R.string.nika_up_mode_title)
+    upMode.entries = resources.getStringArray(R.array.nika_up_mode_entries)
+    upMode.entryValues = resources.getStringArray(R.array.nika_up_mode_values)
+    upMode.isPersistent = false
+    upMode.value = prefs.getString("nika_up_mode", "voice")
+    upMode.summary = "%s"
+    upMode.setOnPreferenceChangeListener { _, value ->
+      prefs.edit().putString("nika_up_mode", value as String).apply()
+      true
+    }
+    group.addPreference(upMode)
+
+    val upStep = androidx.preference.ListPreference(group.context)
+    upStep.key = "nika_up_step"
+    upStep.title = getString(R.string.nika_up_step_title)
+    upStep.entries = resources.getStringArray(R.array.nika_up_step_entries)
+    upStep.entryValues = resources.getStringArray(R.array.nika_up_step_values)
+    upStep.isPersistent = false
+    upStep.value = prefs.getString("nika_up_step", "10")
+    upStep.summary = "%s"
+    upStep.setOnPreferenceChangeListener { _, value ->
+      prefs.edit().putString("nika_up_step", value as String).apply()
+      true
+    }
+    group.addPreference(upStep)
   }
 }

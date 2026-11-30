@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_up_mode_title">Під час оновлення</string>
+    <string name="nika_up_step_title">Говорити відсотки кожні</string>
+    <string name="nika_up_percent_said">%1$d відсотків</string>
+    <string name="nika_up_installing">Завантажено. Встановлюю, зачекайте.</string>
+    <string-array name="nika_up_mode_entries">
+        <item>Тільки голос</item>
+        <item>Тільки відсотки</item>
+        <item>Тільки звук (росте)</item>
+        <item>Звук і відсотки</item>
+    </string-array>
+    <string-array name="nika_up_mode_values">
+        <item>voice</item>
+        <item>percent</item>
+        <item>sound</item>
+        <item>sound_percent</item>
+    </string-array>
+    <string-array name="nika_up_step_entries">
+        <item>Кожні 5 відсотків</item>
+        <item>Кожні 10 відсотків</item>
+        <item>Кожні 20 відсотків</item>
+        <item>Кожні 25 відсотків</item>
+    </string-array>
+    <string-array name="nika_up_step_values">
+        <item>5</item>
+        <item>10</item>
+        <item>20</item>
+        <item>25</item>
+    </string-array>
+</resources>

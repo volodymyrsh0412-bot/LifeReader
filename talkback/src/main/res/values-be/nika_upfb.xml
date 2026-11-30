@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_up_mode_title">Падчас абнаўлення</string>
+    <string name="nika_up_step_title">Казаць адсоткі кожныя</string>
+    <string name="nika_up_percent_said">%1$d адсоткаў</string>
+    <string name="nika_up_installing">Спампавана. Усталёўваю, пачакайце.</string>
+    <string-array name="nika_up_mode_entries">
+        <item>Толькі голас</item>
+        <item>Толькі адсоткі</item>
+        <item>Толькі гук (расце)</item>
+        <item>Гук і адсоткі</item>
+    </string-array>
+    <string-array name="nika_up_mode_values">
+        <item>voice</item>
+        <item>percent</item>
+        <item>sound</item>
+        <item>sound_percent</item>
+    </string-array>
+    <string-array name="nika_up_step_entries">
+        <item>Кожныя 5 адсоткаў</item>
+        <item>Кожныя 10 адсоткаў</item>
+        <item>Кожныя 20 адсоткаў</item>
+        <item>Кожныя 25 адсоткаў</item>
+    </string-array>
+    <string-array name="nika_up_step_values">
+        <item>5</item>
+        <item>10</item>
+        <item>20</item>
+        <item>25</item>
+    </string-array>
+</resources>
