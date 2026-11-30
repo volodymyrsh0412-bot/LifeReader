@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="nika_gh_item" type="id" />
+    <string name="nika_gh_item">Pomoc o gestach</string>
+    <string name="nika_gh_item_off">Wyłącz pomoc o gestach</string>
+    <string name="nika_gh_start">Pomoc o gestach. Niczego nie dotykaj, po prostu słuchaj. Aby przerwać, otwórz menu Niki i wybierz Wyłącz pomoc o gestach.</string>
+    <string name="nika_gh_end">Pomoc o gestach zakończona.</string>
+    <string name="nika_gh_off">Pomoc o gestach wyłączona.</string>
+    <string name="nika_gh_none">Żaden gest nie ma przypisanej akcji.</string>
+</resources>

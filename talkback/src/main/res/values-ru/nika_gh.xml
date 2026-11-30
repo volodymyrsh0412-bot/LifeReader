@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="nika_gh_item" type="id" />
+    <string name="nika_gh_item">Справка по жестам</string>
+    <string name="nika_gh_item_off">Выключить справку по жестам</string>
+    <string name="nika_gh_start">Справка по жестам. Ничего не трогайте, просто слушайте. Чтобы остановить, откройте меню Ники и выберите «Выключить справку по жестам».</string>
+    <string name="nika_gh_end">Справка по жестам закончена.</string>
+    <string name="nika_gh_off">Справка по жестам выключена.</string>
+    <string name="nika_gh_none">Ни одному жесту не назначено действие.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="nika_gh_item" type="id" />
+    <string name="nika_gh_item">Довідка по жестах</string>
+    <string name="nika_gh_item_off">Вимкнути довідку по жестах</string>
+    <string name="nika_gh_start">Довідка по жестах. Нічого не торкайтесь, просто слухайте. Щоб зупинити, відкрийте меню Ніки і виберіть «Вимкнути довідку по жестах».</string>
+    <string name="nika_gh_end">Довідку по жестах закінчено.</string>
+    <string name="nika_gh_off">Довідку по жестах вимкнено.</string>
+    <string name="nika_gh_none">Жодному жесту не призначено дію.</string>
+</resources>

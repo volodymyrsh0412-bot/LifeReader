@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="nika_gh_item" type="id" />
+    <string name="nika_gh_item">Gesture help</string>
+    <string name="nika_gh_item_off">Turn off the gesture help</string>
+    <string name="nika_gh_start">Gesture help. Do not touch the phone, just listen. To stop, open the Nika menu and choose Turn off the gesture help.</string>
+    <string name="nika_gh_end">The gesture help is over.</string>
+    <string name="nika_gh_off">The gesture help is off.</string>
+    <string name="nika_gh_none">No gesture has an action.</string>
+</resources>

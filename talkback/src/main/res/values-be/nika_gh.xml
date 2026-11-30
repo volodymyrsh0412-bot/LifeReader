@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="nika_gh_item" type="id" />
+    <string name="nika_gh_item">Даведка па жэстах</string>
+    <string name="nika_gh_item_off">Выключыць даведку па жэстах</string>
+    <string name="nika_gh_start">Даведка па жэстах. Нічога не краніце, проста слухайце. Каб спыніць, адкрыйце меню Нікі і абярыце «Выключыць даведку па жэстах».</string>
+    <string name="nika_gh_end">Даведка па жэстах скончана.</string>
+    <string name="nika_gh_off">Даведка па жэстах выключана.</string>
+    <string name="nika_gh_none">Ніводнаму жэсту не прызначана дзеянне.</string>
+</resources>
