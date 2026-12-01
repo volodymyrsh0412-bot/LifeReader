@@ -521,9 +521,109 @@ class NikaTranslator private constructor(private val service: TalkBackService) {
     if (reply.has("code") && reply.optInt("code") != 0) {
       throw Failure("Vivo: " + reply.optString("msg") + " (" + reply.optInt("code") + ")")
     }
-    return reply.optJSONObject("data")?.optString("content").orEmpty()
+    return vivoText(reply.optJSONObject("data")?.optString("content").orEmpty())
   }
 
+  /** Nika: true when the login and the password of NVDACN are set (they are needed for Vivo). */
+  fun hasVivo(): Boolean = hasKey("vivo")
+
+  /** Nika: reads the text of a picture (base64 of a JPEG) with the OCR of Vivo. */
+  fun vivoOcr(imageBase64: String): String {
+    if (!hasKey("vivo")) throw Failure(service.getString(R.string.nika_tr_no_key))
+    val uri = "/ocr/general_recognition"
+    val headers = vivoHeaders(uri, "", "application/x-www-form-urlencoded")
+    val body =
+      "image=" + URLEncoder.encode(imageBase64, "UTF-8") + "&pos=1&businessid=1990173156ceb8a09eee80c293135279"
+    val reply = post("https://api-ai.vivo.com.cn" + uri, headers, body, "Vivo")
+    val code = reply.optInt("error_code", -1)
+    if (code != 0) throw Failure("Vivo: " + reply.optString("error_msg") + " (" + code + ")")
+    val items = reply.optJSONObject("result")?.optJSONArray("OCR")
+    val out = StringBuilder()
+    if (items != null) {
+      for (i in 0 until items.length()) {
+        val words = items.optJSONObject(i)?.optString("words").orEmpty()
+        if (words.isNotEmpty()) out.append(words).append('\n')
+      }
+    }
+    return out.toString().trim()
+  }
+
+  /** Nika: describes a picture (base64 of a JPEG) with the model BlueLM Vision of Vivo; the prompt says what to do. */
+  fun vivoPicture(imageBase64: String, prompt: String): String {
+    if (!hasKey("vivo")) throw Failure(service.getString(R.string.nika_tr_no_key))
+    val uri = "/vivogpt/completions"
+    val requestId = UUID.randomUUID().toString()
+    val headers = vivoHeaders(uri, "requestId=" + URLEncoder.encode(requestId, "UTF-8"), "application/json")
+    val body =
+      JSONObject()
+        .put("model", "BlueLM-Vision-Aid")
+        .put("sessionId", UUID.randomUUID().toString())
+        .put("provider", "vivo")
+        .put(
+          "messages",
+          JSONArray()
+            .put(
+              JSONObject()
+                .put("role", "user")
+                .put("content", "data:image/JPEG;base64," + imageBase64)
+                .put("contentType", "image")
+            )
+            .put(JSONObject().put("role", "user").put("content", prompt).put("contentType", "text")),
+        )
+        .put(
+          "extra",
+          JSONObject().put("temperature", 0.7).put("enable_thinking", false).put("max_tokens", 1024),
+        )
+    val reply = post("https://api-ai.vivo.com.cn" + uri + "?requestId=" + requestId, headers, body.toString(), "Vivo", 90000)
+    if (reply.has("code") && reply.optInt("code") != 0) {
+      throw Failure("Vivo: " + reply.optString("msg") + " (" + reply.optInt("code") + ")")
+    }
+    return vivoText(reply.optJSONObject("data")?.optString("content").orEmpty())
+  }
+
+  /** The text of an answer of Vivo: it is a text or a list like [{"text": "..."}]. */
+  private fun vivoText(content: String): String {
+    val c = content.trim()
+    if (c.startsWith("[")) {
+      try {
+        val list = JSONArray(c)
+        if (list.length() == 0) return ""
+        val first = list.get(0)
+        return if (first is JSONObject) first.optString("text") else first.toString()
+      } catch (e: org.json.JSONException) {
+        // it is a plain text
+      }
+    }
+    return content
+  }
+
+  /** The headers with the signature of NVDACN for a POST request to the gateway of Vivo. */
+  private fun vivoHeaders(uri: String, query: String, contentType: String): Map<String, String> {
+    val user = str("nika_tr_nvdacn_user").trim()
+    val pass = str("nika_tr_nvdacn_pass").trim()
+    val appId = "3046775094"
+    val timestamp = (System.currentTimeMillis() / 1000).toString()
+    val chars = "abcdefghijklmnopqrstuvwxyz0123456789"
+    val random = SecureRandom()
+    val nonce = String(CharArray(8) { chars[random.nextInt(chars.length)] })
+    val signed = "x-ai-gateway-app-id:" + appId + "\nx-ai-gateway-timestamp:" + timestamp + "\nx-ai-gateway-nonce:" + nonce
+    val signing = "POST\n" + uri + "\n" + query + "\n" + appId + "\n" + timestamp + "\n" + signed
+    val signUrl =
+      "https://nvdacn.com/api/?user=" + URLEncoder.encode(user, "UTF-8") +
+        "&pass=" + URLEncoder.encode(pass, "UTF-8") + "&name=vivo&action=signature"
+    val sign = post(signUrl, mapOf("content-type" to "text/plain"), signing, "NVDACN", 15000)
+    if (sign.optInt("code") != 200 || !sign.has("data")) {
+      throw Failure("NVDACN: " + sign.optString("data", "denied") + " (" + sign.optInt("code") + ")")
+    }
+    return mapOf(
+      "content-type" to contentType,
+      "X-AI-GATEWAY-APP-ID" to appId,
+      "X-AI-GATEWAY-TIMESTAMP" to timestamp,
+      "X-AI-GATEWAY-NONCE" to nonce,
+      "X-AI-GATEWAY-SIGNED-HEADERS" to "x-ai-gateway-app-id;x-ai-gateway-timestamp;x-ai-gateway-nonce",
+      "X-AI-GATEWAY-SIGNATURE" to sign.get("data").toString(),
+    )
+  }
   /** Sends a POST and returns the JSON answer. Failures of the service become [Failure]. */
   private fun post(
     url: String,

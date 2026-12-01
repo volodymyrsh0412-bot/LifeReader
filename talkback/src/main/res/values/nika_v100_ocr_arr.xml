@@ -9,6 +9,7 @@
         <item>Mistral</item>
         <item>OpenRouter</item>
         <item>Groq</item>
+        <item>Vivo (account of NVDACN)</item>
     </string-array>
     <string-array name="nika_ocr_engine2_entries">
         <item>Through an AI service (the internet and a key are needed)</item>

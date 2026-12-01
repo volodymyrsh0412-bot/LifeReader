@@ -21,14 +21,19 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Spannable;
+import android.text.SpannableString;
+import android.text.style.LocaleSpan;
 import android.util.LruCache;
 import androidx.preference.PreferenceManager;
+import com.google.android.accessibility.utils.NikaDiag;
 import com.google.android.accessibility.utils.SharedPreferencesUtils;
 import com.google.android.accessibility.utils.output.SpeechController.UtteranceCompleteRunnable;
 import com.google.android.accessibility.utils.output.SpeechController.UtteranceRangeStartCallback;
 import com.google.android.accessibility.utils.output.SpeechController.UtteranceStartRunnable;
 import com.google.android.accessibility.utils.Performance.EventId;
 import java.lang.reflect.Method;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -118,6 +123,27 @@ final class NikaAutoTranslate {
     return cyr >= 3 && cyr * 10 > all * 6;
   }
 
+  /** The translation with the language mark, so that the voice of that language reads it. */
+  private static CharSequence withLocale(String translated, String lang) {
+    try {
+      SpannableString sp = new SpannableString(translated);
+      sp.setSpan(new LocaleSpan(Locale.forLanguageTag(lang)), 0, sp.length(), Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+      return sp;
+    } catch (RuntimeException e) {
+      return translated;
+    }
+  }
+
+  private static int skipLogs = 0;
+
+  private static void log(String m) {
+    try {
+      NikaDiag.log("autotr", m);
+    } catch (RuntimeException e) {
+      // skip
+    }
+  }
+
   private static String translate(String text) {
     try {
       if (!tried) {
@@ -163,26 +189,37 @@ final class NikaAutoTranslate {
         return false; // a message of the translation itself
       }
       final String mode = pref(context, PREF_MODE, "off");
-      if (mode.equals("off") || text == null || text.length() < 3 || text.length() > 800) {
+      if (mode.equals("off")) {
+        return false;
+      }
+      if (text == null || text.length() < 3 || text.length() > 800) {
         return false;
       }
       final String lang = pref(context, "nika_tr_lang", "uk");
       final String original = text.toString();
       if (!needs(original, lang)) {
+        if (skipLogs < 20) {
+          skipLogs++;
+          log("skipped, the script is not foreign: mode=" + mode + " lang=" + lang + " len=" + original.length());
+        }
         return false;
       }
+      log("start: mode=" + mode + " lang=" + lang + " len=" + original.length());
       final int my = token;
       final Bundle marked = speechParams == null ? new Bundle() : new Bundle(speechParams);
       marked.putBoolean(PARAM, true);
       final boolean origFirst = mode.equals("orig_first");
       final String cached = CACHE.get(original);
       if (cached != null && !origFirst) {
-        deliver(c, mode, original, cached, earcons, haptics, queueMode, flags, group, marked, nonSpeechParams, startAction, rangeStartCallback, completedAction, eventId);
+        log("from cache");
+        deliver(c, mode, text, withLocale(cached, lang), earcons, haptics, queueMode, flags, group, marked, nonSpeechParams, startAction, rangeStartCallback, completedAction, eventId);
         return true;
       }
       WORKER.execute(
           () -> {
+            final long t0 = System.currentTimeMillis();
             final String done = cached != null ? cached : translate(original);
+            log("translated in " + (System.currentTimeMillis() - t0) + " ms, result " + (done == null ? "null" : "len=" + done.length()));
             if (done != null && cached == null) {
               CACHE.put(original, done);
             }
@@ -193,11 +230,11 @@ final class NikaAutoTranslate {
                   }
                   if (done == null || done.trim().isEmpty()) {
                     if (!origFirst) {
-                      c.speak(original, earcons, haptics, queueMode, flags, group, marked, nonSpeechParams, startAction, rangeStartCallback, completedAction, eventId);
+                      c.speak(text, earcons, haptics, queueMode, flags, group, marked, nonSpeechParams, startAction, rangeStartCallback, completedAction, eventId);
                     }
                     return;
                   }
-                  deliver(c, mode, original, done, earcons, haptics, queueMode, flags, group, marked, nonSpeechParams, startAction, rangeStartCallback, completedAction, eventId);
+                  deliver(c, mode, text, withLocale(done, lang), earcons, haptics, queueMode, flags, group, marked, nonSpeechParams, startAction, rangeStartCallback, completedAction, eventId);
                 });
           });
       // The text goes on at once only in the mode "text first".
@@ -210,8 +247,8 @@ final class NikaAutoTranslate {
   private static void deliver(
       SpeechControllerImpl c,
       String mode,
-      String original,
-      String translated,
+      CharSequence original,
+      CharSequence translated,
       @Nullable Set<Integer> earcons,
       @Nullable Set<Integer> haptics,
       int queueMode,

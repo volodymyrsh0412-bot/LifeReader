@@ -31,6 +31,7 @@ import androidx.annotation.RequiresApi
 import androidx.preference.PreferenceManager
 import com.google.android.accessibility.talkback.R
 import com.google.android.accessibility.talkback.TalkBackService
+import com.google.android.accessibility.talkback.translate.NikaTranslator
 import com.google.android.accessibility.utils.NikaDiag
 import com.google.android.accessibility.utils.Performance
 import com.google.android.accessibility.utils.SharedPreferencesUtils
@@ -132,7 +133,7 @@ object NikaOcr {
         bmp = Bitmap.createBitmap(shot, l, t, r - l, b - t)
       }
       val engine = SharedPreferencesUtils.getSharedPreferences(service).getString(PREF_ENGINE, "ai") ?: "ai"
-      val text = if (engine == "offline" && !forceAi) offline(service, bmp) else online(service, bmp)
+      val text = if (engine == "offline" && !forceAi) offline(service, bmp) else online(service, bmp, forceAi)
       finish(service, text, null)
     } catch (e: Exception) {
       finish(service, null, e)
@@ -240,7 +241,7 @@ object NikaOcr {
     return ""
   }
 
-  private val PROVIDERS = listOf("gemini", "claude", "openai", "grok", "mistral", "openrouter", "groq")
+  private val PROVIDERS = listOf("gemini", "claude", "openai", "grok", "mistral", "openrouter", "groq", "vivo")
 
   private val MODELS =
     mapOf(
@@ -263,7 +264,9 @@ object NikaOcr {
     )
 
   private fun keyOf(service: TalkBackService, provider: String): String =
-    if (provider == "gemini") pref(service, "nika_tr_gemini_key", "pref_gemini_api_key")
+    if (provider == "vivo") {
+      if (pref(service, "nika_tr_nvdacn_user").isNotEmpty() && pref(service, "nika_tr_nvdacn_pass").isNotEmpty()) "vivo" else ""
+    } else if (provider == "gemini") pref(service, "nika_tr_gemini_key", "pref_gemini_api_key")
     else pref(service, "nika_tr_" + provider + "_key")
 
   /** The service of the person's choice, or (when it is not chosen) the first one that has a key. */
@@ -295,7 +298,7 @@ object NikaOcr {
     }
   }
 
-  private fun online(service: TalkBackService, source: Bitmap): String {
+  private fun online(service: TalkBackService, source: Bitmap, forceAi: Boolean): String {
     val provider = chooseProvider(service)
     if (provider.isEmpty()) throw Failure(service.getString(R.string.nika_ocr_no_key2))
     val key = keyOf(service, provider)
@@ -317,6 +320,18 @@ object NikaOcr {
         service.resources.configuration.locales.get(0).language + " (the text itself stays as it is written)."
     val out = StringBuilder()
     when (provider) {
+      "vivo" -> {
+        // The picture is described (and the text on it is read) with BlueLM; the plain OCR of Vivo reads only the text.
+        try {
+          val tr = NikaTranslator.get(service)
+          out.append(if (forceAi) tr.vivoPicture(data, prompt) else tr.vivoOcr(data))
+        } catch (e: Failure) {
+          throw e
+        } catch (e: Exception) {
+          NikaDiag.log("ocr", "vivo failed: " + e)
+          throw Failure(e.message ?: service.getString(R.string.nika_ocr_fail))
+        }
+      }
       "gemini" -> {
         val body =
           JSONObject()

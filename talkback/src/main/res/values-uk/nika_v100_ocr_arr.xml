@@ -9,6 +9,7 @@
         <item>Mistral</item>
         <item>OpenRouter</item>
         <item>Groq</item>
+        <item>Vivo (обліковий запис NVDACN)</item>
     </string-array>
     <string-array name="nika_ocr_engine2_entries">
         <item>Через ШІ-сервіс (потрібні інтернет і ключ)</item>

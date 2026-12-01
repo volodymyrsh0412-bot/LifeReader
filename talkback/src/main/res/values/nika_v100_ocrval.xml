@@ -9,5 +9,6 @@
         <item>mistral</item>
         <item>openrouter</item>
         <item>groq</item>
+        <item>vivo</item>
     </string-array>
 </resources>
