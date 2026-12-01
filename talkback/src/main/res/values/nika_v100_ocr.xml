@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_ocr_picture">Recognize the picture (OCR)</string>
+    <string name="nika_ocr_no_key2">No key of an AI service. Add a key in the settings of the translator.</string>
+    <string name="nika_ocr_http">%1$s answered with the error %2$d</string>
+    <string name="nika_ocr_provider_title">AI service for the recognition</string>
+    <string name="nika_ocr_model_title">Model for the recognition (can be empty)</string>
+</resources>

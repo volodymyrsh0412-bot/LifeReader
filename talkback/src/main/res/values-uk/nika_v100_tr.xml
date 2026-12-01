@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_tr_auto_state">Автопереклад увімкнено: %1$s. Мова перекладу: %2$s</string>
+    <string name="nika_tr_auto_error">Автопереклад не вдався: %1$s</string>
+</resources>

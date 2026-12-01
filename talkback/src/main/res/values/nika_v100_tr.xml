@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_tr_auto_state">Automatic translation is on: %1$s. Language of the translation: %2$s</string>
+    <string name="nika_tr_auto_error">Automatic translation failed: %1$s</string>
+</resources>

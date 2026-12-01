@@ -78,6 +78,13 @@ final class NikaAutoTranslate {
     return def;
   }
 
+  /** The languages with their own script: the text in Latin or Cyrillic letters is translated into them. */
+  private static boolean otherScriptTarget(String lang) {
+    return lang.equals("ar") || lang.equals("zh") || lang.equals("ja") || lang.equals("ko") || lang.equals("he")
+        || lang.equals("hi") || lang.equals("fa") || lang.equals("th") || lang.equals("ka") || lang.equals("hy")
+        || lang.equals("el");
+  }
+
   private static boolean cyrillicTarget(String lang) {
     return lang.equals("uk") || lang.equals("ru") || lang.equals("be") || lang.equals("bg") || lang.equals("sr")
         || lang.equals("mk") || lang.equals("kk");
@@ -87,17 +94,23 @@ final class NikaAutoTranslate {
   private static boolean needs(String text, String lang) {
     int latin = 0;
     int cyr = 0;
+    int other = 0;
     for (int i = 0; i < text.length(); i++) {
       char c = text.charAt(i);
       if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= 0xC0 && c <= 0x24F && c != 0xD7 && c != 0xF7)) {
         latin++;
       } else if (c >= 0x400 && c <= 0x4FF) {
         cyr++;
+      } else if (Character.isLetter(c)) {
+        other++;
       }
     }
     int all = latin + cyr;
     if (all < 3) {
       return false;
+    }
+    if (otherScriptTarget(lang)) {
+      return (all + other) > 0 && all * 10 > (all + other) * 6;
     }
     if (cyrillicTarget(lang)) {
       return latin >= 3 && latin * 10 > all * 6;
@@ -145,6 +158,9 @@ final class NikaAutoTranslate {
           (queueMode & (SpeechController.QUEUE_MODE_BIT_INTERRUPT | SpeechController.QUEUE_MODE_BIT_FLUSH_ALL)) != 0;
       if (flush) {
         token++;
+      }
+      if (text != null && text.length() > 0 && text.charAt(0) == '\u200B') {
+        return false; // a message of the translation itself
       }
       final String mode = pref(context, PREF_MODE, "off");
       if (mode.equals("off") || text == null || text.length() < 3 || text.length() > 800) {

@@ -38,7 +38,8 @@ object NikaLinkActions {
   private const val MAX_ITEMS = 6
   private val LINK =
     Regex("((https?|viber|tg)://|www\\.|\\b(t\\.me|wa\\.me|youtu\\.be)/)[^\\s<>\"']+", RegexOption.IGNORE_CASE)
-  private val PHONE = Regex("(?<![\\d])\\+?\\d[\\d\\s().\\-]{5,17}\\d(?![\\d])")
+  private val PHONE = Regex("(?<![\\d])\\+?\\d[\\d ()\u00A0.\\-]{5,17}\\d(?![\\d])")
+  private val DATE = Regex("\\d{1,2}[.\\-/]\\d{1,2}[.\\-/]\\d{2,4}")
 
   class Entry(val title: String, private val action: () -> Unit) {
     fun run() {
@@ -49,6 +50,9 @@ object NikaLinkActions {
       }
     }
   }
+
+  /** A group of the menu: a number or a link with its own items (call and copy, or open and copy). */
+  class Group(val title: String, val entries: List<Entry>)
 
   @JvmStatic fun isAction(value: String?): Boolean = value == VALUE
 
@@ -78,7 +82,7 @@ object NikaLinkActions {
       val numbers =
         PHONE.findAll(text)
           .map { it.value.trim() }
-          .filter { n -> n.count { it.isDigit() } in 7..15 && links.none { it.contains(n) } }
+          .filter { n -> n.count { it.isDigit() } in 7..15 && links.none { it.contains(n) } && !DATE.matches(n) }
           .distinct()
           .take(MAX_ITEMS)
           .toList()
@@ -88,6 +92,66 @@ object NikaLinkActions {
       }
     } catch (e: RuntimeException) {
       NikaDiag.log("links", "search failed: $e")
+    }
+    return result
+  }
+
+  private fun host(link: String): String {
+    return try {
+      val u = if (link.contains("://")) link else "https://" + link
+      Uri.parse(u).host?.removePrefix("www.") ?: link
+    } catch (e: RuntimeException) {
+      link
+    }
+  }
+
+  /**
+   * The groups for the Nika menu: one item "Number" for every number with the submenu (call, copy), and one item "Link"
+   * for every link with the submenu (open, copy). When there are several of them, the person chooses the number or the
+   * link first, then the action.
+   */
+  @JvmStatic
+  fun groups(service: TalkBackService, node: AccessibilityNodeInfo?): List<Group> {
+    val result = ArrayList<Group>()
+    try {
+      val sb = StringBuilder()
+      texts(node, 0, sb)
+      val text = sb.toString()
+      if (text.isBlank()) return result
+      val links = LINK.findAll(text).map { clean(it.value) }.distinct().take(MAX_ITEMS).toList()
+      for (l in links) {
+        val title = service.getString(R.string.nika_la_group_link, host(l))
+        result.add(
+          Group(
+            title,
+            listOf(
+              Entry(service.getString(R.string.nika_la_go)) { open(service, l) },
+              Entry(service.getString(R.string.nika_la_copy)) { copy(service, l) },
+            ),
+          )
+        )
+      }
+      val numbers =
+        PHONE.findAll(text)
+          .map { it.value.trim() }
+          .filter { n -> n.count { it.isDigit() } in 7..15 && links.none { it.contains(n) } && !DATE.matches(n) }
+          .distinct()
+          .take(MAX_ITEMS)
+          .toList()
+      for (n in numbers) {
+        val title = service.getString(R.string.nika_la_group_number, n)
+        result.add(
+          Group(
+            title,
+            listOf(
+              Entry(service.getString(R.string.nika_la_dial)) { dial(service, n) },
+              Entry(service.getString(R.string.nika_la_copy)) { copy(service, n) },
+            ),
+          )
+        )
+      }
+    } catch (e: RuntimeException) {
+      NikaDiag.log("links", "groups failed: $e")
     }
     return result
   }

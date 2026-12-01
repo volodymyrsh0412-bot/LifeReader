@@ -89,6 +89,11 @@ object NikaDictation {
 
           override fun onResults(results: Bundle?) {
             val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim() ?: ""
+            NikaDiag.log(
+              "dictate",
+              "recognized (" + (results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.size ?: 0) + " variants): " +
+                (results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.joinToString(" | ") ?: ""),
+            )
             cleanup()
             if (text.isEmpty()) {
               say(service, service.getString(R.string.nika_dict_fail))
@@ -158,7 +163,9 @@ object NikaDictation {
     val s = minOf(a, b).coerceIn(0, old.length)
     val e = maxOf(a, b).coerceIn(0, old.length)
     val sep = if (s > 0 && !old[s - 1].isWhitespace()) " " else ""
-    val ins = sep + NikaDictWords.apply(service, text)
+    val converted = NikaDictWords.apply(service, text)
+    NikaDiag.log("dictate", "the text after the words of signs: " + converted + (if (converted == text) " (nothing changed)" else ""))
+    val ins = sep + converted
     val args = Bundle()
     args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, old.substring(0, s) + ins + old.substring(e))
     if (node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) {

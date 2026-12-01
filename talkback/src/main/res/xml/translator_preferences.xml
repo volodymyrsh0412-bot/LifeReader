@@ -6,7 +6,7 @@
         android:title="@string/nika_tr_cat_general">
     <ListPreference android:key="nika_tr_mode" android:defaultValue="auto" android:title="@string/nika_tr_mode_title" android:summary="%s" android:entries="@array/nika_tr_mode_entries" android:entryValues="@array/nika_tr_mode_values" />
     <ListPreference android:key="nika_tr_prefix" android:defaultValue="word" android:title="@string/nika_tr_prefix_title" android:summary="%s" android:entries="@array/nika_tr_prefix_entries" android:entryValues="@array/nika_tr_prefix_values" />
-    <ListPreference android:key="nika_tr_lang" android:defaultValue="uk" android:title="@string/nika_tr_lang_title" android:summary="%s" android:entries="@array/nika_tr_lang_entries" android:entryValues="@array/nika_tr_lang_values" />
+    <ListPreference android:key="nika_tr_lang" android:defaultValue="uk" android:title="@string/nika_tr_lang_title" android:summary="%s" android:entries="@array/nika_tr_lang2_entries" android:entryValues="@array/nika_tr_lang2_values" />
     <ListPreference android:key="nika_tr_provider" android:defaultValue="gemini" android:title="@string/nika_tr_provider_title" android:summary="%s" android:entries="@array/nika_tr_provider_entries" android:entryValues="@array/nika_tr_provider_values" />
     <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference android:key="nika_tr_copy" android:defaultValue="false" android:title="@string/nika_tr_copy_title" android:summary="@string/nika_tr_copy_summary" />
     <ListPreference android:key="nika_tr_auto" android:defaultValue="off" android:title="@string/nika_tr_auto_title" android:summary="%s" android:entries="@array/nika_tr_auto_entries" android:entryValues="@array/nika_tr_auto_values" />
@@ -38,7 +38,9 @@
     <EditTextPreference android:key="nika_tr_vivo_model" android:title="@string/nika_tr_vivo_model_title" />
   </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory android:key="nika_ocr_cat" android:title="@string/nika_ocr_engine_title">
-    <ListPreference android:key="nika_ocr_engine" android:defaultValue="ai" android:title="@string/nika_ocr_engine_title" android:summary="%s" android:entries="@array/nika_ocr_engine_entries" android:entryValues="@array/nika_ocr_engine_values" />
+    <ListPreference android:key="nika_ocr_engine" android:defaultValue="ai" android:title="@string/nika_ocr_engine_title" android:summary="%s" android:entries="@array/nika_ocr_engine2_entries" android:entryValues="@array/nika_ocr_engine_values" />
+    <ListPreference android:key="nika_ocr_provider" android:defaultValue="auto" android:title="@string/nika_ocr_provider_title" android:summary="%s" android:entries="@array/nika_ocr_provider_entries" android:entryValues="@array/nika_ocr_provider_values" />
+    <EditTextPreference android:key="nika_ocr_model" android:title="@string/nika_ocr_model_title" />
   </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory android:key="nika_tr_cat_links" android:title="@string/nika_tr_cat_links">
     <Preference android:key="nika_tr_link_claude" android:title="@string/nika_tr_link_claude">

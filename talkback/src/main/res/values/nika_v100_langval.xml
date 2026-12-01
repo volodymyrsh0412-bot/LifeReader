@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="nika_tr_lang2_values" translatable="false">
+        <item>uk</item>
+        <item>en</item>
+        <item>ru</item>
+        <item>be</item>
+        <item>pl</item>
+        <item>de</item>
+        <item>fr</item>
+        <item>es</item>
+        <item>it</item>
+        <item>pt</item>
+        <item>cs</item>
+        <item>sk</item>
+        <item>tr</item>
+        <item>ar</item>
+        <item>zh</item>
+        <item>ja</item>
+        <item>ko</item>
+        <item>bg</item>
+        <item>sr</item>
+        <item>hr</item>
+        <item>sl</item>
+        <item>ro</item>
+        <item>hu</item>
+        <item>nl</item>
+        <item>sv</item>
+        <item>no</item>
+        <item>da</item>
+        <item>fi</item>
+        <item>el</item>
+        <item>he</item>
+        <item>hi</item>
+        <item>fa</item>
+        <item>vi</item>
+        <item>th</item>
+        <item>id</item>
+        <item>ka</item>
+        <item>hy</item>
+        <item>az</item>
+        <item>kk</item>
+        <item>lt</item>
+        <item>lv</item>
+        <item>et</item>
+    </string-array>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="nika_tr_lang2_entries">
+        <item>Українська</item>
+        <item>Англійська</item>
+        <item>Російська</item>
+        <item>Білоруська</item>
+        <item>Польська</item>
+        <item>Німецька</item>
+        <item>Французька</item>
+        <item>Іспанська</item>
+        <item>Італійська</item>
+        <item>Португальська</item>
+        <item>Чеська</item>
+        <item>Словацька</item>
+        <item>Турецька</item>
+        <item>Арабська</item>
+        <item>Китайська</item>
+        <item>Японська</item>
+        <item>Корейська</item>
+        <item>Болгарська</item>
+        <item>Сербська</item>
+        <item>Хорватська</item>
+        <item>Словенська</item>
+        <item>Румунська</item>
+        <item>Угорська</item>
+        <item>Нідерландська</item>
+        <item>Шведська</item>
+        <item>Норвезька</item>
+        <item>Данська</item>
+        <item>Фінська</item>
+        <item>Грецька</item>
+        <item>Іврит</item>
+        <item>Гінді</item>
+        <item>Перська</item>
+        <item>В\'єтнамська</item>
+        <item>Тайська</item>
+        <item>Індонезійська</item>
+        <item>Грузинська</item>
+        <item>Вірменська</item>
+        <item>Азербайджанська</item>
+        <item>Казахська</item>
+        <item>Литовська</item>
+        <item>Латвійська</item>
+        <item>Естонська</item>
+    </string-array>
+</resources>

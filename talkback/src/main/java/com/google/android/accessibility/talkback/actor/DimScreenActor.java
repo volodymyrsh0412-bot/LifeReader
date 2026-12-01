@@ -285,6 +285,7 @@ public class DimScreenActor implements OnConfigurationChangedListener {
     viewParams.buttonBrightness = MIN_BRIGHTNESS;
     windowManager.addView(view, viewParams);
     view.showText();
+    nikaAddStrip();
   }
 
   private void startDimmingCount() {
@@ -298,10 +299,46 @@ public class DimScreenActor implements OnConfigurationChangedListener {
   private void hideInstructionAndTurnOnDimming() {
     viewParams.dimAmount = MAX_DIM_AMOUNT;
     viewParams.screenBrightness = MIN_BRIGHTNESS;
+    DialogUtils.nikaDimBrightness = MIN_BRIGHTNESS;
     viewParams.buttonBrightness = viewParams.screenBrightness;
     isInstructionDisplayed = false;
     view.hideText();
     updateView();
+  }
+
+  @Nullable private android.view.View nikaStrip;
+
+  /** Nika: a black strip at the bottom, so that no light line is left under the curtain. */
+  private void nikaAddStrip() {
+    try {
+      nikaRemoveStrip();
+      android.view.View strip = new android.view.View(service);
+      strip.setBackgroundColor(Color.BLACK);
+      strip.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+      LayoutParams p = new LayoutParams();
+      p.type = DialogUtils.getDialogType();
+      p.flags = LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE | LayoutParams.FLAG_LAYOUT_NO_LIMITS;
+      p.format = PixelFormat.OPAQUE;
+      p.width = LayoutParams.MATCH_PARENT;
+      p.height = 2;
+      p.gravity = android.view.Gravity.BOTTOM;
+      windowManager.addView(strip, p);
+      nikaStrip = strip;
+    } catch (RuntimeException e) {
+      nikaStrip = null;
+    }
+  }
+
+  private void nikaRemoveStrip() {
+    android.view.View strip = nikaStrip;
+    nikaStrip = null;
+    if (strip != null) {
+      try {
+        windowManager.removeViewImmediate(strip);
+      } catch (RuntimeException e) {
+        // skip
+      }
+    }
   }
 
   public boolean isInstructionDisplayed() {
@@ -339,6 +376,8 @@ public class DimScreenActor implements OnConfigurationChangedListener {
   private void makeScreenBright() {
     if (isDimmed) {
       isDimmed = false;
+      nikaRemoveStrip();
+      DialogUtils.nikaDimBrightness = -1f;
       isInstructionDisplayed = false;
 
       windowManager.removeViewImmediate(view);

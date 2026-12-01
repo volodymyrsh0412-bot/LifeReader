@@ -178,9 +178,30 @@ public class TalkbackMenuProcessor {
     addScriptCommands(menu);
     addAfterMenuCloses(menu, R.id.nika_gh_item, ORDER_SCRIPT_COMMANDS, service.getString(com.google.android.accessibility.talkback.nikafocus.NikaGestureHelp.running ? R.string.nika_gh_item_off : R.string.nika_gh_item), node -> com.google.android.accessibility.talkback.nikafocus.NikaGestureHelp.toggle(service));
     addAfterMenuCloses(menu, R.id.nika_gv_toggle, ORDER_SCRIPT_COMMANDS, service.getString(R.string.nika_act_gem_visual), node -> com.google.android.accessibility.talkback.nikafocus.NikaGeminiVisual.perform(service, com.google.android.accessibility.talkback.nikafocus.NikaGeminiVisual.VALUE));
-    for (com.google.android.accessibility.talkback.nikafocus.NikaLinkActions.Entry linkEntry :
-        com.google.android.accessibility.talkback.nikafocus.NikaLinkActions.entries(service, currentNode == null ? null : currentNode.unwrap())) {
-      addAfterMenuCloses(menu, R.id.nika_link_item, ORDER_SCRIPT_COMMANDS, linkEntry.getTitle(), node -> linkEntry.run());
+    addAfterMenuCloses(
+        menu,
+        R.id.nika_link_item,
+        ORDER_SCRIPT_COMMANDS,
+        service.getString(R.string.nika_act_ocr_picture),
+        node -> com.google.android.accessibility.talkback.nikafocus.NikaOcr.perform(service, "nika_ocr_picture"));
+    for (com.google.android.accessibility.talkback.nikafocus.NikaLinkActions.Group nikaGroup :
+        com.google.android.accessibility.talkback.nikafocus.NikaLinkActions.groups(service, currentNode == null ? null : currentNode.unwrap())) {
+      ListSubMenu nikaSub =
+          menu.addSubMenu(/* groupId= */ 0, R.id.nika_link_item, ORDER_SCRIPT_COMMANDS, nikaGroup.getTitle());
+      for (com.google.android.accessibility.talkback.nikafocus.NikaLinkActions.Entry nikaEntry : nikaGroup.getEntries()) {
+        ContextMenuItem nikaItem =
+            ContextMenu.createMenuItem(service, R.id.nika_link_item, Menu.NONE, Menu.NONE, nikaEntry.getTitle());
+        nikaItem.setOnMenuItemClickListener(
+            (OnContextMenuItemClickListener)
+                clicked -> {
+                  nikaEntry.run();
+                  return true;
+                });
+        nikaItem.setDeferredType(DeferredType.WINDOWS_STABLE);
+        nikaItem.setSkipRefocusEvents(true);
+        nikaItem.setSkipWindowEvents(true);
+        nikaSub.add(nikaItem);
+      }
     }
     addScriptTool(
         menu,

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="nika_tr_lang2_entries">
+        <item>ukraiński</item>
+        <item>angielski</item>
+        <item>rosyjski</item>
+        <item>białoruski</item>
+        <item>polski</item>
+        <item>niemiecki</item>
+        <item>francuski</item>
+        <item>hiszpański</item>
+        <item>włoski</item>
+        <item>portugalski</item>
+        <item>czeski</item>
+        <item>słowacki</item>
+        <item>turecki</item>
+        <item>arabski</item>
+        <item>chiński</item>
+        <item>japoński</item>
+        <item>koreański</item>
+        <item>bułgarski</item>
+        <item>serbski</item>
+        <item>chorwacki</item>
+        <item>słoweński</item>
+        <item>rumuński</item>
+        <item>węgierski</item>
+        <item>niderlandzki</item>
+        <item>szwedzki</item>
+        <item>norweski</item>
+        <item>duński</item>
+        <item>fiński</item>
+        <item>grecki</item>
+        <item>hebrajski</item>
+        <item>hindi</item>
+        <item>perski</item>
+        <item>wietnamski</item>
+        <item>tajski</item>
+        <item>indonezyjski</item>
+        <item>gruziński</item>
+        <item>ormiański</item>
+        <item>azerbejdżański</item>
+        <item>kazachski</item>
+        <item>litewski</item>
+        <item>łotewski</item>
+        <item>estoński</item>
+    </string-array>
+</resources>

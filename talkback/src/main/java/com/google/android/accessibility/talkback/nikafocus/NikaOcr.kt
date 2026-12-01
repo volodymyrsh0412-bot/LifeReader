@@ -51,6 +51,10 @@ import org.json.JSONObject
 object NikaOcr {
   const val SCREEN = "nika_ocr_screen"
   const val FOCUS = "nika_ocr_focus"
+  /** From the menu: the focused element, always with the AI, the text is read and the picture is described. */
+  const val PICTURE = "nika_ocr_picture"
+  const val PREF_PROVIDER = "nika_ocr_provider"
+  const val PREF_MODEL = "nika_ocr_model"
   const val PREF_ENGINE = "nika_ocr_engine"
   private const val LANGS = "ukr+rus+eng"
   private const val TESS_URL = "https://github.com/tesseract-ocr/tessdata_fast/raw/main/"
@@ -61,7 +65,7 @@ object NikaOcr {
 
   private class Failure(message: String) : Exception(message)
 
-  @JvmStatic fun isAction(value: String?): Boolean = value == SCREEN || value == FOCUS
+  @JvmStatic fun isAction(value: String?): Boolean = value == SCREEN || value == FOCUS || value == PICTURE
 
   @JvmStatic
   fun perform(service: TalkBackService, value: String): Boolean {
@@ -71,7 +75,7 @@ object NikaOcr {
       return true
     }
     var crop: Rect? = null
-    if (value == FOCUS) {
+    if (value == FOCUS || value == PICTURE) {
       val node = service.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
       if (node == null) {
         say(service, service.getString(R.string.nika_ocr_nothing))
@@ -83,12 +87,12 @@ object NikaOcr {
     }
     busy = true
     say(service, service.getString(R.string.nika_ocr_working))
-    shoot(service, crop)
+    shoot(service, crop, value == PICTURE)
     return true
   }
 
   @RequiresApi(Build.VERSION_CODES.R)
-  private fun shoot(service: TalkBackService, crop: Rect?) {
+  private fun shoot(service: TalkBackService, crop: Rect?, forceAi: Boolean) {
     try {
       service.takeScreenshot(
         Display.DEFAULT_DISPLAY,
@@ -100,7 +104,7 @@ object NikaOcr {
               val soft = hw?.copy(Bitmap.Config.ARGB_8888, false)
               result.hardwareBuffer.close()
               if (soft == null) throw Failure(service.getString(R.string.nika_ocr_fail))
-              work(service, soft, crop)
+              work(service, soft, crop, forceAi)
             } catch (e: Exception) {
               finish(service, null, e)
             }
@@ -117,7 +121,7 @@ object NikaOcr {
     }
   }
 
-  private fun work(service: TalkBackService, shot: Bitmap, crop: Rect?) {
+  private fun work(service: TalkBackService, shot: Bitmap, crop: Rect?, forceAi: Boolean) {
     try {
       var bmp = shot
       if (crop != null) {
@@ -128,7 +132,7 @@ object NikaOcr {
         bmp = Bitmap.createBitmap(shot, l, t, r - l, b - t)
       }
       val engine = SharedPreferencesUtils.getSharedPreferences(service).getString(PREF_ENGINE, "ai") ?: "ai"
-      val text = if (engine == "offline") offline(service, bmp) else online(service, bmp)
+      val text = if (engine == "offline" && !forceAi) offline(service, bmp) else online(service, bmp)
       finish(service, text, null)
     } catch (e: Exception) {
       finish(service, null, e)
@@ -236,10 +240,67 @@ object NikaOcr {
     return ""
   }
 
+  private val PROVIDERS = listOf("gemini", "claude", "openai", "grok", "mistral", "openrouter", "groq")
+
+  private val MODELS =
+    mapOf(
+      "gemini" to "gemini-3.8-flash",
+      "claude" to "claude-sonnet-5-5",
+      "openai" to "gpt-5-mini",
+      "grok" to "grok-4",
+      "mistral" to "mistral-small-latest",
+      "openrouter" to "google/gemini-2.5-flash",
+      "groq" to "meta-llama/llama-4-scout-17b-16e-instruct",
+    )
+
+  private val BASES =
+    mapOf(
+      "openai" to "https://api.openai.com/v1",
+      "grok" to "https://api.x.ai/v1",
+      "mistral" to "https://api.mistral.ai/v1",
+      "groq" to "https://api.groq.com/openai/v1",
+      "openrouter" to "https://openrouter.ai/api/v1",
+    )
+
+  private fun keyOf(service: TalkBackService, provider: String): String =
+    if (provider == "gemini") pref(service, "nika_tr_gemini_key", "pref_gemini_api_key")
+    else pref(service, "nika_tr_" + provider + "_key")
+
+  /** The service of the person's choice, or (when it is not chosen) the first one that has a key. */
+  private fun chooseProvider(service: TalkBackService): String {
+    val chosen = pref(service, PREF_PROVIDER)
+    if (chosen.isNotEmpty() && chosen != "auto" && chosen in PROVIDERS) return chosen
+    for (p in PROVIDERS) if (keyOf(service, p).isNotEmpty()) return p
+    return ""
+  }
+
+  private fun post(service: TalkBackService, name: String, url: String, headers: Map<String, String>, body: String): JSONObject {
+    val conn = URL(url).openConnection() as HttpURLConnection
+    try {
+      conn.requestMethod = "POST"
+      conn.doOutput = true
+      conn.connectTimeout = 15000
+      conn.readTimeout = 90000
+      for ((k, v) in headers) conn.setRequestProperty(k, v)
+      conn.outputStream.use { it.write(body.toByteArray()) }
+      val code = conn.responseCode
+      val raw = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
+      if (code !in 200..299) {
+        NikaDiag.log("ocr", name + " " + code + ": " + raw.take(300))
+        throw Failure(service.getString(R.string.nika_ocr_http, name, code))
+      }
+      return JSONObject(raw)
+    } finally {
+      conn.disconnect()
+    }
+  }
+
   private fun online(service: TalkBackService, source: Bitmap): String {
-    val key = pref(service, "nika_tr_gemini_key", "pref_gemini_api_key")
-    if (key.isEmpty()) throw Failure(service.getString(R.string.nika_ocr_no_key))
-    val model = pref(service, "nika_tr_gemini_model").ifEmpty { "gemini-3.8-flash" }
+    val provider = chooseProvider(service)
+    if (provider.isEmpty()) throw Failure(service.getString(R.string.nika_ocr_no_key2))
+    val key = keyOf(service, provider)
+    if (key.isEmpty()) throw Failure(service.getString(R.string.nika_ocr_no_key2))
+    val model = pref(service, PREF_MODEL).ifEmpty { if (provider == "gemini") pref(service, "nika_tr_gemini_model") else "" }.ifEmpty { MODELS[provider].orEmpty() }
     var bmp = source
     val longest = maxOf(bmp.width, bmp.height)
     if (longest > 1800) {
@@ -248,57 +309,113 @@ object NikaOcr {
     }
     val jpeg = ByteArrayOutputStream()
     bmp.compress(Bitmap.CompressFormat.JPEG, 85, jpeg)
+    val data = Base64.encodeToString(jpeg.toByteArray(), Base64.NO_WRAP)
     val prompt =
-      "Read all the text that is visible in this image, in the reading order, exactly as it is written. " +
-        "Do not translate it and do not comment. If there is no readable text, describe the image in one or two " +
-        "short sentences in the language with the code " + service.resources.configuration.locales.get(0).language + "."
-    val conn =
-      URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent?key=$key")
-        .openConnection() as HttpURLConnection
-    try {
-      conn.requestMethod = "POST"
-      conn.doOutput = true
-      conn.connectTimeout = 15000
-      conn.readTimeout = 60000
-      conn.setRequestProperty("Content-Type", "application/json")
-      val body =
-        JSONObject()
-          .put(
-            "contents",
-            JSONArray()
-              .put(
-                JSONObject()
-                  .put(
-                    "parts",
-                    JSONArray()
-                      .put(JSONObject().put("text", prompt))
-                      .put(
-                        JSONObject()
-                          .put(
-                            "inline_data",
-                            JSONObject()
-                              .put("mime_type", "image/jpeg")
-                              .put("data", Base64.encodeToString(jpeg.toByteArray(), Base64.NO_WRAP)),
-                          )
-                      ),
-                  )
-              ),
+      "First read all the text that is visible in this image, in the reading order, exactly as it is written, " +
+        "without translating it. Then, if there is a picture, a photo, an icon or a chart, describe it in one or two " +
+        "short sentences. Do not add any comments. Answer in the language with the code " +
+        service.resources.configuration.locales.get(0).language + " (the text itself stays as it is written)."
+    val out = StringBuilder()
+    when (provider) {
+      "gemini" -> {
+        val body =
+          JSONObject()
+            .put(
+              "contents",
+              JSONArray()
+                .put(
+                  JSONObject()
+                    .put(
+                      "parts",
+                      JSONArray()
+                        .put(JSONObject().put("text", prompt))
+                        .put(JSONObject().put("inline_data", JSONObject().put("mime_type", "image/jpeg").put("data", data))),
+                    )
+                ),
+            )
+        val reply =
+          post(
+            service,
+            "Gemini",
+            "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent",
+            mapOf("Content-Type" to "application/json", "x-goog-api-key" to key),
+            body.toString(),
           )
-      conn.outputStream.use { it.write(body.toString().toByteArray()) }
-      val code = conn.responseCode
-      val raw = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
-      if (code !in 200..299) {
-        NikaDiag.log("ocr", "gemini $code: " + raw.take(300))
-        throw Failure(service.getString(R.string.nika_ocr_fail))
+        val parts = reply.getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts")
+        for (i in 0 until parts.length()) out.append(parts.getJSONObject(i).optString("text", ""))
       }
-      val parts =
-        JSONObject(raw).getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts")
-      val out = StringBuilder()
-      for (i in 0 until parts.length()) out.append(parts.getJSONObject(i).optString("text", ""))
-      return out.toString()
-    } finally {
-      conn.disconnect()
+      "claude" -> {
+        val body =
+          JSONObject()
+            .put("model", model)
+            .put("max_tokens", 2000)
+            .put(
+              "messages",
+              JSONArray()
+                .put(
+                  JSONObject()
+                    .put("role", "user")
+                    .put(
+                      "content",
+                      JSONArray()
+                        .put(
+                          JSONObject()
+                            .put("type", "image")
+                            .put("source", JSONObject().put("type", "base64").put("media_type", "image/jpeg").put("data", data))
+                        )
+                        .put(JSONObject().put("type", "text").put("text", prompt)),
+                    )
+                ),
+            )
+        val reply =
+          post(
+            service,
+            "Claude",
+            "https://api.anthropic.com/v1/messages",
+            mapOf("Content-Type" to "application/json", "x-api-key" to key, "anthropic-version" to "2023-06-01"),
+            body.toString(),
+          )
+        val parts = reply.getJSONArray("content")
+        for (i in 0 until parts.length()) {
+          val part = parts.getJSONObject(i)
+          if (part.optString("type") == "text") out.append(part.optString("text", "")).append('\n')
+        }
+      }
+      else -> {
+        val base = BASES[provider] ?: throw Failure(service.getString(R.string.nika_ocr_fail))
+        val body =
+          JSONObject()
+            .put("model", model)
+            .put(
+              "messages",
+              JSONArray()
+                .put(
+                  JSONObject()
+                    .put("role", "user")
+                    .put(
+                      "content",
+                      JSONArray()
+                        .put(JSONObject().put("type", "text").put("text", prompt))
+                        .put(
+                          JSONObject()
+                            .put("type", "image_url")
+                            .put("image_url", JSONObject().put("url", "data:image/jpeg;base64," + data))
+                        ),
+                    )
+                ),
+            )
+        val reply =
+          post(
+            service,
+            provider,
+            base + "/chat/completions",
+            mapOf("Content-Type" to "application/json", "Authorization" to "Bearer " + key),
+            body.toString(),
+          )
+        out.append(reply.getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content", ""))
+      }
     }
+    return out.toString()
   }
 
   private fun say(service: TalkBackService, text: String) {

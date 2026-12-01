@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_ocr_picture">Rozpoznaj obraz (OCR)</string>
+    <string name="nika_ocr_no_key2">Brak klucza usługi AI. Dodaj klucz w ustawieniach tłumacza.</string>
+    <string name="nika_ocr_http">%1$s odpowiedział błędem %2$d</string>
+    <string name="nika_ocr_provider_title">Usługa AI do rozpoznawania</string>
+    <string name="nika_ocr_model_title">Model do rozpoznawania (można pominąć)</string>
+</resources>

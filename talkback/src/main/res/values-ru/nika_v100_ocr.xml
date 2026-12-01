@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_ocr_picture">Распознать картинку (OCR)</string>
+    <string name="nika_ocr_no_key2">Нет ключа ни одного ИИ-сервиса. Добавьте ключ в настройках переводчика.</string>
+    <string name="nika_ocr_http">%1$s ответил ошибкой %2$d</string>
+    <string name="nika_ocr_provider_title">ИИ-сервис для распознавания</string>
+    <string name="nika_ocr_model_title">Модель для распознавания (можно не указывать)</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="nika_tr_lang2_entries">
+        <item>Украинский</item>
+        <item>Английский</item>
+        <item>Русский</item>
+        <item>Белорусский</item>
+        <item>Польский</item>
+        <item>Немецкий</item>
+        <item>Французский</item>
+        <item>Испанский</item>
+        <item>Итальянский</item>
+        <item>Португальский</item>
+        <item>Чешский</item>
+        <item>Словацкий</item>
+        <item>Турецкий</item>
+        <item>Арабский</item>
+        <item>Китайский</item>
+        <item>Японский</item>
+        <item>Корейский</item>
+        <item>Болгарский</item>
+        <item>Сербский</item>
+        <item>Хорватский</item>
+        <item>Словенский</item>
+        <item>Румынский</item>
+        <item>Венгерский</item>
+        <item>Нидерландский</item>
+        <item>Шведский</item>
+        <item>Норвежский</item>
+        <item>Датский</item>
+        <item>Финский</item>
+        <item>Греческий</item>
+        <item>Иврит</item>
+        <item>Хинди</item>
+        <item>Персидский</item>
+        <item>Вьетнамский</item>
+        <item>Тайский</item>
+        <item>Индонезийский</item>
+        <item>Грузинский</item>
+        <item>Армянский</item>
+        <item>Азербайджанский</item>
+        <item>Казахский</item>
+        <item>Литовский</item>
+        <item>Латышский</item>
+        <item>Эстонский</item>
+    </string-array>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="nika_ocr_provider_values" translatable="false">
+        <item>auto</item>
+        <item>gemini</item>
+        <item>claude</item>
+        <item>openai</item>
+        <item>grok</item>
+        <item>mistral</item>
+        <item>openrouter</item>
+        <item>groq</item>
+    </string-array>
+</resources>

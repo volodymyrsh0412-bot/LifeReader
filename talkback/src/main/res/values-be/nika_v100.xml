@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_la_group_link">Спасылка: %1$s</string>
+    <string name="nika_la_group_number">Нумар: %1$s</string>
+    <string name="nika_la_go">Перайсці</string>
+    <string name="nika_la_dial">Патэлефанаваць</string>
+    <string name="nika_la_copy">Скапіяваць</string>
+</resources>

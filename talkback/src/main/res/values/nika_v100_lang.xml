@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="nika_tr_lang2_entries">
+        <item>Ukrainian</item>
+        <item>English</item>
+        <item>Russian</item>
+        <item>Belarusian</item>
+        <item>Polish</item>
+        <item>German</item>
+        <item>French</item>
+        <item>Spanish</item>
+        <item>Italian</item>
+        <item>Portuguese</item>
+        <item>Czech</item>
+        <item>Slovak</item>
+        <item>Turkish</item>
+        <item>Arabic</item>
+        <item>Chinese</item>
+        <item>Japanese</item>
+        <item>Korean</item>
+        <item>Bulgarian</item>
+        <item>Serbian</item>
+        <item>Croatian</item>
+        <item>Slovenian</item>
+        <item>Romanian</item>
+        <item>Hungarian</item>
+        <item>Dutch</item>
+        <item>Swedish</item>
+        <item>Norwegian</item>
+        <item>Danish</item>
+        <item>Finnish</item>
+        <item>Greek</item>
+        <item>Hebrew</item>
+        <item>Hindi</item>
+        <item>Persian</item>
+        <item>Vietnamese</item>
+        <item>Thai</item>
+        <item>Indonesian</item>
+        <item>Georgian</item>
+        <item>Armenian</item>
+        <item>Azerbaijani</item>
+        <item>Kazakh</item>
+        <item>Lithuanian</item>
+        <item>Latvian</item>
+        <item>Estonian</item>
+    </string-array>
+</resources>

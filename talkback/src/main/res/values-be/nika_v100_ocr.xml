@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_ocr_picture">Распазнаць малюнак (OCR)</string>
+    <string name="nika_ocr_no_key2">Няма ключа ніводнага ШІ-сэрвісу. Дадайце ключ у наладах перакладчыка.</string>
+    <string name="nika_ocr_http">%1$s адказаў памылкай %2$d</string>
+    <string name="nika_ocr_provider_title">ШІ-сэрвіс для распазнавання</string>
+    <string name="nika_ocr_model_title">Мадэль для распазнавання (можна не ўказваць)</string>
+</resources>

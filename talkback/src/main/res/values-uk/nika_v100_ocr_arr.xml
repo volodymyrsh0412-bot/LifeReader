@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="nika_ocr_provider_entries">
+        <item>Автоматично: перший сервіс, де є ключ</item>
+        <item>Gemini</item>
+        <item>Claude</item>
+        <item>GPT (OpenAI)</item>
+        <item>xAI Grok</item>
+        <item>Mistral</item>
+        <item>OpenRouter</item>
+        <item>Groq</item>
+    </string-array>
+    <string-array name="nika_ocr_engine2_entries">
+        <item>Через ШІ-сервіс (потрібні інтернет і ключ)</item>
+        <item>Офлайн (Tesseract, тільки літери)</item>
+    </string-array>
+</resources>
