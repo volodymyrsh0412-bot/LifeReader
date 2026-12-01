@@ -52,8 +52,9 @@ object NikaDictation {
         stop()
         return true
       }
-      val node = service.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-      if (node == null || !node.isEditable) {
+      val node = editField(service)
+      if (node == null) {
+        NikaDiag.log("dictate", "no edit field: the input focus and the accessibility focus are not on a text field")
         say(service, service.getString(R.string.nika_dict_nofield))
         return true
       }
@@ -127,6 +128,27 @@ object NikaDictation {
     return true
   }
 
+  /** The field for the text: the focus of the input, or else the focused element when it is a text field. */
+  private fun editField(service: TalkBackService): AccessibilityNodeInfo? {
+    val list = ArrayList<AccessibilityNodeInfo?>()
+    try {
+      list.add(service.findFocus(AccessibilityNodeInfo.FOCUS_INPUT))
+    } catch (e: RuntimeException) {
+      // skip
+    }
+    try {
+      list.add(service.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY))
+    } catch (e: RuntimeException) {
+      // skip
+    }
+    try {
+      list.add(service.rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT))
+    } catch (e: RuntimeException) {
+      // skip
+    }
+    return list.firstOrNull { it != null && it.isEditable }
+  }
+
   private fun stop() {
     val r = recognizer
     if (r != null && started) {
@@ -148,14 +170,21 @@ object NikaDictation {
   }
 
   private fun insert(service: TalkBackService, text: String) {
-    val node = service.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
-    if (node == null || !node.isEditable) {
+    val node = editField(service)
+    if (node == null) {
+      NikaDiag.log("dictate", "no edit field after the recognition")
       say(service, service.getString(R.string.nika_dict_nofield))
       return
     }
-    val old = if (node.isShowingHintText) "" else node.text?.toString() ?: ""
-    var a = node.textSelectionStart
-    var b = node.textSelectionEnd
+    var old = if (node.isShowingHintText) "" else node.text?.toString() ?: ""
+    // Some programs give the hint of the field ("Message") as a text: it is not a text of the person.
+    val hint = node.hintText?.toString().orEmpty()
+    if (hint.isNotEmpty() && old == hint) {
+      NikaDiag.log("dictate", "the text of the field is only its hint, it is not kept")
+      old = ""
+    }
+    var a = if (old.isEmpty()) 0 else node.textSelectionStart
+    var b = if (old.isEmpty()) 0 else node.textSelectionEnd
     if (a < 0 || b < 0) {
       a = old.length
       b = old.length
