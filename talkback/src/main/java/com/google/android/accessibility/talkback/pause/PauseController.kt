@@ -83,6 +83,7 @@ class PauseController(
   private val notificationManager = service.getSystemService(NotificationManager::class.java)
   private val keyguardManager = service.getSystemService(KeyguardManager::class.java)
   private val volumeDownPresses = TriplePressDetector()
+  private val recoverPresses = TriplePressDetector()
   private var dialog: PauseDialog? = null
   private var receiverRegistered = false
 
@@ -211,6 +212,13 @@ class PauseController(
       }
     }
     if (!pausedNow) {
+      if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+          if (recoverPresses.onPress(event.eventTime)) recoverNow()
+        } else {
+          recoverPresses.reset()
+        }
+      }
       return null
     }
     if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
@@ -228,6 +236,21 @@ class PauseController(
       }
     }
     return false
+  }
+
+  /** Nika: three quick presses of volume down while it works: it starts anew, as after a pause and a resume. */
+  private fun recoverNow() {
+    try {
+      host.stopForPause()
+      TraversalTreeCache.clear("recover")
+      host.onPausedChanged(true)
+      host.onPausedChanged(false)
+      com.google.android.accessibility.utils.NikaDiag.log("recover", "restarted by three presses of volume down")
+    } catch (e: RuntimeException) {
+      com.google.android.accessibility.utils.NikaDiag.log("recover", "failed: " + e)
+    }
+    System.gc()
+    announce(R.raw.chime_up, R.string.nika_recovered)
   }
 
   /** Whether the key-down is the pause keyboard shortcut, matched the way the key combo manager does. */

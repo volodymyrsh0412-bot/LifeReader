@@ -39,6 +39,8 @@ object NikaLinkActions {
   private val LINK =
     Regex("((https?|viber|tg)://|www\\.|\\b(t\\.me|wa\\.me|youtu\\.be)/)[^\\s<>\"']+", RegexOption.IGNORE_CASE)
   private val PHONE = Regex("(?<![\\d])\\+?\\d[\\d ()\u00A0.\\-]{5,17}\\d(?![\\d])")
+  // A bank card: 16 digits, alone or in groups of four with spaces or dashes.
+  private val CARD = Regex("(?<![\\d])\\d{4}([ \u00A0\\-]?)\\d{4}\\1\\d{4}\\1\\d{4}(?![\\d])")
   private val DATE = Regex("\\d{1,2}[.\\-/]\\d{1,2}[.\\-/]\\d{2,4}")
 
   class Entry(val title: String, private val action: () -> Unit) {
@@ -96,6 +98,31 @@ object NikaLinkActions {
     return result
   }
 
+  private fun luhn(digits: String): Boolean {
+    var sum = 0
+    var alt = false
+    for (i in digits.length - 1 downTo 0) {
+      var d = digits[i] - '0'
+      if (alt) {
+        d *= 2
+        if (d > 9) d -= 9
+      }
+      sum += d
+      alt = !alt
+    }
+    return sum % 10 == 0
+  }
+
+  /** The numbers of bank cards in the text, as 16 digits. */
+  private fun cards(text: String): List<String> =
+    CARD.findAll(text)
+      .map { it.value to it.value.filter { c -> c.isDigit() } }
+      .filter { (raw, digits) -> digits.length == 16 && (luhn(digits) || raw.any { c -> !c.isDigit() }) }
+      .map { it.second }
+      .distinct()
+      .take(MAX_ITEMS)
+      .toList()
+
   private fun host(link: String): String {
     return try {
       val u = if (link.contains("://")) link else "https://" + link
@@ -147,6 +174,15 @@ object NikaLinkActions {
               Entry(service.getString(R.string.nika_la_dial)) { dial(service, n) },
               Entry(service.getString(R.string.nika_la_copy)) { copy(service, n) },
             ),
+          )
+        )
+      }
+      for (c in cards(text)) {
+        val shown = c.chunked(4).joinToString(" ")
+        result.add(
+          Group(
+            service.getString(R.string.nika_la_group_card, shown),
+            listOf(Entry(service.getString(R.string.nika_la_copy)) { copy(service, c) }),
           )
         )
       }

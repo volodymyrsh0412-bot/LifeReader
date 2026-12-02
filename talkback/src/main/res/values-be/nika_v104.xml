@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_la_group_card">Картка: %1$s</string>
+    <string name="nika_ocr_black">Экран закрыты ад здымкаў, тэкст прачытаць нельга</string>
+    <string name="nika_recovered">Ніку перазапушчана</string>
+</resources>

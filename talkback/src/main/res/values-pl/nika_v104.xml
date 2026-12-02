@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_la_group_card">Karta: %1$s</string>
+    <string name="nika_ocr_black">Ekran jest zablokowany przed zrzutami, tekstu nie można odczytać</string>
+    <string name="nika_recovered">Nika uruchomiona ponownie</string>
+</resources>

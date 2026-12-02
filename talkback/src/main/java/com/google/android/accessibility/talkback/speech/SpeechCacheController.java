@@ -91,7 +91,7 @@ public class SpeechCacheController
    * Each keyboard also has emoji and digital keyboard. Assume users use 3 keyboards, so we choose
    * 9;
    */
-  public static final int DEFAULT_MAX_CACHED_WINDOWS_SIZE = 9;
+  public static final int DEFAULT_MAX_CACHED_WINDOWS_SIZE = 3;
 
   /** The constant copied from {@code AccessibilityWindowInfo#UNDEFINED_WINDOW_ID}} */
   private static final int UNDEFINED_WINDOW_ID = -1;

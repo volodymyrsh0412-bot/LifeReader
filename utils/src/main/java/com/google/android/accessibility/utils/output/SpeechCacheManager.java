@@ -123,7 +123,12 @@ public class SpeechCacheManager {
     Runnable loadSpeechFile =
         () -> {
           SpeechInfo speechInfo = loadSpeechFileRequest.speechInfo();
-          boolean success = speechCachePlayer.loadSpeechFileIntoMemory(speechInfo);
+          boolean success;
+          try {
+            success = speechCachePlayer.loadSpeechFileIntoMemory(speechInfo);
+          } catch (OutOfMemoryError oom) {
+            success = false;
+          }
           loadSpeechFileRequest.notifyStateChanged(success);
           speechInfo.deleteSpeechFile(null);
           LogUtils.d(TAG, "load speech file %s- speechInfo=%s", success, speechInfo);
@@ -205,7 +210,7 @@ public class SpeechCacheManager {
   private File createSpeechFile(String utteranceId, SpeechInfo speechInfo, String engineName) {
     File engineDirectory = getEngineDirectory(engineName);
     if (engineDirectory != null) {
-      return new File(engineDirectory, utteranceId + "_" + speechInfo.text + ".wav");
+      return new File(engineDirectory, utteranceId + "_" + (speechInfo.text.length() > 40 ? speechInfo.text.subSequence(0, 40) : speechInfo.text) + ".wav");
     }
     return null;
   }

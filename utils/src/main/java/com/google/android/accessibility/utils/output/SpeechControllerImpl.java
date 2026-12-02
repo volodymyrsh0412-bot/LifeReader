@@ -1211,6 +1211,9 @@ public class SpeechControllerImpl implements SpeechController {
       @Nullable UtteranceCompleteRunnable completedAction,
       @Nullable EventId eventId) {
 
+    if (com.google.android.accessibility.utils.NikaSilence.isOn()) {
+      return; // nika-silence
+    }
     if (isMuteSpeech) {
       LogUtils.v(TAG, "Voice feedback is off.");
       // The sounds and vibrations of the utterance still play, like those that come without

@@ -133,6 +133,11 @@ object NikaOcr {
         bmp = Bitmap.createBitmap(shot, l, t, r - l, b - t)
       }
       val engine = SharedPreferencesUtils.getSharedPreferences(service).getString(PREF_ENGINE, "ai") ?: "ai"
+      NikaDiag.log("ocr", "picture " + bmp.width + "x" + bmp.height + ", engine=" + engine + ", forceAi=" + forceAi + ", brightness=" + brightness(bmp))
+      if (brightness(bmp) < 0.003) {
+        // Only said in the diary: a screen of black colour may be a real dark screen.
+        NikaDiag.log("ocr", "the picture is black: the program may forbid the screenshots")
+      }
       val text = if (engine == "offline" && !forceAi) offline(service, bmp) else online(service, bmp, forceAi)
       finish(service, text, null)
     } catch (e: Exception) {
@@ -140,8 +145,23 @@ object NikaOcr {
     }
   }
 
+  /** The mean brightness of a few points of the picture, 0 is all black: a program may forbid the screenshots. */
+  private fun brightness(bmp: Bitmap): Double {
+    var sum = 0.0
+    var n = 0
+    for (i in 1..12) {
+      for (j in 1..12) {
+        val c = bmp.getPixel(bmp.width * i / 13, bmp.height * j / 13)
+        sum += (0.299 * ((c shr 16) and 255) + 0.587 * ((c shr 8) and 255) + 0.114 * (c and 255)) / 255.0
+        n++
+      }
+    }
+    return sum / n
+  }
+
   private fun finish(service: TalkBackService, text: String?, error: Exception?) {
     busy = false
+    NikaDiag.log("ocr", "finished: error=" + error + ", text length=" + (text?.length ?: -1) + ", begin=[" + text.orEmpty().take(80) + "]")
     main.post {
       if (error != null) {
         NikaDiag.log("ocr", "failed: $error")

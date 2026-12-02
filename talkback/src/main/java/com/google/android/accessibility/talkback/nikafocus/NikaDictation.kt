@@ -120,6 +120,7 @@ object NikaDictation {
         intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, silence)
       }
       started = true
+      com.google.android.accessibility.utils.NikaSilence.dictating = true
       r.startListening(intent)
     } catch (e: RuntimeException) {
       NikaDiag.log("dictate", "failed: $e")
@@ -159,6 +160,7 @@ object NikaDictation {
   }
 
   private fun cleanup() {
+    com.google.android.accessibility.utils.NikaSilence.dictating = false
     listening = false
     started = false
     try {
@@ -176,10 +178,18 @@ object NikaDictation {
       say(service, service.getString(R.string.nika_dict_nofield))
       return
     }
-    var old = if (node.isShowingHintText) "" else node.text?.toString() ?: ""
-    // Some programs give the hint of the field ("Message") as a text: it is not a text of the person.
+    val raw = node.text?.toString() ?: ""
     val hint = node.hintText?.toString().orEmpty()
-    if (hint.isNotEmpty() && old == hint) {
+    val desc = node.contentDescription?.toString().orEmpty()
+    val tip = node.tooltipText?.toString().orEmpty()
+    NikaDiag.log(
+      "dictate",
+      "field: text=[" + raw + "] hint=[" + hint + "] desc=[" + desc + "] tooltip=[" + tip + "] showingHint=" + node.isShowingHintText +
+        " selection=" + node.textSelectionStart + ".." + node.textSelectionEnd + " package=" + node.packageName,
+    )
+    var old = if (node.isShowingHintText) "" else raw
+    // Some programs give the hint of the field ("Message") as a text: it is not a text of the person.
+    if (old.isNotEmpty() && (old == hint || old == desc || old == tip || old.trim() == hint.trim())) {
       NikaDiag.log("dictate", "the text of the field is only its hint, it is not kept")
       old = ""
     }
