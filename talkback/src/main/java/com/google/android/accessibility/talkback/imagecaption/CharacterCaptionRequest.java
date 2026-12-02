@@ -40,6 +40,7 @@ public class CharacterCaptionRequest extends CaptionRequest implements OcrListen
   private final OcrController ocrController;
   private final Bitmap screenCapture;
   private final float threshold = 0.3f;
+  private final AccessibilityService nikaService;
 
   /** This object takes ownership of node, caller should not recycle. */
   public CharacterCaptionRequest(
@@ -53,6 +54,7 @@ public class CharacterCaptionRequest extends CaptionRequest implements OcrListen
     super(requestId, node, onFinishListener, onErrorListener, isUserRequested);
     ocrController = new OcrController(this, /* needCropScreenshot= */ false);
     this.screenCapture = screenCapture;
+    this.nikaService = service;
   }
 
   /**
@@ -64,10 +66,36 @@ public class CharacterCaptionRequest extends CaptionRequest implements OcrListen
     final List<OcrInfo> ocrInfos = new ArrayList<>();
     ocrInfos.add(new OcrInfo(node));
     onCaptionStart();
+    if (com.google.android.accessibility.talkback.nikafocus.NikaOcr.wantsCyrillic(nikaService)) {
+      nikaCyrillic(ocrInfos);
+      runTimeoutRunnable();
+      return;
+    }
     ocrController.recognizeTextForNodes(
         screenCapture, ocrInfos, /* selectionBounds= */ null, Filter.node(node -> true));
 
     runTimeoutRunnable();
+  }
+
+  // nika-cyrillic: the Latin recognizer reads Cyrillic as strange Latin letters, so Tesseract reads the picture first.
+  private void nikaCyrillic(final List<OcrInfo> ocrInfos) {
+    final android.os.Handler nikaHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    new Thread(
+            () -> {
+              final String nikaText = com.google.android.accessibility.talkback.nikafocus.NikaOcr.captionText(nikaService, screenCapture);
+              nikaHandler.post(
+                  () -> {
+                    if (!TextUtils.isEmpty(nikaText)) {
+                      stopTimeoutRunnable();
+                      onCaptionFinish(Result.create(OCR, nikaText));
+                    } else {
+                      ocrController.recognizeTextForNodes(
+                          screenCapture, ocrInfos, /* selectionBounds= */ null, Filter.node(node -> true));
+                    }
+                  });
+            },
+            "nika-caption-ocr")
+        .start();
   }
 
   @Override

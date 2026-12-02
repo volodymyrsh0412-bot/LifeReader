@@ -323,7 +323,7 @@ object NikaOcr {
     if (provider.isEmpty()) throw Failure(service.getString(R.string.nika_ocr_no_key2))
     val key = keyOf(service, provider)
     if (key.isEmpty()) throw Failure(service.getString(R.string.nika_ocr_no_key2))
-    val model = pref(service, PREF_MODEL).ifEmpty { if (provider == "gemini") pref(service, "nika_tr_gemini_model") else "" }.ifEmpty { MODELS[provider].orEmpty() }
+    val model = cleanModel(pref(service, PREF_MODEL).ifEmpty { if (provider == "gemini") pref(service, "nika_tr_gemini_model") else "" }).ifEmpty { MODELS[provider].orEmpty() }
     var bmp = source
     val longest = maxOf(bmp.width, bmp.height)
     if (longest > 1800) {
@@ -451,6 +451,38 @@ object NikaOcr {
       }
     }
     return out.toString()
+  }
+
+  // A model name from the settings can have spaces, a prefix "models/" or a second line: the server answers 400.
+  private fun cleanModel(raw: String): String {
+    var m = raw.trim().lineSequence().firstOrNull()?.trim().orEmpty()
+    if (m.startsWith("models/")) m = m.substring(7)
+    val sp = m.indexOf(' ')
+    if (sp > 0) m = m.substring(0, sp)
+    return m
+  }
+
+  /** The built-in recognition of the screen reader reads only Latin letters: for Cyrillic languages Tesseract is used. */
+  @JvmStatic
+  fun wantsCyrillic(context: android.content.Context): Boolean {
+    val l = context.resources.configuration.locales.get(0).language
+    return l == "uk" || l == "ru" || l == "be"
+  }
+
+  /** The text of the picture for the built-in recognition. An empty text means: use the usual recognition. */
+  @JvmStatic
+  fun captionText(service: android.accessibilityservice.AccessibilityService, bmp: Bitmap): String {
+    if (service !is TalkBackService || bmp.isRecycled) return ""
+    return try {
+      val soft = bmp.copy(Bitmap.Config.ARGB_8888, false) ?: return ""
+      val text = offline(service, soft).trim()
+      NikaDiag.log("ocr", "caption: picture " + soft.width + "x" + soft.height + ", text length=" + text.length)
+      soft.recycle()
+      text
+    } catch (e: Throwable) {
+      NikaDiag.log("ocr", "caption failed: " + e)
+      ""
+    }
   }
 
   private fun say(service: TalkBackService, text: String) {

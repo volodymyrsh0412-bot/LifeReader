@@ -16,6 +16,9 @@
 
 package com.google.android.accessibility.talkback.nikafocus
 
+import android.content.Context
+import android.media.AudioManager
+import android.media.AudioRecordingConfiguration
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
@@ -34,11 +37,33 @@ object NikaHold {
   private var touching = false
   private var moved = false
   private var service: TalkBackService? = null
+  @Volatile private var micOn = false
+  private var micWatched = false
+
+  // The microphone of some program works (a voice message is recorded): only then a held finger silences the speech.
+  private fun watchMic(s: TalkBackService) {
+    if (micWatched) return
+    micWatched = true
+    try {
+      val am = s.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+      micOn = am.activeRecordingConfigurations.isNotEmpty()
+      am.registerAudioRecordingCallback(
+        object : AudioManager.AudioRecordingCallback() {
+          override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>) {
+            micOn = configs.isNotEmpty()
+          }
+        },
+        handler,
+      )
+    } catch (e: Throwable) {
+      NikaDiag.log("hold", "the microphone cannot be watched: " + e)
+    }
+  }
 
   private val check = Runnable {
-    if (touching && !moved && !NikaSilence.hold) {
+    if (touching && !moved && !NikaSilence.hold && micOn) {
       NikaSilence.hold = true
-      NikaDiag.log("hold", "the finger is held: the speech is off until it is lifted")
+      NikaDiag.log("hold", "the finger is held: the microphone works, the speech is off until it is lifted")
       handler.removeCallbacks(force)
       handler.postDelayed(force, 600000L)
       try {
@@ -69,6 +94,7 @@ object NikaHold {
   fun onEvent(s: TalkBackService, e: AccessibilityEvent?) {
     if (e == null) return
     service = s
+    watchMic(s)
     when (e.eventType) {
       AccessibilityEvent.TYPE_TOUCH_INTERACTION_START -> {
         touching = true
