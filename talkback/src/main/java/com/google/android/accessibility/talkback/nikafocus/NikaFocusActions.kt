@@ -34,6 +34,11 @@ object NikaFocusActions {
   val ACTIONS: List<Action> =
     listOf(
       Action("nika_focus_toggle", R.string.nika_act_focus_toggle),
+      Action(NikaExtras.QUIET, R.string.nika_act_quiet),
+      Action(NikaExtras.CLIP_OLDER, R.string.nika_act_clip_older),
+      Action(NikaExtras.CLIP_NEWER, R.string.nika_act_clip_newer),
+      Action(NikaExtras.CLIP_CLEAR, R.string.nika_act_clip_clear),
+      Action(NikaExtras.COPY_SEL, R.string.nika_act_copy_sel),
       Action(NikaTapActions.TAP, R.string.nika_act_tap_finger),
       Action(NikaGeminiVisual.VALUE, R.string.nika_act_gem_visual),
       Action(NikaGeminiVisual.START, R.string.nika_act_gem_visual_start),
@@ -76,6 +81,7 @@ object NikaFocusActions {
     if (NikaDictation.isAction(value)) return NikaDictation.perform(service)
     if (NikaGeminiVisual.isAction(value)) return NikaGeminiVisual.perform(service, value)
     if (NikaTapActions.isAction(value)) return NikaTapActions.perform(service, value)
+    if (NikaExtras.isAction(value)) return NikaExtras.perform(service, value)
     if (value != "nika_focus_toggle") return false
     try {
       toggle(service)

@@ -359,6 +359,14 @@ public class DirectionNavigationActor implements UserInputEventListener {
         return true;
       } else if (result == CursorGranularityManager.HIT_EDGE) {
         return false;
+      } else if (result == -1
+          && com.google.android.accessibility.talkback.nikafocus.NikaWords.step(
+              service,
+              accessibilityFocusMonitor.getAccessibilityFocus(/* useInputFocusIfEmpty= */ true),
+              granularity.name(),
+              TraversalStrategyUtils.getLogicalDirection(direction, WindowUtils.isScreenLayoutRTL(service))
+                  == TraversalStrategy.SEARCH_FOCUS_FORWARD)) {
+        return true;
       } else if (result == CursorGranularityManager.PRE_HIT_EDGE) {
         // If `skipEdgeCheck` is true, perform navigation with macro or default granularity to skip
         // the edge check.

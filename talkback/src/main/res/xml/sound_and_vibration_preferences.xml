@@ -9,6 +9,10 @@
       android:dependency="@string/pref_soundback_key"
       android:key="nika_soundback_vol"
       android:title="@string/nika_vol_title" />
+  <com.google.android.accessibility.talkback.preference.base.NikaVibStrengthPreference
+      android:key="nika_vib_strength"
+      android:persistent="true"
+      android:title="@string/nika_vib_title" />
   <com.google.android.accessibility.material.preference.AccessibilitySuiteListPreference
       android:defaultValue="@string/pref_audio_output_device_default"
       android:dialogTitle="@string/dialog_title_audio_output_device"

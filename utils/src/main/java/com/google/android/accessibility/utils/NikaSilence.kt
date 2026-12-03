@@ -16,6 +16,9 @@
 
 package com.google.android.accessibility.utils
 
+import android.os.SystemClock
+import com.google.android.accessibility.utils.monitor.RecentUserInput
+
 /** Nika: while the person records a voice (a voice message, dictation) the screen reader says nothing new. */
 object NikaSilence {
   /** The finger is held on the screen after a double tap (the record button of a messenger). */
@@ -24,5 +27,20 @@ object NikaSilence {
   /** The voice input of Nika listens. */
   @Volatile @JvmField var dictating = false
 
-  @JvmStatic fun isOn(): Boolean = hold || dictating
+  /** The quiet that the person asked for with a gesture: from [quietFrom] to [quietUntil] (uptime, ms). */
+  @Volatile @JvmField var quietFrom = 0L
+  @Volatile @JvmField var quietUntil = 0L
+
+  /** The quiet is on or is just about to start (the answer of the gesture is being said). */
+  @JvmStatic
+  fun quietActive(): Boolean = SystemClock.uptimeMillis() < quietUntil
+
+  private fun quietNow(): Boolean {
+    val now = SystemClock.uptimeMillis()
+    return now >= quietFrom && now < quietUntil
+  }
+
+  /** Quiet on request lets through only the answers to the gestures, keys and typing of the person. */
+  @JvmStatic
+  fun isOn(): Boolean = hold || dictating || (quietNow() && !RecentUserInput.isRecent())
 }

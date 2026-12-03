@@ -35,4 +35,14 @@
       android:key="@string/pref_smart_browse_mode_key"
       android:title="@string/title_smart_browse_mode"
       android:summary="@string/summary_smart_browse_mode" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="true"
+      android:key="nika_focus_memory"
+      android:summary="@string/nika_mem_summary"
+      android:title="@string/nika_mem_title" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="true"
+      android:key="nika_stay_edge"
+      android:summary="@string/nika_stay_summary"
+      android:title="@string/nika_stay_title" />
 </PreferenceScreen>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_quiet">Тишина (на время из настроек)</string>
+    <string name="nika_act_clip_older">Буфер: более старая запись</string>
+    <string name="nika_act_clip_newer">Буфер: более новая запись</string>
+    <string name="nika_act_clip_clear">Буфер: очистить историю</string>
+    <string name="nika_act_copy_sel">Копировать выделенный текст</string>
+    <string name="nika_quiet_title">Время тишины</string>
+    <string name="nika_quiet_on">Тишина на %1$s</string>
+    <string name="nika_quiet_off">Тишина выключена</string>
+    <string name="nika_quiet_sec">%1$d с</string>
+    <string name="nika_quiet_min">%1$d мин</string>
+    <string name="nika_quiet_minsec">%1$d мин %2$d с</string>
+    <string name="nika_vib_title">Сила вибрации</string>
+    <string name="nika_vib_value">%1$d %%</string>
+    <string name="nika_clip_empty">История буфера пуста</string>
+    <string name="nika_clip_item">%1$d из %2$d: %3$s</string>
+    <string name="nika_clip_cleared">История буфера очищена</string>
+    <string name="nika_copied">Скопировано, символов: %1$d</string>
+    <string name="nika_copy_none">Нечего копировать</string>
+    <string name="nika_mem_title">Помнить фокус в каждой программе</string>
+    <string name="nika_mem_summary">Когда вы возвращаетесь в программу, фокус встаёт на элемент, где он был.</string>
+    <string name="nika_stay_title">Чтение по словам в каждом элементе</string>
+    <string name="nika_stay_summary">Если элемент (например, сообщение в мессенджере) не умеет читать по словам или символам, Ника читает сама и не перепрыгивает на другой элемент.</string>
+    <string name="nika_words_end">Конец текста</string>
+    <string name="nika_words_start">Начало текста</string>
+</resources>

@@ -286,6 +286,11 @@ public class FeedbackController {
       return false;
     }
 
+    final VibrationEffect nikaEffect =
+        com.google.android.accessibility.utils.NikaVibration.scale(mContext, mVibrator, patternArray, effect);
+    if (nikaEffect == null) {
+      return false;
+    }
     long nanoTime = System.nanoTime();
     for (HapticFeedbackListener listener : mHapticFeedbackListeners) {
       listener.onHapticFeedbackStarting(nanoTime);
@@ -293,7 +298,7 @@ public class FeedbackController {
 
     // Starting a vibration waits for the system, so it is done off the main thread, where it would
     // hold up the speech for the same gesture or focus change.
-    VIBRATION_EXECUTOR.execute(() -> mVibrator.vibrate(effect));
+    VIBRATION_EXECUTOR.execute(() -> mVibrator.vibrate(nikaEffect));
 
     return true;
   }

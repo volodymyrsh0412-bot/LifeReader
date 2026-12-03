@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_quiet">Quiet (for the time chosen in settings)</string>
+    <string name="nika_act_clip_older">Clipboard: older record</string>
+    <string name="nika_act_clip_newer">Clipboard: newer record</string>
+    <string name="nika_act_clip_clear">Clipboard: clear the history</string>
+    <string name="nika_act_copy_sel">Copy the selected text</string>
+    <string name="nika_quiet_title">Time of the quiet</string>
+    <string name="nika_quiet_on">Quiet for %1$s</string>
+    <string name="nika_quiet_off">Quiet is off</string>
+    <string name="nika_quiet_sec">%1$d s</string>
+    <string name="nika_quiet_min">%1$d min</string>
+    <string name="nika_quiet_minsec">%1$d min %2$d s</string>
+    <string name="nika_vib_title">Vibration strength</string>
+    <string name="nika_vib_value">%1$d %%</string>
+    <string name="nika_clip_empty">The clipboard history is empty</string>
+    <string name="nika_clip_item">%1$d of %2$d: %3$s</string>
+    <string name="nika_clip_cleared">The clipboard history is cleared</string>
+    <string name="nika_copied">Copied, %1$d characters</string>
+    <string name="nika_copy_none">There is nothing to copy</string>
+    <string name="nika_mem_title">Remember the focus of every program</string>
+    <string name="nika_mem_summary">When you return to a program, the focus goes back to the element where it was.</string>
+    <string name="nika_stay_title">Reading by words in every element</string>
+    <string name="nika_stay_summary">If an element (a message in a messenger) cannot be read by words or characters, Nika reads them itself and does not jump to another element.</string>
+    <string name="nika_words_end">End of the text</string>
+    <string name="nika_words_start">Start of the text</string>
+</resources>

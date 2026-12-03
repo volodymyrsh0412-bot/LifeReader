@@ -156,6 +156,23 @@ object NikaDiag {
   @JvmStatic
   fun size(): Long = logFile()?.length() ?: 0L
 
+  /** Deletes the diary at once, so that the screen shows the right size right after it. */
+  @JvmStatic
+  fun clearNow() {
+    try {
+      executor
+        .submit(
+          Runnable {
+            logFile()?.delete()
+            File(logFile()?.parentFile, "nika-diary-old.txt").delete()
+          }
+        )
+        .get(3, java.util.concurrent.TimeUnit.SECONDS)
+    } catch (e: Exception) {
+      // skip
+    }
+  }
+
   @JvmStatic
   fun clear() {
     executor.execute {

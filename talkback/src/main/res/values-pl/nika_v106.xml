@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_quiet">Cisza (na czas z ustawień)</string>
+    <string name="nika_act_clip_older">Schowek: starszy wpis</string>
+    <string name="nika_act_clip_newer">Schowek: nowszy wpis</string>
+    <string name="nika_act_clip_clear">Schowek: wyczyść historię</string>
+    <string name="nika_act_copy_sel">Kopiuj zaznaczony tekst</string>
+    <string name="nika_quiet_title">Czas ciszy</string>
+    <string name="nika_quiet_on">Cisza na %1$s</string>
+    <string name="nika_quiet_off">Cisza wyłączona</string>
+    <string name="nika_quiet_sec">%1$d s</string>
+    <string name="nika_quiet_min">%1$d min</string>
+    <string name="nika_quiet_minsec">%1$d min %2$d s</string>
+    <string name="nika_vib_title">Siła wibracji</string>
+    <string name="nika_vib_value">%1$d %%</string>
+    <string name="nika_clip_empty">Historia schowka jest pusta</string>
+    <string name="nika_clip_item">%1$d z %2$d: %3$s</string>
+    <string name="nika_clip_cleared">Historia schowka wyczyszczona</string>
+    <string name="nika_copied">Skopiowano, znaków: %1$d</string>
+    <string name="nika_copy_none">Nie ma czego kopiować</string>
+    <string name="nika_mem_title">Pamiętaj fokus w każdym programie</string>
+    <string name="nika_mem_summary">Po powrocie do programu fokus wraca na element, na którym był.</string>
+    <string name="nika_stay_title">Czytanie słowami w każdym elemencie</string>
+    <string name="nika_stay_summary">Jeśli element (np. wiadomość w komunikatorze) nie umie czytać słowami lub znakami, Nika czyta sama i nie przeskakuje do innego elementu.</string>
+    <string name="nika_words_end">Koniec tekstu</string>
+    <string name="nika_words_start">Początek tekstu</string>
+</resources>

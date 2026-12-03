@@ -64,7 +64,8 @@ class DiagnosticsFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
         .show()
     }
     row(group, getString(R.string.nika_diag_clear), null) {
-      NikaDiag.clear()
+      NikaDiag.clearNow()
+      android.os.Handler(android.os.Looper.getMainLooper()).post { rebuild() }
       Toast.makeText(ctx, R.string.nika_diag_cleared, Toast.LENGTH_SHORT).show()
     }
   }

@@ -68,6 +68,7 @@ object NikaHold {
   /** A gesture of the screen reader (a swipe, a tap with fingers) is done: this touch is not a held finger. */
   @JvmStatic
   fun gesture() {
+    NikaExtras.userMoved()
     if (!NikaSilence.hold) {
       moved = true
       handler.removeCallbacks(check)
@@ -78,6 +79,11 @@ object NikaHold {
   fun onEvent(s: TalkBackService, e: AccessibilityEvent?) {
     if (e == null) return
     service = s
+    try {
+      NikaExtras.onEvent(s, e)
+    } catch (x: RuntimeException) {
+      NikaDiag.log("extra", "event: " + x)
+    }
     when (e.eventType) {
       AccessibilityEvent.TYPE_TOUCH_INTERACTION_START -> {
         touching = true
