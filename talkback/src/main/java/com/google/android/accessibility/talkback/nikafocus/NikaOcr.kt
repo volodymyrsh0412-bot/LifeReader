@@ -86,6 +86,7 @@ object NikaOcr {
       node.getBoundsInScreen(r)
       crop = r
     }
+    NikaDiag.log("ocr", "action=" + value + ", the element: " + (if (crop == null) "the whole screen" else crop.toShortString()))
     busy = true
     say(service, service.getString(R.string.nika_ocr_working))
     shoot(service, crop, value == PICTURE)
@@ -138,7 +139,10 @@ object NikaOcr {
         // Only said in the diary: a screen of black colour may be a real dark screen.
         NikaDiag.log("ocr", "the picture is black: the program may forbid the screenshots")
       }
-      val text = if (engine == "offline" && !forceAi) offline(service, bmp) else online(service, bmp, forceAi)
+      // The recognition of Vivo reads Cyrillic as strange Latin letters: for such languages Tesseract is used.
+      val vivoLatin = !forceAi && engine != "offline" && wantsCyrillic(service) && chooseProvider(service) == "vivo"
+      if (vivoLatin) NikaDiag.log("ocr", "Vivo reads only Latin letters: Tesseract is used")
+      val text = if ((engine == "offline" || vivoLatin) && !forceAi) offline(service, bmp) else online(service, bmp, forceAi)
       finish(service, text, null)
     } catch (e: Exception) {
       finish(service, null, e)

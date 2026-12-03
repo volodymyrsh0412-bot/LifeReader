@@ -519,7 +519,7 @@ class Actors {
     // Node action
     @Nullable NodeAction nodeAction = part.nodeAction();
     AccessibilityNode nodeActionTarget = (nodeAction == null) ? null : nodeAction.target();
-    if (nodeAction != null && nodeActionTarget != null) {
+    if (nodeAction != null && nodeActionTarget != null && !(com.google.android.accessibility.utils.NikaSilence.hold && (nodeAction.actionId() == androidx.core.view.accessibility.AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS || nodeAction.actionId() == androidx.core.view.accessibility.AccessibilityNodeInfoCompat.ACTION_CLEAR_ACCESSIBILITY_FOCUS))) {
       success &= nodeActionPerformer.performAction(nodeAction, eventId);
     }
 
@@ -558,7 +558,7 @@ class Actors {
     }
 
     // Focus
-    @Nullable Focus focus = part.focus();
+    @Nullable Focus focus = com.google.android.accessibility.utils.NikaSilence.hold ? null : part.focus();
     if (focus != null && focus.action() != null) {
       switch (focus.action()) {
         case FOCUS -> {
