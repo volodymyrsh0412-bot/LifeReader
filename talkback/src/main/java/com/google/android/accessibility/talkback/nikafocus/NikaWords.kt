@@ -74,6 +74,7 @@ object NikaWords {
         key = id
         segments = parts
         cursor = if (forward) -1 else parts.size
+        NikaDiag.log("words", unit + ": " + parts.size + " parts, node " + node.className + ", the text has " + text.length + " characters")
       }
       val next = cursor + (if (forward) 1 else -1)
       if (next < 0 || next >= segments.size) {

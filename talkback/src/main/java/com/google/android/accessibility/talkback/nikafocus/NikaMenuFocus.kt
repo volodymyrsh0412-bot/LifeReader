@@ -33,10 +33,27 @@ object NikaMenuFocus {
   private val delays = longArrayOf(350L, 900L)
 
   @JvmStatic
-  fun opened(decor: View?) {
-    if (decor == null) return
+  fun opened(window: android.view.Window?) {
+    val decor = window?.decorView ?: return
+    keepDark(window, "after the show")
+    handler.postDelayed({ keepDark(window, "later") }, 250L)
     for (d in delays) {
       handler.postDelayed({ ensure(decor) }, d)
+    }
+  }
+
+  /** While the screen is hidden the window of the menu keeps the low brightness. */
+  private fun keepDark(window: android.view.Window, when_: String) {
+    try {
+      val b = com.google.android.accessibility.utils.widget.DialogUtils.nikaDimBrightness
+      val a = window.attributes
+      NikaDiag.log("menufocus", "brightness of the hidden screen " + b + ", the window has " + a.screenBrightness + " (" + when_ + ")")
+      if (b >= 0f && a.screenBrightness != b) {
+        a.screenBrightness = b
+        window.attributes = a
+      }
+    } catch (e: RuntimeException) {
+      NikaDiag.log("menufocus", "brightness failed: " + e)
     }
   }
 
