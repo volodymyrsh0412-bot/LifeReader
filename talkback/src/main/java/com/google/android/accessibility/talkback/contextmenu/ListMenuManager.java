@@ -459,7 +459,7 @@ public class ListMenuManager implements WindowEventHandler, AccessibilityEventLi
     DialogUtils.setWindowTypeToDialog(alert.getWindow());
 
     alert.show();
-    com.google.android.accessibility.talkback.nikafocus.NikaMenuFocus.opened(alert.getWindow() == null ? null : alert.getWindow().getDecorView());
+    com.google.android.accessibility.talkback.nikafocus.NikaMenuFocus.opened(alert.getWindow());
     currentDialog = alert;
     menuShown++;
   }
