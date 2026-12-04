@@ -28,6 +28,7 @@ import java.util.Locale
 object NikaVoiceRules {
   const val PREF = "nika_voice_rules"
   const val PREF_DETECT = "nika_voice_detect"
+  const val PREF_ONLY = "nika_voice_only"
   const val DETECT_ALPHABET = "alphabet"
   const val DETECT_UNICODE = "unicode"
   const val KIND_LANG = "lang"
@@ -89,6 +90,22 @@ object NikaVoiceRules {
   @JvmStatic
   fun setDetectMode(context: Context, mode: String) {
     SharedPreferencesUtils.getSharedPreferences(context).edit().putString(PREF_DETECT, mode).apply()
+  }
+
+  /** Languages the voices may switch to ("uk,ru"); empty means no limit. */
+  @JvmStatic
+  fun allowedLanguages(context: Context): List<String> =
+    (SharedPreferencesUtils.getSharedPreferences(context).getString(PREF_ONLY, "") ?: "")
+      .split(",")
+      .map { it.trim().lowercase() }
+      .filter { it.isNotEmpty() }
+
+  @JvmStatic
+  fun setAllowedLanguages(context: Context, languages: List<String>) {
+    SharedPreferencesUtils.getSharedPreferences(context)
+      .edit()
+      .putString(PREF_ONLY, languages.joinToString(","))
+      .apply()
   }
 
   /** The name of the alphabet of a letter, or null for letters of other alphabets. */
@@ -207,6 +224,23 @@ object NikaVoiceRules {
    */
   @JvmStatic
   fun ruleFor(context: Context, text: CharSequence?, locale: Locale?): Rule? {
+    val found = ruleForUnlimited(context, text, locale)
+    val allowed = allowedLanguages(context)
+    if (allowed.isEmpty()) return found
+    // The user limited the languages: a rule of a language that is not allowed (English for Latin letters, say) is replaced
+    // by the rule of an allowed language, so the voice of an unwanted language is never used.
+    if (found != null && (found.kind != KIND_LANG || found.value.substringBefore('-').lowercase() in allowed)) return found
+    val rules = load(context)
+    val detected = if (scriptOf(text) == "cyrillic") cyrillicLanguage(text) else null
+    val order = listOfNotNull(detected) + allowed
+    for (language in order) {
+      val rule = languageRule(rules, language)
+      if (rule != null) return rule
+    }
+    return found
+  }
+
+  private fun ruleForUnlimited(context: Context, text: CharSequence?, locale: Locale?): Rule? {
     val rules = load(context)
     if (rules.isEmpty()) return null
     val script = scriptOf(text)

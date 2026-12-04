@@ -59,4 +59,37 @@
       android:key="nika_quiet_seconds"
       android:persistent="true"
       android:title="@string/nika_quiet_title" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="false"
+      android:key="nika_ca_enabled"
+      android:summary="@string/nika_ca_on_summary"
+      android:title="@string/nika_ca_on_title" />
+  <ListPreference
+      android:defaultValue="both"
+      android:entries="@array/nika_ca_what_entries"
+      android:entryValues="@array/nika_ca_what_values"
+      android:key="nika_ca_what"
+      android:summary="%s"
+      android:title="@string/nika_ca_what_title" />
+  <ListPreference
+      android:defaultValue="3"
+      android:entries="@array/nika_ca_repeat_entries"
+      android:entryValues="@array/nika_ca_repeat_values"
+      android:key="nika_ca_repeat"
+      android:summary="%s"
+      android:title="@string/nika_ca_repeat_title" />
+  <ListPreference
+      android:defaultValue="100"
+      android:entries="@array/nika_ca_volume_entries"
+      android:entryValues="@array/nika_ca_volume_values"
+      android:key="nika_ca_volume"
+      android:summary="%s"
+      android:title="@string/nika_ca_volume_title" />
+  <ListPreference
+      android:defaultValue="auto"
+      android:entries="@array/nika_ca_lang_entries"
+      android:entryValues="@array/nika_ca_lang_values"
+      android:key="nika_ca_lang"
+      android:summary="%s"
+      android:title="@string/nika_ca_lang_title" />
 </PreferenceScreen>

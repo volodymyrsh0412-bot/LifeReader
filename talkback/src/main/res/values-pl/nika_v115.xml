@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_unl_toggle">Focus on unlabeled elements: on / off</string>
+    <string name="nika_unl_now_on">Focus on unlabeled elements is on</string>
+    <string name="nika_unl_now_off">Focus on unlabeled elements is off</string>
+    <string name="nika_vr_only_title">Voices only for these languages</string>
+    <string name="nika_vr_only_off">No limit</string>
+    <string name="nika_ca_from">Połączenie od %s</string>
+    <string name="nika_ca_on_title">Mów, kto dzwoni</string>
+    <string name="nika_ca_on_summary">Mówi imię lub numer, gdy połączenie w WhatsApp, Telegram, Viber lub innym komunikatorze pojawi się w powiadomieniu.</string>
+    <string name="nika_ca_what_title">Co mówić</string>
+    <string name="nika_ca_repeat_title">Ile razy mówić</string>
+    <string name="nika_ca_volume_title">Głośność komunikatu</string>
+    <string name="nika_ca_lang_title">Język głosu</string>
+    <string-array name="nika_ca_what_entries">
+        <item>Imię i numer</item>
+        <item>Tylko imię</item>
+        <item>Tylko numer</item>
+    </string-array>
+    <string-array name="nika_ca_repeat_entries">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>5</item>
+        <item>10</item>
+    </string-array>
+    <string-array name="nika_ca_volume_entries">
+        <item>30 %</item>
+        <item>50 %</item>
+        <item>70 %</item>
+        <item>100 %</item>
+    </string-array>
+    <string-array name="nika_ca_lang_entries">
+        <item>Domyślny głos</item>
+        <item>Ukraiński</item>
+        <item>Rosyjski</item>
+        <item>Białoruski</item>
+        <item>Polski</item>
+        <item>Angielski</item>
+    </string-array>
+</resources>

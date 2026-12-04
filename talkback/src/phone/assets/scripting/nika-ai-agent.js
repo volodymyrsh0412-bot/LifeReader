@@ -325,14 +325,37 @@ const setting = (key, fallback) => {
 };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // ---------------------------------------------------------------- мова телефона
-const LANG = (() => {
+const PHONE_LANG = (() => {
   let tag = '';
   try { tag = String(backtalk.locale || '').toLowerCase(); } catch (e) { tag = ''; }
   if (tag.indexOf('uk') === 0) return 'uk';
   if (tag.indexOf('ru') === 0 || tag.indexOf('be') === 0) return 'ru';
   return tag ? 'en' : 'uk';
 })();
-const LANG_NAME = { uk: 'Ukrainian', ru: 'Russian', en: 'the phone language (English if unsure)' }[LANG];
+const LANG_NAME = { uk: 'Ukrainian', ru: 'Russian', en: 'the phone language (English if unsure)' }[PHONE_LANG];
+// Мова, якою користувач звернувся до агента (українська, російська, білоруська, польська, англійська). Фіксовані фрази
+// агента є українською, російською й англійською: білоруська читається російською, польська англійською.
+let LANG = PHONE_LANG;
+function taskLanguage(text) {
+  const t = String(text || '');
+  if (/[ґєії]/i.test(t)) return 'uk';
+  if (/ў/i.test(t)) return 'be';
+  if (/[ąćęłńóśźż]/i.test(t)) return 'pl';
+  if (/[ыэъё]/i.test(t)) return 'ru';
+  const cyr = (t.match(/[а-яё]/gi) || []).length;
+  const lat = (t.match(/[a-z]/gi) || []).length;
+  if (cyr > 0 && cyr >= lat) return null; // кирилиця без ознак: лишаємо мову телефона (uk чи ru)
+  if (lat > 0) return 'en';
+  return null;
+}
+function applyTaskLanguage(task) {
+  const found = taskLanguage(task);
+  if (found === 'uk' || found === 'ru' || found === 'en') LANG = found;
+  else if (found === 'be') LANG = 'ru';
+  else if (found === 'pl') LANG = 'en';
+  else LANG = (PHONE_LANG === 'en' ? 'uk' : PHONE_LANG);
+  return found;
+}
 const PHRASES = [
   ["Модель відповіла не в тому форматі. Зупиняюсь. Вона написала:", "Модель ответила не в том формате. Останавливаюсь. Она написала:", "The model answered in the wrong format. Stopping. It wrote:"],
   ["Сервіс відповів, але не в потрібному форматі:", "Сервис ответил, но не в нужном формате:", "The service answered, but not in the needed format:"],
@@ -651,7 +674,7 @@ async function askModel(system, user) {
 // ---------------------------------------------------------------- промпт і розбір відповіді
 const SYSTEM_PROMPT = [
   'You operate an Android phone for a blind user through its accessibility tree. Each step you receive the task, your plan, a log of earlier actions and the current screen as a numbered list of elements.',
-  'The phone language is ' + LANG_NAME + '. Write "say", "summary" and "question" in that language unless the task is clearly in another one.',
+  'The user may write the task in Ukrainian, Russian, Belarusian, Polish or English. Write "say", "what", "summary" and "question" in the SAME language as the task text, even if the phone language is different (the phone language is ' + LANG_NAME + ', use it only if the task language is unclear). Never answer in a language the task is not written in.',
   'Answer ONLY with one JSON object, no other text, no code fences:',
   '{"plan": "<your short plan, updated each step>", "say": "<one short sentence for the user, in the user language, telling what you do now>", "actions": [ ... ]}',
   'Each action is an object with "tool" and its arguments. Tools:',
@@ -894,6 +917,7 @@ function addLog(text) {
 
 // ---------------------------------------------------------------- головний цикл
 async function runTask(task) {
+  applyTaskLanguage(task);
   const myGen = state.gen;
   const halted = () => state.stop || myGen !== state.gen;
   const maxSteps = Math.max(1, Math.min(Number(setting('maxSteps', 30)) || 30, 100));
@@ -905,6 +929,9 @@ async function runTask(task) {
   let outcome = 'зупинено';
   let declinedInRow = 0;
   let badAnswers = 0;
+  let idleSteps = 0;
+  let lastSay = '';
+  let sameSay = 0;
   for (let step = 1; step <= maxSteps; step += 1) {
     if (halted()) break;
     let screen = null;
@@ -932,6 +959,7 @@ async function runTask(task) {
     if (decision.say && setting('speakSteps', true)) say(clip(decision.say, 300), false);
     const before = signature(screen);
     let finished = false;
+    let acted = 0;
     for (const call of decision.actions.slice(0, MAX_ACTIONS_PER_STEP)) {
       if (halted() || !call || typeof call.tool !== 'string') break;
       if (call.tool === 'finish') {
@@ -973,6 +1001,7 @@ async function runTask(task) {
       let result = '';
       try { result = await performCall(call, screen); } catch (e) { result = 'failed: ' + (e && e.message ? e.message : e); }
       addLog('step ' + step + ': ' + describe(call, screen) + ' -> ' + result);
+      if (call.tool !== 'wait') acted += 1;
       if (result !== 'done') break;
       if (SCREEN_CHANGING.includes(call.tool)) {
         // Екран змінився: наступні дії цього кроку вже не відповідають номерам, модель отримає новий екран.
@@ -982,6 +1011,18 @@ async function runTask(task) {
       await sleep(300);   // введення тексту й очікування не міняють номерів елементів
     }
     if (finished) break;
+    // Захист від зациклення: модель кілька разів поспіль лише говорить те саме й нічого не робить (так було з «Bluetooth уже включен»).
+    const saidNow = String(decision.say || '').trim().toLowerCase();
+    if (saidNow && saidNow === lastSay) sameSay += 1; else sameSay = 0;
+    lastSay = saidNow;
+    if (acted === 0 && declinedInRow === 0) idleSteps += 1; else idleSteps = 0;
+    if (idleSteps >= 2 || sameSay >= 2) {
+      const said = String(decision.say || '').trim();
+      outcome = said || 'готово';
+      say(said ? said + ' Завдання виконано.' : 'Модель більше не пропонує дій. Зупиняюсь.');
+      state.finishedOk = !!said;
+      break;
+    }
     if (declinedInRow >= 2) { outcome = 'ви двічі відхилили дії'; say('Ви двічі відмовились. Зупиняюсь.'); break; }
     if (step === maxSteps) { outcome = 'досягнуто ліміту кроків'; say('Досягнуто ліміту кроків.'); }
   }

@@ -80,6 +80,9 @@ object NikaCallActions {
       ) {
         callSeenAt = android.os.SystemClock.uptimeMillis()
         NikaDiag.log("call", "call notification of " + event.packageName)
+        val outgoing = !INCOMING.any { text.contains(it) } &&
+          listOf("calling", "ringing", "вызываем", "дзвонимо").any { text.contains(it) }
+        NikaCallAnnounce.onCallNotification(event, outgoing)
       }
     } catch (e: Throwable) {
       // skip

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_unl_toggle">Фокус на непідписаних елементах: увімк./вимк.</string>
+    <string name="nika_unl_now_on">Фокус на непідписаних елементах увімкнено</string>
+    <string name="nika_unl_now_off">Фокус на непідписаних елементах вимкнено</string>
+    <string name="nika_vr_only_title">Голоси лише для цих мов</string>
+    <string name="nika_vr_only_off">Без обмежень</string>
+    <string name="nika_ca_from">Дзвінок від %s</string>
+    <string name="nika_ca_on_title">Озвучувати, хто телефонує</string>
+    <string name="nika_ca_on_summary">Називає ім’я або номер, коли дзвінок у WhatsApp, Telegram, Viber чи іншому месенджері з’являється у сповіщенні.</string>
+    <string name="nika_ca_what_title">Що озвучувати</string>
+    <string name="nika_ca_repeat_title">Скільки разів озвучувати</string>
+    <string name="nika_ca_volume_title">Гучність озвучення</string>
+    <string name="nika_ca_lang_title">Мова голосу</string>
+    <string-array name="nika_ca_what_entries">
+        <item>Ім’я і номер</item>
+        <item>Лише ім’я</item>
+        <item>Лише номер</item>
+    </string-array>
+    <string-array name="nika_ca_repeat_entries">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>5</item>
+        <item>10</item>
+    </string-array>
+    <string-array name="nika_ca_volume_entries">
+        <item>30 %</item>
+        <item>50 %</item>
+        <item>70 %</item>
+        <item>100 %</item>
+    </string-array>
+    <string-array name="nika_ca_lang_entries">
+        <item>Голос за замовчуванням</item>
+        <item>Українська</item>
+        <item>Російська</item>
+        <item>Білоруська</item>
+        <item>Польська</item>
+        <item>Англійська</item>
+    </string-array>
+</resources>

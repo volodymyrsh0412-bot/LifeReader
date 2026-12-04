@@ -130,6 +130,15 @@ class VoiceRulesFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
     row(group, getString(R.string.nika_vr_detect_title), detectText(NikaVoiceRules.detectMode(ctx))) {
       chooseDetect()
     }
+    val allowed = NikaVoiceRules.allowedLanguages(ctx)
+    row(
+      group,
+      getString(R.string.nika_vr_only_title),
+      if (allowed.isEmpty()) getString(R.string.nika_vr_only_off)
+      else allowed.joinToString(", ") { Locale(it).getDisplayLanguage(Locale.getDefault()) },
+    ) {
+      chooseOnly()
+    }
     row(group, getString(R.string.nika_vr_add), null) { addRule() }
     for (rule in NikaVoiceRules.load(ctx)) {
       row(group, ruleTitle(rule), getString(R.string.nika_vr_tap_edit)) { ruleMenu(rule) }
@@ -146,6 +155,30 @@ class VoiceRulesFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
       true
     }
     group.addPreference(p)
+  }
+
+  private fun chooseOnly() {
+    val act = activity ?: return
+    val ctx = context ?: return
+    val codes = listOf("uk", "ru", "be", "pl", "en", "de", "fr", "es")
+    val names = codes.map { Locale(it).getDisplayLanguage(Locale.getDefault()) }.toTypedArray()
+    val chosen = NikaVoiceRules.allowedLanguages(ctx).toMutableSet()
+    val checked = BooleanArray(codes.size) { codes[it] in chosen }
+    AlertDialog.Builder(act)
+      .setTitle(R.string.nika_vr_only_title)
+      .setMultiChoiceItems(names, checked) { _, which, isChecked ->
+        if (isChecked) chosen.add(codes[which]) else chosen.remove(codes[which])
+      }
+      .setPositiveButton(android.R.string.ok) { _, _ ->
+        NikaVoiceRules.setAllowedLanguages(ctx, codes.filter { it in chosen })
+        rebuild()
+      }
+      .setNeutralButton(R.string.nika_vr_only_off) { _, _ ->
+        NikaVoiceRules.setAllowedLanguages(ctx, emptyList())
+        rebuild()
+      }
+      .setNegativeButton(android.R.string.cancel, null)
+      .show()
   }
 
   private fun chooseDetect() {

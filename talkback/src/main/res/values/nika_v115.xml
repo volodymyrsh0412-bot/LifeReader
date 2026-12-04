@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_unl_toggle">Focus on unlabeled elements: on / off</string>
+    <string name="nika_unl_now_on">Focus on unlabeled elements is on</string>
+    <string name="nika_unl_now_off">Focus on unlabeled elements is off</string>
+    <string name="nika_vr_only_title">Voices only for these languages</string>
+    <string name="nika_vr_only_off">No limit</string>
+    <string name="nika_ca_from">Incoming call from %s</string>
+    <string name="nika_ca_on_title">Say who is calling</string>
+    <string name="nika_ca_on_summary">Says the name or number of a call in WhatsApp, Telegram, Viber and other messengers, when it shows up in a notification.</string>
+    <string name="nika_ca_what_title">What to say</string>
+    <string name="nika_ca_repeat_title">How many times to say</string>
+    <string name="nika_ca_volume_title">Volume of the announcement</string>
+    <string name="nika_ca_lang_title">Language of the voice</string>
+    <string-array name="nika_ca_what_entries">
+        <item>Name and number</item>
+        <item>Only the name</item>
+        <item>Only the number</item>
+    </string-array>
+    <string-array name="nika_ca_repeat_entries">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>5</item>
+        <item>10</item>
+    </string-array>
+    <string-array name="nika_ca_volume_entries">
+        <item>30 %</item>
+        <item>50 %</item>
+        <item>70 %</item>
+        <item>100 %</item>
+    </string-array>
+    <string-array name="nika_ca_lang_entries">
+        <item>Default voice</item>
+        <item>Ukrainian</item>
+        <item>Russian</item>
+        <item>Belarusian</item>
+        <item>Polish</item>
+        <item>English</item>
+    </string-array>
+</resources>
