@@ -4,7 +4,7 @@
 export const manifest = {
   "id": "ai-agent",
   "name": "Nika AI",
-  "version": "1.6",
+  "version": "1.7",
   "author": "Nika",
   "description": "Виконує задачу на телефоні: ШІ читає екран і по одній дії натискає, вводить текст, прокручує й відкриває програми. Перед кожною дією питає підтвердження. Працює з Claude, Gemini, GPT, Grok, DeepSeek, Mistral, Groq, OpenRouter, власним сервісом і Vivo. Потрібен ключ вибраного сервісу.",
   "permissions": [
@@ -671,6 +671,7 @@ const SYSTEM_PROMPT = [
   '4. If the screen did not change after your action, do not repeat it: try another element, scroll, or ask the user.',
   '5. Never enter passwords, card numbers or codes yourself: use ask_user. Never invent data.',
   '6. Finish with "finish" only when the screen confirms the task is done. Everything you say is in the language of the task.',
+  '6a. As soon as the screen confirms that the task is done, call "finish" at once. Never ask the user whether to undo, turn back on, repeat or check an action that is already done. Do the task exactly as asked, nothing more.',
   '7. Known package names: ' + Object.keys(KNOWN_APPS).map((name) => name + '=' + KNOWN_APPS[name]).join(', ') + '.',
 ].join('\n');
 
@@ -926,6 +927,7 @@ async function runTask(task) {
       if (call.tool === 'finish') {
         outcome = String(call.summary || 'готово');
         say(outcome);
+        state.finishedOk = true;
         finished = true;
         break;
       }
@@ -1005,6 +1007,47 @@ async function askTask(byVoice) {
   return typed;
 }
 
+// Після виконаної задачі: «Дію виконано. Продовжимо чи ні?» Відповідь голосом або текстом.
+async function askContinue() {
+  const question = 'Дію виконано. Продовжимо чи ні?';
+  if (state.voice && voiceAvailable()) {
+    for (let tries = 0; tries < 2; tries += 1) {
+      try {
+        const heard = await listen(tries === 0 ? question : 'Скажіть так або ні', 8);
+        const verdict = heard ? answerOf(heard) : null;
+        if (verdict !== null) return verdict;
+      } catch (e) {
+        console.warn('Voice answer failed: ' + (e && e.message ? e.message : e));
+        break;
+      }
+    }
+  }
+  say(question);
+  const ok = await backtalk.ui.confirm(L(question));
+  await sleep(400);
+  return !!ok;
+}
+
+async function askNext() {
+  const question = 'Що робити далі?';
+  if (state.voice && voiceAvailable()) {
+    try {
+      const heard = await listen(question, 15);
+      if (heard) {
+        say('Зрозумів: ' + clip(heard, 200), true);
+        await sleep(speechPause('Зрозумів: ' + clip(heard, 200)));
+        return heard;
+      }
+    } catch (e) {
+      console.warn('Voice answer failed: ' + (e && e.message ? e.message : e));
+    }
+  }
+  say(question);
+  const typed = await backtalk.ui.prompt(L(question), { hint: L('Продиктуйте або введіть задачу') });
+  await sleep(400);
+  return typed;
+}
+
 async function startAgent(byVoice) {
   const myGen = state.gen;
   try {
@@ -1013,11 +1056,22 @@ async function startAgent(byVoice) {
     if (myGen !== state.gen) return;
     if (state.stop) { say('Зупинено', true); return; }
     if (!task || !String(task).trim()) { return; }
-    say('Починаю');
-    const outcome = await runTask(String(task).trim());
-    if (myGen !== state.gen) return;
-    if (state.stop) say('Зупинено', true);
-    else if (outcome.indexOf('помилка') === 0) { /* вже озвучено */ }
+    let current = String(task).trim();
+    for (let round = 0; round < 20; round += 1) {
+      say('Починаю');
+      state.finishedOk = false;
+      const outcome = await runTask(current);
+      if (myGen !== state.gen) return;
+      if (state.stop) { say('Зупинено', true); break; }
+      if (!state.finishedOk) break;   // помилка, ліміт кроків або відмова вже озвучені
+      const goOn = await askContinue();
+      if (myGen !== state.gen) return;
+      if (!goOn) break;
+      const next = await askNext();
+      if (myGen !== state.gen) return;
+      if (state.stop || !next || !String(next).trim()) break;
+      current = String(next).trim();
+    }
   } catch (e) {
     say('Помилка агента: ' + (e && e.message ? e.message : e));
     console.error(e && e.stack ? e.stack : String(e));

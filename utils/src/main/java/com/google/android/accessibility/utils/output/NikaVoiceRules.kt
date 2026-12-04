@@ -157,20 +157,77 @@ object NikaVoiceRules {
     return if (starts.size > 1) starts else null
   }
 
-  /** The rule to speak [text] with, or null if no rule applies. */
+  private val CYRILLIC_LANGUAGES =
+    setOf("ru", "uk", "be", "bg", "sr", "mk", "kk", "ky", "mn", "tg", "tt", "ba", "cv", "ce", "os")
+
+  /** The alphabet a language is written in, to know whether a rule by language fits a text. */
+  private fun scriptOfLanguage(language: String): String =
+    when {
+      language in CYRILLIC_LANGUAGES -> "cyrillic"
+      language == "ar" || language == "fa" || language == "ur" || language == "ps" -> "arabic"
+      language == "he" || language == "iw" || language == "yi" -> "hebrew"
+      language == "el" -> "greek"
+      language == "zh" || language == "ja" -> "cjk"
+      else -> "latin"
+    }
+
+  /** Ukrainian, Russian or Belarusian by the letters that exist in only one of them; null if the text does not tell. */
+  @JvmStatic
+  fun cyrillicLanguage(text: CharSequence?): String? {
+    if (text.isNullOrEmpty()) return null
+    var uk = 0
+    var ru = 0
+    var be = 0
+    var shared = 0
+    val limit = minOf(text.length, 300)
+    for (i in 0 until limit) {
+      when (text[i].lowercaseChar()) {
+        'ї', 'є', 'ґ' -> uk++
+        'ы', 'э', 'ъ', 'ё' -> ru++
+        'ў' -> be++
+        'і' -> shared++
+      }
+    }
+    return when {
+      be > 0 && ru == 0 -> "be"
+      uk > ru -> "uk"
+      ru > uk -> "ru"
+      uk == 0 && ru == 0 && shared > 0 -> "uk"
+      else -> null
+    }
+  }
+
+  private fun languageRule(rules: List<Rule>, language: String): Rule? =
+    rules.firstOrNull { it.kind == KIND_LANG && it.value.equals(language, true) }
+
+  /**
+   * The rule to speak [text] with, or null if no rule applies. The text itself decides first (a different alphabet is
+   * a different voice, and in Cyrillic the letters tell Ukrainian from Russian), because the language of the speech that
+   * the system reports is usually one and the same for any text.
+   */
   @JvmStatic
   fun ruleFor(context: Context, text: CharSequence?, locale: Locale?): Rule? {
     val rules = load(context)
     if (rules.isEmpty()) return null
+    val script = scriptOf(text)
+    if (script == "cyrillic") {
+      val detected = cyrillicLanguage(text)
+      if (detected != null) {
+        val byLetters = languageRule(rules, detected)
+        if (byLetters != null) return byLetters
+      }
+    }
+    if (script != null) {
+      val byAlphabet = rules.firstOrNull { it.kind == KIND_SCRIPT && it.value == script }
+      if (byAlphabet != null) return byAlphabet
+    }
     if (locale != null) {
       val tag = locale.toLanguageTag()
       val exact = rules.firstOrNull { it.kind == KIND_LANG && it.value.equals(tag, true) }
-      if (exact != null) return exact
-      val byLanguage =
-        rules.firstOrNull { it.kind == KIND_LANG && it.value.equals(locale.language, true) }
-      if (byLanguage != null) return byLanguage
+      val found = exact ?: languageRule(rules, locale.language)
+      if (found != null && (script == null || scriptOfLanguage(locale.language.lowercase()) == script)) return found
     }
-    val script = scriptOf(text) ?: return null
-    return rules.firstOrNull { it.kind == KIND_SCRIPT && it.value == script }
+    if (script == "latin") return languageRule(rules, "en")
+    return null
   }
 }
