@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_unl_title">Непідписані елементи</string>
+    <string name="nika_unl_on_title">Фокус на непідписаних елементах</string>
+    <string name="nika_unl_on_summary">Елементи без тексту і без дії натискання за замовчуванням пропускаються. Коли це ввімкнено, вони отримують фокус і свайпи на них зупиняються.</string>
+    <string name="nika_unl_mode_title">Які елементи</string>
+    <string name="nika_unl_size_title">Найменший розмір елемента</string>
+    <string name="nika_unl_button_title">Казати «кнопка» для таких елементів</string>
+    <string name="nika_unl_button_summary">Порожній елемент, що може мати фокус, озвучується як кнопка. Подвійне торкання натискає в його центр.</string>
+    <string-array name="nika_unl_mode_entries">
+        <item>Лише ті, що можуть мати фокус</item>
+        <item>Будь-який видимий порожній елемент (багато зайвих зупинок)</item>
+    </string-array>
+    <string-array name="nika_unl_size_entries">
+        <item>4 мм</item>
+        <item>6 мм</item>
+        <item>8 мм</item>
+        <item>10 мм</item>
+        <item>15 мм</item>
+        <item>20 мм</item>
+        <item>30 мм</item>
+    </string-array>
+</resources>

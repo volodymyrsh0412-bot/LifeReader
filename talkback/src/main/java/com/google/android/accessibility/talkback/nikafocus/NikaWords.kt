@@ -31,6 +31,25 @@ import com.google.android.accessibility.utils.output.SpeechController
  * example a message of a messenger). Without it the screen reader jumps to the next element at the first swipe.
  */
 object NikaWords {
+  /**
+   * The unit of reading: when the swipe goes by a text unit, it is the unit of the selected reading control, because
+   * an element that cannot walk by words keeps the old unit in the screen reader.
+   */
+  @JvmStatic
+  fun unit(context: android.content.Context?, fallback: String): String {
+    try {
+      if (context != null && (fallback == "CHARACTER" || fallback == "WORD" || fallback == "LINE" || fallback == "PARAGRAPH")) {
+        val g = com.google.android.accessibility.talkback.selector.SelectorController.selectionGranularityOf(
+          com.google.android.accessibility.talkback.selector.SelectorController.getCurrentSetting(context)
+        )
+        if (g != null) return g.name
+      }
+    } catch (e: RuntimeException) {
+      // skip
+    }
+    return fallback
+  }
+
   private var key: String? = null
   private var segments: List<String> = emptyList()
   private var cursor = -1

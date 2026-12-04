@@ -774,7 +774,11 @@ public class Role {
       return ROLE_NONE;
     }
     @Nullable Integer overridden = NodeOverrides.role(node);
-    return overridden != null ? overridden : getAppRole(node);
+    if (overridden != null) {
+      return overridden;
+    }
+    @RoleName int nikaRole = getAppRole(node);
+    return (nikaRole == ROLE_NONE && NikaUnlabeled.asButton(node)) ? ROLE_BUTTON : nikaRole;
   }
 
   @RoleName

@@ -928,7 +928,7 @@ public class AccessibilityNodeInfoUtils {
             FOCUS_FAIL_NOT_SPEAKABLE,
             "Don't focus, is focusable but has nothing to speak: ",
             node);
-        return false;
+        return NikaUnlabeled.qualifies(node);
       }
     }
 
@@ -948,6 +948,9 @@ public class AccessibilityNodeInfoUtils {
       return true;
     }
 
+    if (NikaUnlabeled.qualifiesAny(node) && !hasMatchingAncestor(node, filter)) {
+      return true;
+    }
     logShouldFocusNode(
         checkChildren,
         FOCUS_FAIL_FAIL_ALL_FOCUS_TESTS,

@@ -28,14 +28,14 @@ import androidx.preference.Preference
 import com.google.android.accessibility.talkback.R
 import com.google.android.accessibility.utils.NikaVibration
 
-/** Nika: the strength of the vibration of the feedback, 0..100. One item; the slider opens in a window. */
+/** Nika: the strength of the vibration of the feedback, 0..200. One item; the slider opens in a window. */
 class NikaVibStrengthPreference(context: Context, attrs: AttributeSet?) : Preference(context, attrs) {
 
   init {
     isPersistent = true
   }
 
-  private fun value(): Int = getPersistedInt(100).coerceIn(0, 100)
+  private fun value(): Int = getPersistedInt(100).coerceIn(0, 200)
 
   override fun getSummary(): CharSequence = context.getString(R.string.nika_vib_value, value())
 
@@ -47,7 +47,7 @@ class NikaVibStrengthPreference(context: Context, attrs: AttributeSet?) : Prefer
       if (Build.VERSION.SDK_INT >= 26) {
         val amplitude =
           if (vibrator.hasAmplitudeControl()) (255 * percent / 100).coerceIn(1, 255) else VibrationEffect.DEFAULT_AMPLITUDE
-        vibrator.vibrate(VibrationEffect.createOneShot(80, amplitude))
+        vibrator.vibrate(VibrationEffect.createOneShot(if (percent > 100) (80L * percent / 100) else 80L, amplitude))
       }
     } catch (e: RuntimeException) {
       // skip
@@ -56,7 +56,7 @@ class NikaVibStrengthPreference(context: Context, attrs: AttributeSet?) : Prefer
 
   override fun onClick() {
     val bar = SeekBar(context)
-    bar.max = 100
+    bar.max = 200
     bar.progress = value()
     bar.contentDescription = context.getString(R.string.nika_vib_title)
     bar.setOnSeekBarChangeListener(

@@ -45,4 +45,28 @@
       android:key="nika_stay_edge"
       android:summary="@string/nika_stay_summary"
       android:title="@string/nika_stay_title" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="false"
+      android:key="nika_unl_enabled"
+      android:summary="@string/nika_unl_on_summary"
+      android:title="@string/nika_unl_on_title" />
+  <ListPreference
+      android:defaultValue="focusable"
+      android:entries="@array/nika_unl_mode_entries"
+      android:entryValues="@array/nika_unl_mode_values"
+      android:key="nika_unl_mode"
+      android:summary="%s"
+      android:title="@string/nika_unl_mode_title" />
+  <ListPreference
+      android:defaultValue="8"
+      android:entries="@array/nika_unl_size_entries"
+      android:entryValues="@array/nika_unl_size_values"
+      android:key="nika_unl_size"
+      android:summary="%s"
+      android:title="@string/nika_unl_size_title" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="true"
+      android:key="nika_unl_button"
+      android:summary="@string/nika_unl_button_summary"
+      android:title="@string/nika_unl_button_title" />
 </PreferenceScreen>

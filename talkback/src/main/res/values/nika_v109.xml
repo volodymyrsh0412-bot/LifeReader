@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_unl_title">Elements without a label</string>
+    <string name="nika_unl_on_title">Focus on elements without a label</string>
+    <string name="nika_unl_on_summary">Elements that have no text and no click action are skipped by default. When this is on, they get the focus, so the swipes stop on them.</string>
+    <string name="nika_unl_mode_title">Which elements</string>
+    <string name="nika_unl_size_title">Smallest size of the element</string>
+    <string name="nika_unl_button_title">Say "button" for such elements</string>
+    <string name="nika_unl_button_summary">An empty element that can be focused is announced as a button. A double tap taps its centre.</string>
+    <string-array name="nika_unl_mode_entries">
+        <item>Only elements that can be focused</item>
+        <item>Any visible empty element (many extra stops)</item>
+    </string-array>
+    <string-array name="nika_unl_mode_values">
+        <item>focusable</item>
+        <item>any</item>
+    </string-array>
+    <string-array name="nika_unl_size_entries">
+        <item>4 mm</item>
+        <item>6 mm</item>
+        <item>8 mm</item>
+        <item>10 mm</item>
+        <item>15 mm</item>
+        <item>20 mm</item>
+        <item>30 mm</item>
+    </string-array>
+    <string-array name="nika_unl_size_values">
+        <item>4</item>
+        <item>6</item>
+        <item>8</item>
+        <item>10</item>
+        <item>15</item>
+        <item>20</item>
+        <item>30</item>
+    </string-array>
+</resources>
