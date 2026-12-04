@@ -214,7 +214,11 @@ class PauseController(
     if (!pausedNow) {
       if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
         if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
-          if (recoverPresses.onPress(event.eventTime)) recoverNow()
+          nikaRememberVolume(event.eventTime)
+          if (recoverPresses.onPress(event.eventTime)) {
+            recoverNow()
+            nikaRestoreVolume()
+          }
         } else {
           recoverPresses.reset()
         }
@@ -236,6 +240,46 @@ class PauseController(
       }
     }
     return false
+  }
+
+  // Nika: the first two presses of the three lower the volume, so the volume is remembered at the first press and put back after the restart.
+  private val nikaVolStreams = intArrayOf(3, 2, 5, 4, 0, 1)
+  private var nikaVolSaved: IntArray? = null
+  private var nikaVolTime = 0L
+
+  private fun nikaRememberVolume(time: Long) {
+    if (nikaVolSaved != null && time - nikaVolTime in 0..600L) {
+      nikaVolTime = time
+      return
+    }
+    try {
+      val am = service.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+      nikaVolSaved = IntArray(nikaVolStreams.size) { am.getStreamVolume(nikaVolStreams[it]) }
+      nikaVolTime = time
+    } catch (e: RuntimeException) {
+      nikaVolSaved = null
+    }
+  }
+
+  private fun nikaRestoreVolume() {
+    val saved = nikaVolSaved ?: return
+    nikaVolSaved = null
+    // The third press still lowers the volume after this moment, so it is put back a little later.
+    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+      try {
+        val am = service.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+        for (i in nikaVolStreams.indices) {
+          try {
+            if (am.getStreamVolume(nikaVolStreams[i]) != saved[i]) am.setStreamVolume(nikaVolStreams[i], saved[i], 0)
+          } catch (e: RuntimeException) {
+            // this stream cannot be changed now
+          }
+        }
+        com.google.android.accessibility.utils.NikaDiag.log("recover", "the volume is put back")
+      } catch (e: RuntimeException) {
+        com.google.android.accessibility.utils.NikaDiag.log("recover", "volume not restored: " + e)
+      }
+    }, 400L)
   }
 
   /** Nika: three quick presses of volume down while it works: it starts anew, as after a pause and a resume. */

@@ -672,6 +672,12 @@ const SYSTEM_PROMPT = [
   '5. Never enter passwords, card numbers or codes yourself: use ask_user. Never invent data.',
   '6. Finish with "finish" only when the screen confirms the task is done. Everything you say is in the language of the task.',
   '6a. As soon as the screen confirms that the task is done, call "finish" at once. Never ask the user whether to undo, turn back on, repeat or check an action that is already done. Do the task exactly as asked, nothing more.',
+  '6b. A label such as "On", "Off", "ВКЛ", "Вкл.", "Выкл." or "Увімк." next to a switch is its CURRENT STATE, not a button to press. If the switch already has the state the task asks for, the task is done: call "finish" and do not press it again.',
+  '6c. For the home screen use the "home" tool, and to go back use the "back" tool; never look for such buttons on the screen. If after "home" the screen shows the home screen (the launcher with app icons), the task is done: call "finish".',
+  '6d. Before every step compare the screen with the task and the log. If the last action was done and the screen shows its result, call "finish". Never repeat an action that was already done unless the screen clearly did not change.',
+  '8. Every tap, long_press, type_text, scroll and open_app action MUST have a "what" field: a short phrase in the user language that names what the user gets, as an infinitive, for example "Увімкнути Bluetooth", "Вимкнути Wi-Fi", "Відкрити налаштування", "Натиснути кнопку Надіслати". Name the setting, feature or button by its meaning. NEVER write element numbers, the word "element" or only a bare label such as "Вкл.". The phone asks the user "what?" before the action, so it must make sense without seeing the screen.',
+  '9. "say" tells in the user language what you are doing in words of the task (for example "Вмикаю Bluetooth"), never "tap element 14".',
+  '10. "summary" of "finish" must name the thing and its result, then say that the task is done, in the user language, for example "Bluetooth увімкнено. Завдання виконано." or "Wi-Fi вимкнено. Завдання виконано." If the task could not be done, say what exactly did not work.',
   '7. Known package names: ' + Object.keys(KNOWN_APPS).map((name) => name + '=' + KNOWN_APPS[name]).join(', ') + '.',
 ].join('\n');
 
@@ -779,6 +785,10 @@ function answerOf(text) {
 function labelOf(entry) { return entry ? entry.label : ''; }
 
 function describe(call, screen) {
+  // The model names what the action means for the user ("Увімкнути Bluetooth"); a bare label or an element number is the last resort.
+  if (typeof call.what === 'string' && call.what.trim().length > 1 && call.tool !== 'finish') {
+    return clip(call.what.trim().replace(/[?.!]+$/, ''), 120);
+  }
   const entry = screen && call.index !== undefined ? screen.entries[call.index] : null;
   const name = labelOf(entry);
   const target = name ? '«' + name + '»' : (call.index !== undefined ? 'елемент ' + call.index : '');
