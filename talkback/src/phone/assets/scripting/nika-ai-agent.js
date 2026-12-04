@@ -4,7 +4,7 @@
 export const manifest = {
   "id": "ai-agent",
   "name": "Nika AI",
-  "version": "1.5",
+  "version": "1.6",
   "author": "Nika",
   "description": "Виконує задачу на телефоні: ШІ читає екран і по одній дії натискає, вводить текст, прокручує й відкриває програми. Перед кожною дією питає підтвердження. Працює з Claude, Gemini, GPT, Grok, DeepSeek, Mistral, Groq, OpenRouter, власним сервісом і Vivo. Потрібен ключ вибраного сервісу.",
   "permissions": [
@@ -88,6 +88,10 @@ export const manifest = {
         {
           "value": "vivo",
           "label": "Vivo BlueLM (через акаунт NVDACN)"
+        },
+        {
+          "value": "local",
+          "label": "На телефоні, без інтернету (Gemma з «Автоматичних описів»)"
         }
       ]
     },
@@ -272,7 +276,7 @@ export const manifest = {
 // ---------------------------------------------------------------- налаштування
 const PROVIDER_NAMES = {
   claude: 'Claude', gemini: 'Gemini', openai: 'GPT', grok: 'Grok', deepseek: 'DeepSeek',
-  mistral: 'Mistral', groq: 'Groq', openrouter: 'OpenRouter', custom: 'свій сервіс', vivo: 'Vivo',
+  mistral: 'Mistral', groq: 'Groq', openrouter: 'OpenRouter', custom: 'свій сервіс', vivo: 'Vivo', local: 'модель на телефоні',
 };
 const DEFAULT_MODELS = {
   claude: 'claude-sonnet-5-5', gemini: 'gemini-3.8-flash', openai: 'gpt-5-mini', grok: 'grok-4',
@@ -292,6 +296,7 @@ const OPENAI_BASES = {
 const REQUEST_TIMEOUT_MS = 60000;
 const MAX_NODES = 400;          // Ніка пам'ятає лише 500 останніх елементів екрана
 const MAX_NODES_VIVO = 220;
+const MAX_NODES_LOCAL = 120;  // a small model on the phone reads a shorter screen list
 const MAX_DEPTH = 40;
 const MAX_LABEL = 120;
 const MAX_LOG = 14;
@@ -531,6 +536,15 @@ async function httpJson(url, options, what) {
 }
 
 const PROVIDERS = {
+  // The model that is installed on the phone (the same one as in the automatic descriptions). No network.
+  async local(system, user) {
+    if (!backtalk.ai || !backtalk.ai.available()) {
+      throw new Error('На телефоні немає моделі. Завантажте її в налаштуваннях автоматичних описів');
+    }
+    const reply = await backtalk.ai.ask(system, user);
+    if (!reply) throw new Error('Модель на телефоні не дала відповіді');
+    return String(reply);
+  },
   async claude(system, user) {
     const key = setting('claudeKey', '');
     if (!key) throw new Error('Не вказано ключ Claude');
@@ -629,7 +643,7 @@ const PROVIDERS = {
 
 async function askModel(system, user) {
   const id = String(setting('provider', 'claude'));
-  if (id === 'claude' || id === 'gemini' || id === 'vivo') return PROVIDERS[id](system, user);
+  if (id === 'claude' || id === 'gemini' || id === 'vivo' || id === 'local') return PROVIDERS[id](system, user);
   if (id === 'custom' || OPENAI_BASES[id]) return PROVIDERS.openaiLike(id, system, user);
   throw new Error('Невідомий сервіс: ' + id);
 }
@@ -873,7 +887,8 @@ async function runTask(task) {
   const halted = () => state.stop || myGen !== state.gen;
   const maxSteps = Math.max(1, Math.min(Number(setting('maxSteps', 30)) || 30, 100));
   const history = setting('history', true) ? (backtalk.storage.get(HISTORY_KEY, []) || []) : [];
-  const limit = String(setting('provider', 'claude')) === 'vivo' ? MAX_NODES_VIVO : MAX_NODES;
+  const providerNow = String(setting('provider', 'claude'));
+  const limit = providerNow === 'vivo' ? MAX_NODES_VIVO : (providerNow === 'local' ? MAX_NODES_LOCAL : MAX_NODES);
   state.plan = '';
   state.log = [];
   let outcome = 'зупинено';

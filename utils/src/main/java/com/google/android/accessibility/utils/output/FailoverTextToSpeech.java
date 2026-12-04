@@ -2725,7 +2725,9 @@ public class FailoverTextToSpeech {
         nikaVoiceTts = tts;
         nikaCurrentVoice = null;
       }
-      NikaVoiceRules.Rule rule = NikaVoiceRules.ruleFor(context, text, locale);
+      NikaVoiceRules.Rule nikaRuleNow = NikaVoiceRules.ruleFor(context, text, locale);
+      com.google.android.accessibility.utils.NikaDiag.log("voice", "text in the alphabet " + NikaVoiceRules.scriptOf(text) + ", the language of the speech " + locale + ": " + (nikaRuleNow == null ? "no rule" : (nikaRuleNow.getKind() + " " + nikaRuleNow.getValue() + " -> the voice " + nikaRuleNow.getVoice() + ", the engine " + nikaRuleNow.getEngine())));
+      NikaVoiceRules.Rule rule = nikaRuleNow;
       if (rule == null) {
         nikaRestoreDefault();
         return bundle;
@@ -2740,6 +2742,7 @@ public class FailoverTextToSpeech {
         if (!rule.getVoice().equals(nikaExtraVoice)) {
           Voice voice = nikaFindVoice(extra, rule.getVoice());
           if (voice == null || extra.setVoice(voice) != TextToSpeech.SUCCESS) {
+          com.google.android.accessibility.utils.NikaDiag.log("voice", "the voice was not found or not set in the other engine: " + rule.getVoice());
             nikaRestoreDefault();
             return bundle;
           }
@@ -2749,6 +2752,7 @@ public class FailoverTextToSpeech {
       } else if (!rule.getVoice().equals(nikaCurrentVoice)) {
         Voice voice = nikaFindVoice(tts, rule.getVoice());
         if (voice == null || tts.setVoice(voice) != TextToSpeech.SUCCESS) {
+          com.google.android.accessibility.utils.NikaDiag.log("voice", "the voice was not found or not set: " + rule.getVoice());
           nikaRestoreDefault();
           return bundle;
         }

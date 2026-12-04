@@ -298,6 +298,20 @@ class ScriptRuntime(
       promise { settle -> manager.feedback.focus(node) { settle(true, it) } }
     }
     on("fetch", NETWORK) { args -> fetch(args) }
+    on("ai.available", NETWORK) {
+      com.google.android.accessibility.talkback.nikafocus.NikaLocalAi.available(manager.service)
+    }
+    on("ai.ask", NETWORK) { args ->
+      promise { settle ->
+        com.google.android.accessibility.talkback.nikafocus.NikaLocalAi.ask(
+          manager.service,
+          args.optString("system"),
+          args.optString("user"),
+        ) { ok, value ->
+          settle(ok, value)
+        }
+      }
+    }
     on("clipboard.get", CLIPBOARD) {
       manager.service
         .getSystemService(ClipboardManager::class.java)

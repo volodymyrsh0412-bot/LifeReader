@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_unl_title">Elementy bez etykiety</string>
+    <string name="nika_unl_on_title">Fokus na elementach bez etykiety</string>
+    <string name="nika_unl_on_summary">Elementy bez tekstu i bez akcji kliknięcia są domyślnie pomijane. Gdy ta opcja jest włączona, dostają fokus, więc przesunięcia zatrzymują się na nich.</string>
+    <string name="nika_unl_mode_title">Które elementy</string>
+    <string name="nika_unl_size_title">Najmniejszy rozmiar elementu</string>
+    <string name="nika_unl_button_title">Mów „przycisk” dla takich elementów</string>
+    <string name="nika_unl_button_summary">Pusty element, który może dostać fokus, jest odczytywany jako przycisk. Dwukrotne dotknięcie dotyka jego środka.</string>
+    <string-array name="nika_unl_mode_entries">
+        <item>Tylko te, które mogą dostać fokus</item>
+        <item>Dowolny widoczny pusty element (dużo zbędnych zatrzymań)</item>
+    </string-array>
+    <string-array name="nika_unl_size_entries">
+        <item>4 mm</item>
+        <item>6 mm</item>
+        <item>8 mm</item>
+        <item>10 mm</item>
+        <item>15 mm</item>
+        <item>20 mm</item>
+        <item>30 mm</item>
+    </string-array>
+</resources>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_unl_title">Элементы без подпісу</string>
+    <string name="nika_unl_on_title">Фокус на элементах без подпісу</string>
+    <string name="nika_unl_on_summary">Элементы без тэксту і без дзеяння націску па змаўчанні прапускаюцца. Калі гэта ўключана, яны атрымліваюць фокус, і свайпы на іх спыняюцца.</string>
+    <string name="nika_unl_mode_title">Якія элементы</string>
+    <string name="nika_unl_size_title">Найменшы памер элемента</string>
+    <string name="nika_unl_button_title">Казаць «кнопка» для такіх элементаў</string>
+    <string name="nika_unl_button_summary">Пусты элемент, які можа атрымаць фокус, агучваецца як кнопка. Падвойнае краанне націскае ў яго цэнтр.</string>
+    <string-array name="nika_unl_mode_entries">
+        <item>Толькі тыя, што могуць атрымаць фокус</item>
+        <item>Любы бачны пусты элемент (шмат лішніх прыпынкаў)</item>
+    </string-array>
+    <string-array name="nika_unl_size_entries">
+        <item>4 мм</item>
+        <item>6 мм</item>
+        <item>8 мм</item>
+        <item>10 мм</item>
+        <item>15 мм</item>
+        <item>20 мм</item>
+        <item>30 мм</item>
+    </string-array>
+</resources>

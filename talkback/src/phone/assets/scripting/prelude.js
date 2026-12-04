@@ -611,6 +611,11 @@
       set: (key, value) => send('settings.set', keyed(key, { value })),
       setOptions: (key, options) => send('settings.setOptions', keyed(key, { options })),
     }),
+    ai: Object.freeze({
+      available: () => call('ai.available') === true,
+      ask: async (system, user) =>
+        String((await promised(call('ai.ask', { system: String(system), user: String(user) }))) ?? ''),
+    }),
     clipboard: Object.freeze({
       get: () => call('clipboard.get') ?? null,
       set: (text) => send('clipboard.set', { text: String(text) }),

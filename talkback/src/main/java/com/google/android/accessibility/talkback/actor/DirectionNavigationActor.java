@@ -379,6 +379,9 @@ public class DirectionNavigationActor implements UserInputEventListener {
     if (com.google.android.accessibility.talkback.nikafocus.NikaWords.step(service, accessibilityFocusMonitor.getAccessibilityFocus(/* useInputFocusIfEmpty= */ true), com.google.android.accessibility.talkback.nikafocus.NikaWords.unit(service, granularity.name()), TraversalStrategyUtils.getLogicalDirection(direction, WindowUtils.isScreenLayoutRTL(service)) == TraversalStrategy.SEARCH_FOCUS_FORWARD)) {
       return true;
     }
+    if (com.google.android.accessibility.talkback.nikafocus.NikaWords.step(service, accessibilityFocusMonitor.getAccessibilityFocus(/* useInputFocusIfEmpty= */ true), granularity.name(), TraversalStrategyUtils.getLogicalDirection(direction, WindowUtils.isScreenLayoutRTL(service)) == TraversalStrategy.SEARCH_FOCUS_FORWARD)) {
+      return true;
+    }
     // Update input mode in sendNavigationAction() when it returns true.
     boolean success =
         navigateWithMacroOrDefaultGranularity(
