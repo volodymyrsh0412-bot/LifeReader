@@ -4,7 +4,7 @@
 export const manifest = {
   "id": "ai-agent",
   "name": "Nika AI",
-  "version": "2.0",
+  "version": "2.1",
   "author": "Nika",
   "description": "Виконує задачу на телефоні: ШІ читає екран і по одній дії натискає, вводить текст, прокручує й відкриває програми. Перед кожною дією питає підтвердження. Працює з Claude, Gemini, GPT, Grok, DeepSeek, Mistral, Groq, OpenRouter, власним сервісом і Vivo. Потрібен ключ вибраного сервісу.",
   "permissions": [
@@ -342,10 +342,9 @@ function taskLanguage(text) {
   if (/ў/i.test(t)) return 'be';
   if (/[ąćęłńóśźż]/i.test(t)) return 'pl';
   if (/[ыэъё]/i.test(t)) return 'ru';
-  const cyr = (t.match(/[а-яё]/gi) || []).length;
-  const lat = (t.match(/[a-z]/gi) || []).length;
-  if (cyr > 0 && cyr >= lat) return null; // кирилиця без ознак: лишаємо мову телефона (uk чи ru)
-  if (lat > 0) return 'en';
+  // Назви на кшталт «Bluetooth» чи «Wi-Fi» стоять у будь-якій мові, тому якщо в задачі є хоч одне слово кирилицею, це не англійська.
+  if (/[а-яё]/i.test(t)) return null; // кирилиця без ознак: лишаємо мову телефона (uk чи ru)
+  if (/[a-z]/i.test(t)) return 'en';
   return null;
 }
 function applyTaskLanguage(task) {
@@ -355,6 +354,19 @@ function applyTaskLanguage(task) {
   else if (found === 'pl') LANG = 'en';
   else LANG = (PHONE_LANG === 'en' ? 'uk' : PHONE_LANG);
   return found;
+}
+const OFF_INTENT = /(отключ|выключ|відключ|вимкн|вимик|вимкн|адключ|турн офф|turn off|switch off|disable|wyłącz|wylacz)/i;
+const ON_INTENT = /(включ|увімкн|ввімкн|уключ|turn on|switch on|enable|włącz|wlacz)/i;
+const TOGGLE_ROW = /^(.*?)\s+(вкл|выкл|увімк|вимк|on|off)\.?$/i;
+function wantedState(task) {
+  if (OFF_INTENT.test(task)) return 'off';
+  if (ON_INTENT.test(task)) return 'on';
+  return null;
+}
+function rowState(label) {
+  const m = TOGGLE_ROW.exec(String(label || '').trim());
+  if (!m) return null;
+  return { name: m[1].trim(), on: /^(вкл|увімк|on)/i.test(m[2]) };
 }
 const STATE_LABEL = /^(вкл|выкл|увімк|вимк|включено|выключено|увімкнено|вимкнено|on|off|enabled|disabled)\.?$/i;
 const PHRASES = [
@@ -920,6 +932,7 @@ function addLog(text) {
 // ---------------------------------------------------------------- головний цикл
 async function runTask(task) {
   applyTaskLanguage(task);
+  state.task = String(task || '');
   const myGen = state.gen;
   const halted = () => state.stop || myGen !== state.gen;
   const maxSteps = Math.max(1, Math.min(Number(setting('maxSteps', 30)) || 30, 100));
@@ -991,6 +1004,24 @@ async function runTask(task) {
         addLog('asked the user "' + clip(call.question, 200) + '" and the answer was: ' + (answer === null ? '(cancelled)' : answer));
         if (answer === null) { state.stop = true; outcome = 'ви скасували питання'; }
         break;
+      }
+      if (call.tool === 'tap' && screen && screen.entries[call.index]) {
+        // Рядок перемикача з його станом («Bluetooth ВЫКЛ»): якщо він уже в потрібному стані, повторне натискання перемкнуло б його назад.
+        const row = rowState(screen.entries[call.index].label);
+        const want = wantedState(state.task);
+        if (row && row.name && want && (row.on === (want === 'on'))) {
+          const words = {
+            uk: [row.name + (row.on ? ' вже увімкнено.' : ' вже вимкнено.') + ' Завдання виконано.'],
+            ru: [row.name + (row.on ? ' уже включён.' : ' уже выключен.') + ' Задача выполнена.'],
+            en: [row.name + (row.on ? ' is already on.' : ' is already off.') + ' The task is done.'],
+          };
+          outcome = words[LANG][0];
+          addLog('step ' + step + ': "' + screen.entries[call.index].label + '" is already in the wanted state, finishing');
+          say(outcome);
+          state.finishedOk = true;
+          finished = true;
+          break;
+        }
       }
       if (call.tool === 'tap' && screen && screen.entries[call.index] && !screen.entries[call.index].node.checkable
           && STATE_LABEL.test(String(screen.entries[call.index].label || '').trim())) {
