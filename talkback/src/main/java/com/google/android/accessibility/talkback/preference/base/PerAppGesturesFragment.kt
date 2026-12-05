@@ -81,8 +81,12 @@ class PerAppGesturesFragment : NikaKeysBaseFragment(R.xml.per_app_preferences) {
           walk(p)
         } else if (p is GestureListPreference) {
           val orig = p.extras.getString(ORIG) ?: (p.key ?: continue).also { p.extras.putString(ORIG, it) }
-          val id = NikaAppGestures.GESTURES[orig] ?: continue
-          p.key = NikaAppGestures.prefKey(pkg ?: "none", id)
+          val id = NikaAppGestures.GESTURES[orig]
+          val extra = NikaAppGestures.EXTRA[orig]
+          if (id == null && extra == null) continue
+          p.key =
+            if (id != null) NikaAppGestures.prefKey(pkg ?: "none", id)
+            else "nika_app:" + (pkg ?: "none") + ":" + extra
           // Toggling makes the row draw again with the actions of the chosen application.
           p.isEnabled = false
           p.isEnabled = !pkg.isNullOrEmpty()

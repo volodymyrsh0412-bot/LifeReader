@@ -91,6 +91,8 @@ class NikaMotion private constructor(private val service: TalkBackService) : Sen
   private fun prefs(): SharedPreferences = SharedPreferencesUtils.getSharedPreferences(service)
 
   private fun action(key: String): String? {
+    // Nika: an action set for the application that is open wins.
+    com.google.android.accessibility.talkback.gesture.NikaAppGestures.appValue(service, key)?.let { return it }
     val value = prefs().getString(key, null)
     if (value.isNullOrEmpty() || value == service.getString(R.string.shortcut_value_unassigned)) {
       return null
@@ -133,7 +135,11 @@ class NikaMotion private constructor(private val service: TalkBackService) : Sen
           action(SHAKE2) != null ||
           action(SHAKEL) != null ||
           action(BACK2) != null ||
-          action(BACK3) != null)
+          action(BACK3) != null ||
+          com.google.android.accessibility.talkback.gesture.NikaAppGestures.anyApp(
+            service,
+            listOf(SHAKE1, SHAKE2, SHAKEL, BACK2, BACK3),
+          ))
     listen(wanted)
   }
 

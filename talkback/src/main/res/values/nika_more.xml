@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_more_title">Other settings</string>
+    <string name="nika_more_summary">Less often used settings: clock, translator, notifications, voice commands, diagnostics and others</string>
+</resources>

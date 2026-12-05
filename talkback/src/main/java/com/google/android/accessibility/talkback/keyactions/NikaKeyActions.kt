@@ -139,6 +139,8 @@ class NikaKeyActions(private val service: TalkBackService) {
 
   private fun readAction(prefs: SharedPreferences, slot: String, type: String): String {
     val key = actionKey(slot, type)
+    // Nika: an action set for the application that is open wins.
+    com.google.android.accessibility.talkback.gesture.NikaAppGestures.appValue(service, key)?.let { return it }
     val first = prefs.getString(key, null)
     if (first != null && first != UNASSIGNED) return first
     val second = userPrefs()?.getString(key, null)

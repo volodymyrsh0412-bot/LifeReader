@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_more_title">Inne ustawienia</string>
+    <string name="nika_more_summary">Rzadziej używane ustawienia: zegar, tłumacz, powiadomienia, polecenia głosowe, diagnostyka i inne</string>
+</resources>
