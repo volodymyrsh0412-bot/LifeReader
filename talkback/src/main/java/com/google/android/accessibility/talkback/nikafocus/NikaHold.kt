@@ -92,6 +92,7 @@ object NikaHold {
   fun onEvent(s: TalkBackService, e: AccessibilityEvent?) {
     if (e == null) return
     service = s
+    com.google.android.accessibility.talkback.macros.NikaHoldFocus.onEvent(e)
     try {
       NikaExtras.onEvent(s, e)
     } catch (x: RuntimeException) {

@@ -38,6 +38,7 @@ object NikaMacroActions {
   const val REC_CLICK = "nika_macro_rec_click"
   const val REC_STOP = "nika_macro_rec_stop"
   const val REC_HOLD = "nika_macro_rec_hold"
+  const val HOLD_FOCUS = NikaHoldFocus.ACTION
 
   class Fixed(val value: String, @StringRes val labelRes: Int)
 
@@ -47,6 +48,7 @@ object NikaMacroActions {
       Fixed(REC_CLICK, R.string.nika_act_mac_rec),
       Fixed(REC_HOLD, R.string.nika_act_mac_rec_hold),
       Fixed(REC_STOP, R.string.nika_act_mac_stop),
+      Fixed(HOLD_FOCUS, R.string.nika_act_hold_focus),
     )
 
   /** Actions for calls: they have their own group in the list, they are not macros. */
@@ -96,6 +98,7 @@ object NikaMacroActions {
         }
         value == NikaCallActions.ACTION -> NikaCallActions.perform(service)
         CALLS.any { it.value == value } -> NikaCallActions.run(service, value)
+        value == HOLD_FOCUS -> NikaHoldFocus.toggle(service)
         NikaVoiceCmds.isCmdAction(value) -> NikaVoiceCmds.performCmd(service, value)
         value.startsWith(PREFIX) -> start(service, value.removePrefix(PREFIX))
         else -> return false

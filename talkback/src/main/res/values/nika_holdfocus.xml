@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_hold_focus">Hold touch on the focused element</string>
+    <string name="nika_hold_focus_none">Nothing is in focus</string>
+    <string name="nika_hold_focus_off">Released</string>
+</resources>

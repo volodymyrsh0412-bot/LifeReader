@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_hold_focus">Утримувати дотик на елементі у фокусі</string>
+    <string name="nika_hold_focus_none">Немає елемента у фокусі</string>
+    <string name="nika_hold_focus_off">Відпущено</string>
+</resources>
