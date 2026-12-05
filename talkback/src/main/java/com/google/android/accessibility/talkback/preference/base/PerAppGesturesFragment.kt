@@ -25,7 +25,6 @@ import com.google.android.accessibility.talkback.gesture.NikaAppGestures
 
 /** Nika: gestures that work only in one chosen application. */
 class PerAppGesturesFragment : NikaKeysBaseFragment(R.xml.per_app_preferences) {
-  override val collapseSections: Boolean = false
 
   override fun getTitle(): CharSequence = getText(R.string.nika_app_title)
 

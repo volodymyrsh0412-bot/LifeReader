@@ -88,7 +88,8 @@ public class TalkBackPreferenceFragment extends TalkbackBaseFragment {
     prefs = SharedPreferencesUtils.getSharedPreferences(context);
     settingsMetricStore = new SettingsMetricStore(context);
 
-    fixListSummaries(getPreferenceScreen());
+    fixListSummaries(getPreferenceScreen());
+    collapseCategories();
 
     HatsRequesterViewModel viewModel =
         new ViewModelProvider(getActivity()).get(HatsRequesterViewModel.class);

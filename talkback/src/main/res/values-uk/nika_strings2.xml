@@ -57,11 +57,20 @@
         <item>2000 мс</item>
     </string-array>
     <string-array name="nika_keys_multi_entries">
+        <item>150 мс</item>
         <item>200 мс</item>
+        <item>250 мс</item>
         <item>300 мс</item>
         <item>350 мс</item>
+        <item>400 мс</item>
+        <item>450 мс</item>
         <item>500 мс</item>
+        <item>600 мс</item>
         <item>700 мс</item>
-        <item>1000 мс</item>
+        <item>800 мс</item>
+        <item>1000 мс (1 с)</item>
+        <item>1200 мс (1.2 с)</item>
+        <item>1500 мс (1.5 с)</item>
+        <item>2000 мс (2 с)</item>
     </string-array>
 </resources>

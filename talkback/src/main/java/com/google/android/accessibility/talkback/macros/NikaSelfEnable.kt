@@ -87,11 +87,13 @@ object NikaSelfEnable {
         note(context, "$why: no permission WRITE_SECURE_SETTINGS (give it with adb)")
         return false
       }
-      val me = ComponentName(context, TalkBackService::class.java)
+      // The service in the manifest is com.google.android.marvin.talkback.TalkBackService (not the class of the code).
+      val me = ComponentName(context.packageName, "com.google.android.marvin.talkback.TalkBackService")
+      val alt = ComponentName(context, TalkBackService::class.java)
       val resolver = context.contentResolver
       val current = Settings.Secure.getString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
       val parts = current.split(':').filter { it.isNotEmpty() }
-      val listed = parts.any { ComponentName.unflattenFromString(it) == me }
+      val listed = parts.any { val c = ComponentName.unflattenFromString(it); c == me || c == alt }
       val globalOn = Settings.Secure.getInt(resolver, Settings.Secure.ACCESSIBILITY_ENABLED, 0) == 1
       val running = TalkBackService.getInstance() != null
       if (listed && globalOn) {
@@ -104,7 +106,7 @@ object NikaSelfEnable {
         if (now - p.getLong(RESTART_PREF, 0L) < 5 * 60 * 1000L) return true
         p.edit().putLong(RESTART_PREF, now).apply()
         note(context, "$why: listed, but the service is not running: switching it off and on")
-        val others = parts.filter { ComponentName.unflattenFromString(it) != me }
+        val others = parts.filter { val c = ComponentName.unflattenFromString(it); c != me && c != alt }
         Settings.Secure.putString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, others.joinToString(":"))
         try {
           Thread.sleep(1500)
