@@ -38,4 +38,11 @@
         <item>Польский</item>
         <item>Английский</item>
     </string-array>
+    <string name="nika_ca_duck_title">Снижать громкость звонка во время озвучивания</string>
+    <string-array name="nika_ca_duck_entries">
+        <item>Не снижать</item>
+        <item>До 50 %</item>
+        <item>До 30 %</item>
+        <item>До 15 %</item>
+    </string-array>
 </resources>

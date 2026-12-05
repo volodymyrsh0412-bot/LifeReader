@@ -356,6 +356,7 @@ function applyTaskLanguage(task) {
   else LANG = (PHONE_LANG === 'en' ? 'uk' : PHONE_LANG);
   return found;
 }
+const STATE_LABEL = /^(вкл|выкл|увімк|вимк|включено|выключено|увімкнено|вимкнено|on|off|enabled|disabled)\.?$/i;
 const PHRASES = [
   ["Модель відповіла не в тому форматі. Зупиняюсь. Вона написала:", "Модель ответила не в том формате. Останавливаюсь. Она написала:", "The model answered in the wrong format. Stopping. It wrote:"],
   ["Сервіс відповів, але не в потрібному форматі:", "Сервис ответил, но не в нужном формате:", "The service answered, but not in the needed format:"],
@@ -412,11 +413,12 @@ const PHRASES = [
   ["невідома помилка", "неизвестная ошибка", "unknown error"],
   [" (код ", " (код ", " (code "],
 ];
+const PHRASES_LONGEST_FIRST = PHRASES.slice().sort((a, b) => b[0].length - a[0].length);
 const L = (text) => {
   let out = String(text === undefined || text === null ? '' : text);
   if (LANG === 'uk') return out;
   const col = LANG === 'ru' ? 1 : 2;
-  for (const row of PHRASES) out = out.split(row[0]).join(row[col]);
+  for (const row of PHRASES_LONGEST_FIRST) out = out.split(row[0]).join(row[col]);
   return out;
 };
 
@@ -928,6 +930,7 @@ async function runTask(task) {
   state.log = [];
   let outcome = 'зупинено';
   let declinedInRow = 0;
+  let stateRefusals = 0;
   let badAnswers = 0;
   let idleSteps = 0;
   let lastSay = '';
@@ -987,6 +990,20 @@ async function runTask(task) {
         }
         addLog('asked the user "' + clip(call.question, 200) + '" and the answer was: ' + (answer === null ? '(cancelled)' : answer));
         if (answer === null) { state.stop = true; outcome = 'ви скасували питання'; }
+        break;
+      }
+      if (call.tool === 'tap' && screen && screen.entries[call.index] && !screen.entries[call.index].node.checkable
+          && STATE_LABEL.test(String(screen.entries[call.index].label || '').trim())) {
+        // Слово «Вкл./Выкл.» біля перемикача є його станом, а не кнопкою (слабка модель на телефоні цього не розрізняє).
+        stateRefusals += 1;
+        acted += 1;
+        addLog('step ' + step + ': ' + describe(call, screen) + ' -> refused: "' + screen.entries[call.index].label
+          + '" is only the CURRENT STATE of a switch, not a button. If the task wants exactly this state, call finish now and say so; otherwise tap the switch itself (checkable) or the row with its name.');
+        if (stateRefusals >= 3) {
+          outcome = 'не вдалося зрозуміти стан перемикача';
+          say(({ uk: 'Не вдалося зрозуміти стан перемикача. Зупиняюсь.', ru: 'Не удалось понять состояние переключателя. Останавливаюсь.', en: 'I could not tell the state of the switch. Stopping.' })[LANG]);
+          finished = true;
+        }
         break;
       }
       if (needsConfirmation(call, screen)) {

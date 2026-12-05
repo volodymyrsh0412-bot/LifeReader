@@ -17,6 +17,7 @@ package com.google.android.accessibility.talkback.macros
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -40,7 +41,9 @@ object NikaCallAnnounce {
   private const val PREF_REPEAT = "nika_ca_repeat"
   private const val PREF_VOLUME = "nika_ca_volume"
   private const val PREF_LANG = "nika_ca_lang"
+  private const val PREF_DUCK = "nika_ca_duck"
   private const val GAP_MS = 3500L
+  private var savedVolumes: MutableMap<Int, Int>? = null
 
   private val handler = Handler(Looper.getMainLooper())
   private var tts: TextToSpeech? = null
@@ -96,8 +99,54 @@ object NikaCallAnnounce {
     }
   }
 
+  /** While the name is said, the ringtone of the messenger is made quieter (the volume keys do not work while it rings). */
+  private fun duck(context: Context) {
+    if (savedVolumes != null) return
+    val percent = (SharedPreferencesUtils.getSharedPreferences(context).getString(PREF_DUCK, "30") ?: "30").toIntOrNull() ?: 30
+    if (percent <= 0 || percent >= 100) return
+    val saved = HashMap<Int, Int>()
+    try {
+      val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+      for (stream in intArrayOf(AudioManager.STREAM_RING, AudioManager.STREAM_NOTIFICATION)) {
+        try {
+          val now = audio.getStreamVolume(stream)
+          val target = maxOf(1, now * percent / 100)
+          if (target < now) {
+            audio.setStreamVolume(stream, target, 0)
+            saved[stream] = now
+          }
+        } catch (e: RuntimeException) {
+          NikaDiag.log("call", "the volume of the stream $stream was not lowered: $e")
+        }
+      }
+    } catch (e: RuntimeException) {
+      // skip
+    }
+    savedVolumes = saved
+    NikaDiag.log("call", "ringtone volume lowered to $percent %: $saved")
+  }
+
+  private fun restore(context: Context) {
+    val saved = savedVolumes ?: return
+    savedVolumes = null
+    try {
+      val audio = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+      for ((stream, volume) in saved) {
+        try {
+          audio.setStreamVolume(stream, volume, 0)
+        } catch (e: RuntimeException) {
+          // skip
+        }
+      }
+      NikaDiag.log("call", "ringtone volume is back")
+    } catch (e: RuntimeException) {
+      // skip
+    }
+  }
+
   private fun start(context: Context, text: String, repeat: Int) {
     handler.removeCallbacksAndMessages(null)
+    duck(context)
     phrase = text
     left = repeat.coerceIn(1, 20)
     val prefs = SharedPreferencesUtils.getSharedPreferences(context)
@@ -125,16 +174,20 @@ object NikaCallAnnounce {
             engine?.setOnUtteranceProgressListener(
               object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {}
-                override fun onError(utteranceId: String?) {}
+                override fun onError(utteranceId: String?) {
+                  handler.post { restore(context) }
+                }
                 override fun onDone(utteranceId: String?) {
                   left -= 1
                   if (left > 0) handler.postDelayed({ speakNow(context) }, GAP_MS)
+                  else handler.postDelayed({ restore(context) }, 1200L)
                 }
               }
             )
             handler.post { speakNow(context) }
           } else {
             NikaDiag.log("call", "announce: the speech engine did not start")
+            handler.post { restore(context) }
           }
         }
     } else if (ready) {

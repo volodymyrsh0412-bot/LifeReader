@@ -4,4 +4,5 @@
     <string-array name="nika_ca_repeat_values"><item>1</item><item>2</item><item>3</item><item>5</item><item>10</item></string-array>
     <string-array name="nika_ca_volume_values"><item>30</item><item>50</item><item>70</item><item>100</item></string-array>
     <string-array name="nika_ca_lang_values"><item>auto</item><item>uk</item><item>ru</item><item>be</item><item>pl</item><item>en</item></string-array>
+    <string-array name="nika_ca_duck_values"><item>0</item><item>50</item><item>30</item><item>15</item></string-array>
 </resources>

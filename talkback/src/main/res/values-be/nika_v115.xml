@@ -38,4 +38,11 @@
         <item>Польская</item>
         <item>Англійская</item>
     </string-array>
+    <string name="nika_ca_duck_title">Змяншаць гучнасць званка падчас агучвання</string>
+    <string-array name="nika_ca_duck_entries">
+        <item>Не змяншаць</item>
+        <item>Да 50 %</item>
+        <item>Да 30 %</item>
+        <item>Да 15 %</item>
+    </string-array>
 </resources>

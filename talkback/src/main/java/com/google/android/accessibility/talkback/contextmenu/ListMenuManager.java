@@ -331,8 +331,7 @@ public class ListMenuManager implements WindowEventHandler, AccessibilityEventLi
         DisplayUtils.getDisplayContextByWindow(
             service, AccessibilityServiceCompatUtils.getActiveWidow(service));
     boolean isDimming =
-        actorState.getDimScreen().isDimmingEnabled()
-            && !actorState.getDimScreen().isInstructionDisplayed();
+        actorState.getDimScreen().isDimmingEnabled(); // NikaDimMenu
     A11yAlertDialogWrapper.Builder builder;
     if (isDimming) {
       builder =
