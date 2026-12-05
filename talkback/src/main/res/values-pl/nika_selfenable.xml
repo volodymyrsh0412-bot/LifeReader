@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_selfenable_title">Włączaj usługę samodzielnie</string>
+    <string name="nika_selfenable_summary">Jeśli system wyłączy Nikę (np. po restarcie), włączy się ona ponownie w ciągu 15 minut. Wymaga uprawnienia WRITE_SECURE_SETTINGS nadanego raz przez adb.</string>
+</resources>

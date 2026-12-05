@@ -92,4 +92,9 @@
       android:key="nika_ca_lang"
       android:summary="%s"
       android:title="@string/nika_ca_lang_title" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="true"
+      android:key="nika_selfenable"
+      android:summary="@string/nika_selfenable_summary"
+      android:title="@string/nika_selfenable_title" />
 </PreferenceScreen>

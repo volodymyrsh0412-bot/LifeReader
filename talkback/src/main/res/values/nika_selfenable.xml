@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_selfenable_title">Turn the service on again by itself</string>
+    <string name="nika_selfenable_summary">If the system turns Nika off (after a restart, for example), it turns itself on again within 15 minutes. It needs the permission WRITE_SECURE_SETTINGS, given once with adb.</string>
+</resources>

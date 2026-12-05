@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_selfenable_title">Уключаць службу самой</string>
+    <string name="nika_selfenable_summary">Калі сістэма выключыць Ніку (напрыклад, пасля перазагрузкі), яна сама ўключыцца зноў на працягу 15 хвілін. Патрэбны дазвол WRITE_SECURE_SETTINGS, які адзін раз выдаюць праз adb.</string>
+</resources>

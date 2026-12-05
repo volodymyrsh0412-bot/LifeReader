@@ -2100,6 +2100,7 @@ public class TalkBackService extends AccessibilityServiceCompat
     AppIdHandOver.onServiceConnected(this, this::refreshGestureDetection);
     com.google.android.accessibility.talkback.nikafocus.NikaUpdateNotice.check(this);
     com.google.android.accessibility.talkback.macros.NikaKeepAlive.apply(this);
+    com.google.android.accessibility.talkback.macros.NikaSelfEnable.schedule(this);
 
     compositor.handleEvent(Compositor.EVENT_SPOKEN_FEEDBACK_ON, talkbackOnEventId);
 
