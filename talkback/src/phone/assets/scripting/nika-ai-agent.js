@@ -4,7 +4,7 @@
 export const manifest = {
   "id": "ai-agent",
   "name": "Nika AI",
-  "version": "1.7",
+  "version": "2.0",
   "author": "Nika",
   "description": "Виконує задачу на телефоні: ШІ читає екран і по одній дії натискає, вводить текст, прокручує й відкриває програми. Перед кожною дією питає підтвердження. Працює з Claude, Gemini, GPT, Grok, DeepSeek, Mistral, Groq, OpenRouter, власним сервісом і Vivo. Потрібен ключ вибраного сервісу.",
   "permissions": [
@@ -1035,9 +1035,10 @@ async function runTask(task) {
     if (acted === 0 && declinedInRow === 0) idleSteps += 1; else idleSteps = 0;
     if (idleSteps >= 2 || sameSay >= 2) {
       const said = String(decision.say || '').trim();
-      outcome = said || 'готово';
-      say(said ? said + ' Завдання виконано.' : 'Модель більше не пропонує дій. Зупиняюсь.');
-      state.finishedOk = !!said;
+      // Це не підтверджений результат: слабка модель може помилятися, тому «Завдання виконано» тут не кажемо.
+      outcome = said || 'модель більше не пропонує дій';
+      say((said ? said + ' ' : '') + ({ uk: 'Модель більше не пропонує дій. Зупиняюсь. Перевірте результат самі.', ru: 'Модель больше не предлагает действий. Останавливаюсь. Проверьте результат сами.', en: 'The model proposes no more actions. Stopping. Please check the result yourself.' })[LANG]);
+      state.finishedOk = false;
       break;
     }
     if (declinedInRow >= 2) { outcome = 'ви двічі відхилили дії'; say('Ви двічі відмовились. Зупиняюсь.'); break; }
