@@ -1171,9 +1171,9 @@ public class TalkBackService extends AccessibilityServiceCompat
   @Override
   public void onAccessibilityEvent(AccessibilityEvent event) {
     com.google.android.accessibility.utils.NikaDiag.event(this, event);
-    com.google.android.accessibility.talkback.nikafocus.NikaHold.onEvent(this, event);
-    com.google.android.accessibility.talkback.macros.NikaCallActions.onEvent(event);
-    com.google.android.accessibility.talkback.progress.NikaProgress.onEvent(this, event);
+    if (com.google.android.accessibility.talkback.macros.NikaUnlock.ready(this)) { com.google.android.accessibility.talkback.nikafocus.NikaHold.onEvent(this, event); }
+    if (com.google.android.accessibility.talkback.macros.NikaUnlock.ready(this)) { com.google.android.accessibility.talkback.macros.NikaCallActions.onEvent(event); }
+    if (com.google.android.accessibility.talkback.macros.NikaUnlock.ready(this)) { com.google.android.accessibility.talkback.progress.NikaProgress.onEvent(this, event); }
     if (screenOnSpeechSuppression != null) {
       screenOnSpeechSuppression.onAccessibilityEvent(event);
     }
@@ -2050,8 +2050,8 @@ public class TalkBackService extends AccessibilityServiceCompat
   @Override
   protected void onServiceConnected() {
     super.onServiceConnected();
-    com.google.android.accessibility.utils.NikaUnlabeled.init(this);
-    com.google.android.accessibility.talkback.clock.NikaClock.get(this).start();
+    com.google.android.accessibility.talkback.macros.NikaUnlock.run(this, () -> { com.google.android.accessibility.utils.NikaUnlabeled.init(this); });
+    com.google.android.accessibility.talkback.macros.NikaUnlock.run(this, () -> { com.google.android.accessibility.talkback.clock.NikaClock.get(this).start(); });
     EventId talkbackOnEventId =
         Performance.getInstance().onHintEventReceived(Performance.HINT_SUB_TYPE_TALKBACK_ON);
 
@@ -2098,9 +2098,9 @@ public class TalkBackService extends AccessibilityServiceCompat
     Updater.startAutomaticChecks(this);
     // Turns Backtalk under its old app ID off, before this one says it is on.
     AppIdHandOver.onServiceConnected(this, this::refreshGestureDetection);
-    com.google.android.accessibility.talkback.nikafocus.NikaUpdateNotice.check(this);
-    com.google.android.accessibility.talkback.macros.NikaKeepAlive.apply(this);
-    com.google.android.accessibility.talkback.macros.NikaSelfEnable.schedule(this);
+    com.google.android.accessibility.talkback.macros.NikaUnlock.run(this, () -> { com.google.android.accessibility.talkback.nikafocus.NikaUpdateNotice.check(this); });
+    com.google.android.accessibility.talkback.macros.NikaUnlock.run(this, () -> { com.google.android.accessibility.talkback.macros.NikaKeepAlive.apply(this); });
+    com.google.android.accessibility.talkback.macros.NikaUnlock.run(this, () -> { com.google.android.accessibility.talkback.macros.NikaSelfEnable.schedule(this); });
 
     compositor.handleEvent(Compositor.EVENT_SPOKEN_FEEDBACK_ON, talkbackOnEventId);
 
