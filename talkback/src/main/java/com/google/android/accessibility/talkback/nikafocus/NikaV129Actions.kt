@@ -107,39 +107,18 @@ object NikaV129Actions {
 
   // ------------------------------------------------------------ volume of the speech
 
-  /** The volume of the speech goes up or down by 10 per cent; the way the screen reader stores it (a number or a text) is kept. */
+  /**
+   * The volume of the speech goes up or down by one step of the accessibility volume: the same volume that changes when a finger is
+   * held on the screen and the volume keys are pressed. The new value is said in per cent.
+   */
   private fun speechVolume(service: TalkBackService, up: Boolean) {
-    val id = service.resources.getIdentifier("pref_speech_volume_key", "string", service.packageName)
-    if (id == 0) {
-      say(service, service.getString(R.string.nika_speech_vol_missing))
-      return
-    }
-    val key = service.getString(id)
-    val prefs: SharedPreferences = SharedPreferencesUtils.getSharedPreferences(service)
-    val stored: Any? = prefs.all[key]
-    var scaleOne = false
-    val current: Int =
-      when (stored) {
-        is Int -> stored
-        is Float -> {
-          scaleOne = stored <= 1.0f
-          if (scaleOne) Math.round(stored * 100f) else Math.round(stored)
-        }
-        is Long -> stored.toInt()
-        is String -> {
-          val f = stored.toFloatOrNull() ?: 100f
-          scaleOne = f <= 1.0f && stored.contains('.')
-          if (scaleOne) Math.round(f * 100f) else Math.round(f)
-        }
-        else -> 100
-      }
-    val next = (current + (if (up) 10 else -10)).coerceIn(0, 100)
-    // The screen reader reads this setting as a text, so it is always written as a text (a number would break its start).
-    val editor = prefs.edit()
-    editor.remove(key)
-    editor.putString(key, next.toString())
-    editor.apply()
-    say(service, service.getString(R.string.nika_speech_vol_now, next))
+    val am = service.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    val stream = AudioManager.STREAM_ACCESSIBILITY
+    am.adjustStreamVolume(stream, if (up) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER, 0)
+    val max = am.getStreamMaxVolume(stream)
+    val now = am.getStreamVolume(stream)
+    val percent = if (max > 0) Math.round(now * 100f / max) else 0
+    say(service, service.getString(R.string.nika_speech_vol_now, percent))
   }
 
   /**
