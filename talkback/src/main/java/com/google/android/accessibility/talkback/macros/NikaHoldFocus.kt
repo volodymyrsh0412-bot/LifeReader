@@ -17,9 +17,12 @@
 package com.google.android.accessibility.talkback.macros
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.accessibilityservice.GestureDescription
 import android.graphics.Path
 import android.graphics.Rect
+import android.graphics.Region
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -94,6 +97,83 @@ object NikaHoldFocus {
   private val begin = Runnable { putFinger() }
   private val slide = Runnable { slideUp() }
   private val after = Runnable { afterEnd() }
+  private val press = Runnable { pressDown() }
+  private val directEnd = Runnable { directOff() }
+
+  // Version 136: the finger of Nika went through the touch exploration (the diary showed hover events, Telegram got no
+  // press). Now, while it is held, its place is a pass-through region (Android 11 and newer) or the touch exploration is
+  // off for a moment (Android 8-10): then it is a real press for the app.
+  private var directRegion = false
+  private var directNoExplore = false
+
+  private fun mmPx(service: TalkBackService, mm: Float): Float =
+    try {
+      TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_MM, mm, service.resources.displayMetrics)
+    } catch (e: RuntimeException) {
+      mm * 16f
+    }
+
+  private fun directOn(service: TalkBackService, left: Float, top: Float, right: Float, bottom: Float) {
+    handler.removeCallbacks(directEnd)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      try {
+        val region = Region(left.toInt(), top.toInt(), right.toInt(), bottom.toInt())
+        service.setTouchExplorationPassthroughRegion(android.view.Display.DEFAULT_DISPLAY, region)
+        service.setGestureDetectionPassthroughRegion(android.view.Display.DEFAULT_DISPLAY, region)
+        directRegion = true
+        NikaDiag.log("holdfocus", "a real press is allowed in " + region.bounds.toShortString())
+        return
+      } catch (e: RuntimeException) {
+        NikaDiag.log("holdfocus", "the pass-through region failed: " + e)
+      }
+    }
+    try {
+      val info = service.serviceInfo ?: return
+      val flag = AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE
+      if ((info.flags and flag) != 0) {
+        info.flags = info.flags and flag.inv()
+        service.serviceInfo = info
+        directNoExplore = true
+        NikaDiag.log("holdfocus", "the touch exploration is off for the press")
+      }
+    } catch (e: RuntimeException) {
+      NikaDiag.log("holdfocus", "the touch exploration could not be turned off: " + e)
+    }
+  }
+
+  private fun directOff() {
+    handler.removeCallbacks(directEnd)
+    val service = svc ?: return
+    if (directRegion) {
+      directRegion = false
+      try {
+        service.setTouchExplorationPassthroughRegion(android.view.Display.DEFAULT_DISPLAY, Region())
+        service.setGestureDetectionPassthroughRegion(android.view.Display.DEFAULT_DISPLAY, Region())
+      } catch (e: RuntimeException) {
+        // skip
+      }
+      NikaDiag.log("holdfocus", "the pass-through region is removed")
+    }
+    if (directNoExplore) {
+      directNoExplore = false
+      try {
+        val info = service.serviceInfo
+        if (info != null) {
+          info.flags = info.flags or AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE
+          service.serviceInfo = info
+        }
+      } catch (e: RuntimeException) {
+        // skip
+      }
+      NikaDiag.log("holdfocus", "the touch exploration is on again")
+    }
+  }
+
+  /** The direct press ends a bit later, so that the last events of the finger still go to the app. */
+  private fun directOffLater() {
+    handler.removeCallbacks(directEnd)
+    handler.postDelayed(directEnd, 400L)
+  }
 
   /** Nika is silent and the focus does not jump while her finger holds or the recording goes. */
   private fun silenceOn(service: TalkBackService) {
@@ -124,6 +204,10 @@ object NikaHoldFocus {
     val node = findBack(service)
     if (node == null) {
       NikaDiag.log("holdfocus", "the record button is not found, the focus stays")
+      return
+    }
+    if (node.isAccessibilityFocused) {
+      NikaDiag.log("holdfocus", "the focus is already on \"" + name(node) + "\"")
       return
     }
     val ok = try { node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) } catch (e: RuntimeException) { false }
@@ -186,6 +270,9 @@ object NikaHoldFocus {
       State.IDLE -> prepare(service)
       State.WAITING -> {
         handler.removeCallbacks(begin)
+        handler.removeCallbacks(press)
+        directOff()
+        silenceOff()
         state = State.IDLE
         NikaDiag.log("holdfocus", "the start is cancelled: the action was used again")
         say(service, service.getString(R.string.nika_hold_focus_off))
@@ -299,11 +386,21 @@ object NikaHoldFocus {
   private fun putFinger() {
     val service = svc ?: return
     if (state != State.WAITING) return
+    silenceOn(service)
+    val w = mmPx(service, 8f)
+    directOn(service, x - w, topY - w, x + w, y + w)
+    // the system needs a moment to take the region
+    handler.removeCallbacks(press)
+    handler.postDelayed(press, 150L)
+  }
+
+  private fun pressDown() {
+    val service = svc ?: return
+    if (state != State.WAITING) return
     val path = Path()
     path.moveTo(x, y)
     val s = GestureDescription.StrokeDescription(path, 0L, 100L, true)
     val n = serial
-    silenceOn(service)
     val ok =
       try {
         service.dispatchGesture(
@@ -318,6 +415,7 @@ object NikaHoldFocus {
     if (!ok) {
       state = State.IDLE
       silenceOff()
+      directOff()
       say(service, service.getString(R.string.nika_hold_focus_none))
       return
     }
@@ -387,6 +485,7 @@ object NikaHoldFocus {
           GestureDescription.Builder().addStroke(s).build(),
           callback(n, "the finger is lifted at the top") {
             state = State.LOCKED
+            directOffLater()
             NikaDiag.log("holdfocus", "the recording should be locked now; the action again presses Send")
             vibrate(service, 40L)
           },
@@ -423,6 +522,7 @@ object NikaHoldFocus {
       // the finger is already gone
     }
     NikaDiag.log("holdfocus", "the finger is lifted: " + why)
+    directOffLater()
     vibrate(service, 40L)
     handler.removeCallbacks(after)
     handler.postDelayed(after, AFTER_SEND_MS)
@@ -438,6 +538,8 @@ object NikaHoldFocus {
     state = State.IDLE
     serial++
     NikaDiag.log("holdfocus", "the hold is broken")
+    handler.removeCallbacks(press)
+    directOff()
     silenceOff()
     if (service != null) say(service, service.getString(R.string.nika_hold_focus_broken))
   }
@@ -493,8 +595,15 @@ object NikaHoldFocus {
   }
 
   private fun tapAt(service: TalkBackService, px: Float, py: Float) {
+    val w = mmPx(service, 6f)
+    directOn(service, px - w, py - w, px + w, py + w)
+    handler.postDelayed({ tapNow(service, px, py) }, 150L)
+  }
+
+  private fun tapNow(service: TalkBackService, px: Float, py: Float) {
     val path = Path()
     path.moveTo(px, py)
+    directOffLater()
     try {
       service.dispatchGesture(
         GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path, 0L, 60L)).build(),
