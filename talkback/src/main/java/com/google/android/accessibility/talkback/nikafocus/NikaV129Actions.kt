@@ -134,15 +134,38 @@ object NikaV129Actions {
         else -> 100
       }
     val next = (current + (if (up) 10 else -10)).coerceIn(0, 100)
+    // The screen reader reads this setting as a text, so it is always written as a text (a number would break its start).
     val editor = prefs.edit()
-    when (stored) {
-      is Float -> editor.putFloat(key, if (scaleOne) next / 100f else next.toFloat())
-      is Long -> editor.putLong(key, next.toLong())
-      is String -> editor.putString(key, if (scaleOne) (next / 100f).toString() else next.toString())
-      else -> editor.putInt(key, next)
-    }
+    editor.remove(key)
+    editor.putString(key, next.toString())
     editor.apply()
     say(service, service.getString(R.string.nika_speech_vol_now, next))
+  }
+
+  /**
+   * Called at the start of the service: a number written by an earlier version in the place of the text of the speech volume
+   * is turned into a text, otherwise the screen reader stops at its start.
+   */
+  @JvmStatic
+  fun healPrefs(context: Context) {
+    try {
+      val id = context.resources.getIdentifier("pref_speech_volume_key", "string", context.packageName)
+      if (id == 0) return
+      val key = context.getString(id)
+      val prefs = SharedPreferencesUtils.getSharedPreferences(context)
+      val v = prefs.all[key] ?: return
+      if (v is String) return
+      val number =
+        when (v) {
+          is Int -> v
+          is Long -> v.toInt()
+          is Float -> if (v <= 1.0f) Math.round(v * 100f) else Math.round(v)
+          else -> 100
+        }
+      prefs.edit().remove(key).putString(key, number.toString()).commit()
+    } catch (e: Throwable) {
+      // skip
+    }
   }
 
   // ------------------------------------------------------------ recent apps
