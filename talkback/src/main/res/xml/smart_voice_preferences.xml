@@ -2,6 +2,6 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
-        android:key="nika_sv_cat"
-        android:title="@string/nika_sv_title" />
+        android:key="nika_smv_cat"
+        android:title="@string/nika_smv_title" />
 </PreferenceScreen>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_smv_title">Розумне голосове введення</string>
+    <string name="nika_smv_menu_summary">Сервіс ШІ, токен, слова-фільтри і слова надсилання</string>
+    <string name="nika_act_smart_voice">Розумне голосове введення</string>
+    <string name="nika_mac_t_smartvoice">Розумне голосове введення</string>
+    <string name="nika_smv_provider">Сервіс ШІ</string>
+    <string-array name="nika_smv_provider_entries">
+        <item>Автоматично (перший сервіс, де є ключ)</item>
+        <item>Без ШІ (як почуто)</item>
+        <item>Gemini</item>
+        <item>Claude</item>
+        <item>OpenAI (GPT)</item>
+        <item>Grok</item>
+        <item>Mistral</item>
+        <item>OpenRouter</item>
+        <item>Groq</item>
+    </string-array>
+    <string name="nika_smv_key">Власний токен</string>
+    <string name="nika_smv_key_help">Ключ вибраного сервісу. Якщо порожньо, береться ключ з налаштувань перекладача.</string>
+    <string name="nika_smv_key_set">Введено</string>
+    <string name="nika_smv_model">Модель</string>
+    <string name="nika_smv_model_help">Необов\'язково. Порожньо: звичайна модель сервісу.</string>
+    <string name="nika_smv_filter">Слова-фільтри</string>
+    <string name="nika_smv_filter_help">Слова, які викидаються з тексту, через кому або кожне з нового рядка.</string>
+    <string name="nika_smv_send">Слова надсилання</string>
+    <string name="nika_smv_send_help">Якщо фраза закінчується одним із цих слів, слово викидається, а після вставлення тексту натискається «Надіслати».</string>
+    <string name="nika_smv_empty">Не задано</string>
+    <string name="nika_smv_working">Виправляю</string>
+    <string name="nika_smv_ai_fail">ШІ не відповів, вставляю як почуто</string>
+    <string name="nika_smv_sent">Надіслано</string>
+    <string name="nika_smv_no_send">Кнопку надсилання не знайдено</string>
+</resources>

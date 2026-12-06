@@ -53,11 +53,11 @@ import org.json.JSONObject
 object NikaSmartVoice {
   const val ACTION = "nika_smart_voice"
 
-  const val PREF_PROVIDER = "nika_sv_provider"
-  const val PREF_KEY = "nika_sv_key"
-  const val PREF_MODEL = "nika_sv_model"
-  const val PREF_FILTER = "nika_sv_filter"
-  const val PREF_SEND = "nika_sv_send"
+  const val PREF_PROVIDER = "nika_smv_provider"
+  const val PREF_KEY = "nika_smv_key"
+  const val PREF_MODEL = "nika_smv_model"
+  const val PREF_FILTER = "nika_smv_filter"
+  const val PREF_SEND = "nika_smv_send"
 
   val PROVIDERS = listOf("auto", "none", "gemini", "claude", "openai", "grok", "mistral", "openrouter", "groq")
   private val AI = listOf("gemini", "claude", "openai", "grok", "mistral", "openrouter", "groq")
@@ -295,7 +295,7 @@ object NikaSmartVoice {
       finish(service, NikaDictWords.apply(service, text), send)
       return
     }
-    say(service, service.getString(R.string.nika_sv_working))
+    say(service, service.getString(R.string.nika_smv_working))
     val source = text
     worker.execute {
       val result =
@@ -307,7 +307,7 @@ object NikaSmartVoice {
         }
       handler.post {
         if (result.isNullOrBlank()) {
-          say(service, service.getString(R.string.nika_sv_ai_fail))
+          say(service, service.getString(R.string.nika_smv_ai_fail))
           handler.postDelayed({ finish(service, NikaDictWords.apply(service, source), send) }, 1500L)
         } else {
           NikaDiag.log("smartvoice", provider + " answered: " + result)
@@ -521,6 +521,6 @@ object NikaSmartVoice {
     while (target != null && !target.isClickable) target = target.parent
     val ok = try { target?.performAction(AccessibilityNodeInfo.ACTION_CLICK) ?: false } catch (e: RuntimeException) { false }
     NikaDiag.log("smartvoice", "Send: " + (if (best == null) "not found" else "pressed " + ok))
-    say(service, service.getString(if (ok) R.string.nika_sv_sent else R.string.nika_sv_no_send))
+    say(service, service.getString(if (ok) R.string.nika_smv_sent else R.string.nika_smv_no_send))
   }
 }

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_smv_title">Inteligentne pisanie głosem</string>
+    <string name="nika_smv_menu_summary">Usługa AI, token, słowa filtra i słowa wysyłania</string>
+    <string name="nika_act_smart_voice">Inteligentne pisanie głosem</string>
+    <string name="nika_mac_t_smartvoice">Inteligentne pisanie głosem</string>
+    <string name="nika_smv_provider">Usługa AI</string>
+    <string-array name="nika_smv_provider_entries">
+        <item>Automatycznie (pierwsza usługa z kluczem)</item>
+        <item>Bez AI (jak usłyszano)</item>
+        <item>Gemini</item>
+        <item>Claude</item>
+        <item>OpenAI (GPT)</item>
+        <item>Grok</item>
+        <item>Mistral</item>
+        <item>OpenRouter</item>
+        <item>Groq</item>
+    </string-array>
+    <string name="nika_smv_key">Własny token</string>
+    <string name="nika_smv_key_help">Klucz wybranej usługi. Jeśli pusty, używany jest klucz z ustawień tłumacza.</string>
+    <string name="nika_smv_key_set">Wpisany</string>
+    <string name="nika_smv_model">Model</string>
+    <string name="nika_smv_model_help">Opcjonalnie. Pusty: zwykły model usługi.</string>
+    <string name="nika_smv_filter">Słowa filtra</string>
+    <string name="nika_smv_filter_help">Słowa usuwane z tekstu, oddzielone przecinkami lub w osobnych wierszach.</string>
+    <string name="nika_smv_send">Słowa wysyłania</string>
+    <string name="nika_smv_send_help">Jeśli fraza kończy się jednym z tych słów, słowo jest usuwane, a po wstawieniu tekstu naciskany jest przycisk Wyślij.</string>
+    <string name="nika_smv_empty">Nie ustawiono</string>
+    <string name="nika_smv_working">Poprawiam</string>
+    <string name="nika_smv_ai_fail">AI nie odpowiedziało, wstawiam jak usłyszano</string>
+    <string name="nika_smv_sent">Wysłano</string>
+    <string name="nika_smv_no_send">Nie znaleziono przycisku wysyłania</string>
+</resources>

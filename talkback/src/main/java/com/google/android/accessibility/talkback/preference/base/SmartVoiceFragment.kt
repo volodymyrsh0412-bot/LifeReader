@@ -29,7 +29,7 @@ import com.google.android.accessibility.utils.SharedPreferencesUtils
 
 /** Nika (version 137): the settings of the smart voice typing: the AI service, the own token, the model, the words. */
 class SmartVoiceFragment : TalkbackBaseFragment(R.xml.smart_voice_preferences) {
-  override fun getTitle(): CharSequence = getText(R.string.nika_sv_title)
+  override fun getTitle(): CharSequence = getText(R.string.nika_smv_title)
 
   override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
     super.onCreatePreferences(savedInstanceState, rootKey)
@@ -49,8 +49,8 @@ class SmartVoiceFragment : TalkbackBaseFragment(R.xml.smart_voice_preferences) {
 
     val service = ListPreference(ctx)
     service.key = NikaSmartVoice.PREF_PROVIDER
-    service.title = getString(R.string.nika_sv_provider)
-    service.entries = resources.getStringArray(R.array.nika_sv_provider_entries)
+    service.title = getString(R.string.nika_smv_provider)
+    service.entries = resources.getStringArray(R.array.nika_smv_provider_entries)
     service.entryValues = NikaSmartVoice.PROVIDERS.toTypedArray()
     service.isPersistent = false
     service.isIconSpaceReserved = false
@@ -62,10 +62,10 @@ class SmartVoiceFragment : TalkbackBaseFragment(R.xml.smart_voice_preferences) {
     }
     group.addPreference(service)
 
-    textItem(group, NikaSmartVoice.PREF_KEY, R.string.nika_sv_key, R.string.nika_sv_key_help, "", true)
-    textItem(group, NikaSmartVoice.PREF_MODEL, R.string.nika_sv_model, R.string.nika_sv_model_help, "", false)
-    textItem(group, NikaSmartVoice.PREF_FILTER, R.string.nika_sv_filter, R.string.nika_sv_filter_help, "", false)
-    textItem(group, NikaSmartVoice.PREF_SEND, R.string.nika_sv_send, R.string.nika_sv_send_help, NikaSmartVoice.DEFAULT_SEND, false)
+    textItem(group, NikaSmartVoice.PREF_KEY, R.string.nika_smv_key, R.string.nika_smv_key_help, "", true)
+    textItem(group, NikaSmartVoice.PREF_MODEL, R.string.nika_smv_model, R.string.nika_smv_model_help, "", false)
+    textItem(group, NikaSmartVoice.PREF_FILTER, R.string.nika_smv_filter, R.string.nika_smv_filter_help, "", false)
+    textItem(group, NikaSmartVoice.PREF_SEND, R.string.nika_smv_send, R.string.nika_smv_send_help, NikaSmartVoice.DEFAULT_SEND, false)
   }
 
   private fun textItem(group: PreferenceGroup, key: String, title: Int, help: Int, default: String, secret: Boolean) {
@@ -78,8 +78,8 @@ class SmartVoiceFragment : TalkbackBaseFragment(R.xml.smart_voice_preferences) {
     val now = prefs.getString(key, default) ?: default
     p.summary =
       when {
-        now.isBlank() -> getString(R.string.nika_sv_empty)
-        secret -> getString(R.string.nika_sv_key_set)
+        now.isBlank() -> getString(R.string.nika_smv_empty)
+        secret -> getString(R.string.nika_smv_key_set)
         else -> now.replace("\n", "; ")
       }
     p.setOnPreferenceClickListener {

@@ -109,6 +109,16 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:fragment="com.google.android.accessibility.talkback.preference.base.ClockSettingsFragment"
         android:key="pref_nika_clock"
@@ -157,6 +167,6 @@
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:fragment="com.google.android.accessibility.talkback.preference.base.SmartVoiceFragment"
         android:key="pref_nika_smart_voice"
-        android:summary="@string/nika_sv_menu_summary"
-        android:title="@string/nika_sv_title" />
+        android:summary="@string/nika_smv_menu_summary"
+        android:title="@string/nika_smv_title" />
 </PreferenceScreen>
