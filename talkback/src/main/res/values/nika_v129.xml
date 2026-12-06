@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_last_app">Go to the last used app</string>
+    <string name="nika_act_reset_speech">Reset the speech settings</string>
+    <string name="nika_act_tr_field">Translate the text field and replace its text</string>
+    <string name="nika_speech_reset_done">Speech settings are reset to the standard values</string>
+</resources>

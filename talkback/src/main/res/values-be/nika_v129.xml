@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_last_app">Перайсці да апошняй праграмы</string>
+    <string name="nika_act_reset_speech">Скінуць налады маўлення</string>
+    <string name="nika_act_tr_field">Перакласці тэкставае поле і замяніць яго тэкст</string>
+    <string name="nika_speech_reset_done">Налады маўлення скінуты да стандартных</string>
+</resources>

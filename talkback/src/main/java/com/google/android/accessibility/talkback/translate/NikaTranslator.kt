@@ -121,6 +121,33 @@ class NikaTranslator private constructor(private val service: TalkBackService) {
     start(text)
   }
 
+  /** Translates the whole text of the field being edited and puts the translation in its place. */
+  fun translateField() {
+    val node =
+      try {
+        service.rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+      } catch (e: RuntimeException) {
+        null
+      }
+    val text = node?.text?.toString()
+    if (node == null || text.isNullOrBlank() || node.isShowingHintText) {
+      say(service.getString(R.string.nika_tr_nothing), true)
+      return
+    }
+    start(text, node)
+  }
+
+  private fun replaceField(node: AccessibilityNodeInfo, result: String) {
+    try {
+      node.refresh()
+      val args = android.os.Bundle()
+      args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, result)
+      node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+    } catch (e: RuntimeException) {
+      // the translation is still said
+    }
+  }
+
   fun translateSelection() {
     val text = selectedText()
     if (text.isNullOrBlank()) {
@@ -238,7 +265,7 @@ class NikaTranslator private constructor(private val service: TalkBackService) {
 
   // ----- translating -----
 
-  private fun start(source: String) {
+  private fun start(source: String, field: AccessibilityNodeInfo? = null) {
     val text = if (source.length > MAX_CHARS) source.substring(0, MAX_CHARS) else source
     when (str("nika_tr_prefix", "word")) {
       "none" -> {}
@@ -255,7 +282,10 @@ class NikaTranslator private constructor(private val service: TalkBackService) {
       try {
         val code = str("nika_tr_lang", "uk")
         val result = translate(text, code)
-        main.post { deliver(result, code) }
+        main.post {
+          if (field != null) replaceField(field, result)
+          deliver(result, code)
+        }
       } catch (e: Failure) {
         main.post { say(e.message ?: service.getString(R.string.nika_tr_failed), true) }
       } catch (e: Exception) {

@@ -40,7 +40,8 @@ import com.google.android.accessibility.utils.output.SpeechController
 object NikaHoldFocus {
   const val ACTION = "nika_hold_focus"
 
-  private const val LIMIT_MS = 180_000L
+  const val PREF_MINUTES = "nika_holdfocus_minutes"
+  private const val DEFAULT_MINUTES = 3
   // The touch events of the held finger itself come right after the start: they must not end the hold.
   private const val IGNORE_MS = 1500L
 
@@ -84,6 +85,18 @@ object NikaHoldFocus {
     }
   }
 
+  /** After how long a forgotten hold is lifted (the setting is from 1 minute to 5 hours). */
+  private fun limitMs(service: TalkBackService): Long {
+    val minutes =
+      try {
+        com.google.android.accessibility.utils.SharedPreferencesUtils.getSharedPreferences(service)
+          .getInt(PREF_MINUTES, DEFAULT_MINUTES)
+      } catch (e: RuntimeException) {
+        DEFAULT_MINUTES
+      }
+    return minutes.coerceIn(1, 300) * 60_000L
+  }
+
   private fun start(service: TalkBackService) {
     val node = focused(service)
     val r = Rect()
@@ -105,7 +118,7 @@ object NikaHoldFocus {
     svc = service
     startAt = SystemClock.uptimeMillis()
     handler.removeCallbacks(limit)
-    handler.postDelayed(limit, LIMIT_MS)
+    handler.postDelayed(limit, limitMs(service))
     NikaDiag.log("holdfocus", "the finger is held on the focused element at " + x.toInt() + "," + y.toInt())
     // A short vibration instead of speech: the speech would be recorded into the voice message.
     try {

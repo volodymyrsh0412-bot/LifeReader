@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_last_app">Перейти к последнему приложению</string>
+    <string name="nika_act_reset_speech">Сбросить настройки речи</string>
+    <string name="nika_act_tr_field">Перевести текстовое поле и заменить его текст</string>
+    <string name="nika_speech_reset_done">Настройки речи сброшены к стандартным</string>
+</resources>

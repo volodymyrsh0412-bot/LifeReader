@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_hold_time_title">Автоматически отпустить удержание касания</string>
+    <string name="nika_hold_min">%d мин</string>
+    <string name="nika_hold_hours">%d ч</string>
+    <string name="nika_hold_hm">%1$d ч %2$d мин</string>
+</resources>

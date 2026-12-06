@@ -46,7 +46,7 @@ object NikaSelfEnable {
 
   @JvmStatic
   fun enabled(context: Context): Boolean =
-    SharedPreferencesUtils.getSharedPreferences(context).getBoolean(PREF, true)
+    SharedPreferencesUtils.getSharedPreferences(context).getBoolean(PREF, false)
 
   /** The line goes to the diary and is also kept, because after a start of the phone the diary may be off. */
   private fun note(context: Context, text: String) {

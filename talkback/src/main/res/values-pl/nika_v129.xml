@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_last_app">Przejdź do ostatniej aplikacji</string>
+    <string name="nika_act_reset_speech">Zresetuj ustawienia mowy</string>
+    <string name="nika_act_tr_field">Przetłumacz pole tekstowe i zastąp jego tekst</string>
+    <string name="nika_speech_reset_done">Ustawienia mowy przywrócono do standardowych</string>
+</resources>

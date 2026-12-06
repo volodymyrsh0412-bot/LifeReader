@@ -51,6 +51,8 @@ object NikaFocusActions {
       Action(NikaTapActions.SINGLE, R.string.nika_act_toggle_single_tap),
       Action(NikaTapActions.DIRECT, R.string.nika_act_toggle_direct_click),
       Action(NikaVoiceCmds.ACTION_LISTEN, R.string.nika_act_vc_listen),
+      Action(NikaV129Actions.LAST_APP, R.string.nika_act_last_app),
+      Action(NikaV129Actions.RESET_SPEECH, R.string.nika_act_reset_speech),
       Action(NikaValueActions.SETTING_NEXT, R.string.nika_act_setting_next),
       Action(NikaValueActions.SETTING_PREV, R.string.nika_act_setting_prev),
       Action(NikaValueActions.VALUE_NEXT, R.string.nika_act_value_next),
@@ -84,6 +86,7 @@ object NikaFocusActions {
     if (NikaTapActions.isAction(value)) return NikaTapActions.perform(service, value)
     if (NikaExtras.isAction(value)) return NikaExtras.perform(service, value)
     if (NikaV115Actions.isAction(value)) return NikaV115Actions.perform(service, value)
+    if (NikaV129Actions.isAction(value)) return NikaV129Actions.perform(service, value)
     if (value != "nika_focus_toggle") return false
     try {
       toggle(service)

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_last_app">Перейти до останнього додатка</string>
+    <string name="nika_act_reset_speech">Скинути налаштування мовлення</string>
+    <string name="nika_act_tr_field">Перекласти текстове поле та замінити його текст</string>
+    <string name="nika_speech_reset_done">Налаштування мовлення скинуто до стандартних</string>
+</resources>

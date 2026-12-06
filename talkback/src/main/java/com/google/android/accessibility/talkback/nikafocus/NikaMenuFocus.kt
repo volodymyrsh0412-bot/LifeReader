@@ -52,6 +52,9 @@ object NikaMenuFocus {
         a.screenBrightness = b
         window.attributes = a
       }
+      // While the screen is hidden the menu must not light it up: it is drawn almost transparent (not fully: a view with zero
+      // alpha is not visible to the screen reader), the screen reader and the touch still work.
+      if (b >= 0f) window.decorView.alpha = 0.02f
     } catch (e: RuntimeException) {
       NikaDiag.log("menufocus", "brightness failed: " + e)
     }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_hold_time_title">Automatyczne puszczenie przytrzymanego dotyku</string>
+    <string name="nika_hold_min">%d min</string>
+    <string name="nika_hold_hours">%d godz.</string>
+    <string name="nika_hold_hm">%1$d godz. %2$d min</string>
+</resources>

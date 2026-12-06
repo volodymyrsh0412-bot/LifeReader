@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_hold_time_title">Аўтаматычна адпусціць утрыманне дотыку</string>
+    <string name="nika_hold_min">%d хв</string>
+    <string name="nika_hold_hours">%d гадз</string>
+    <string name="nika_hold_hm">%1$d гадз %2$d хв</string>
+</resources>

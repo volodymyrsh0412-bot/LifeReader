@@ -30,6 +30,7 @@ import com.google.android.accessibility.talkback.R
 import com.google.android.accessibility.talkback.TalkBackService
 import com.google.android.accessibility.talkback.macros.NikaAdminReceiver
 import com.google.android.accessibility.talkback.macros.NikaKeepAlive
+import com.google.android.accessibility.talkback.macros.NikaSelfEnable
 import com.google.android.accessibility.utils.SharedPreferencesUtils
 
 /** Nika: protection from being closed when all the apps are closed. */
@@ -88,6 +89,18 @@ class KeepAliveFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
       true
     }
     group.addPreference(sw)
+
+    val self = SwitchPreferenceCompat(group.context)
+    self.key = NikaSelfEnable.PREF
+    self.title = getString(R.string.nika_selfenable_title)
+    self.summary = getString(R.string.nika_selfenable_summary)
+    self.isChecked = NikaSelfEnable.enabled(ctx)
+    self.setOnPreferenceChangeListener { _, value ->
+      SharedPreferencesUtils.getSharedPreferences(ctx).edit().putBoolean(NikaSelfEnable.PREF, value as Boolean).apply()
+      if (value) NikaSelfEnable.schedule(ctx)
+      true
+    }
+    group.addPreference(self)
 
     row(group, getString(R.string.nika_ka_battery), getString(R.string.nika_ka_battery_summary)) {
       open(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
