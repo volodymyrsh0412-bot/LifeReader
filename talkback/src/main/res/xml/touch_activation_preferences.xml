@@ -47,4 +47,7 @@
       android:key="@string/pref_reserve_vibration_watch_gestures_key"
       android:title="@string/title_pref_reserve_vibration_watch_gestures"
       android:summary="@string/summary_pref_reserve_vibration_watch_gestures" />
+    <com.google.android.accessibility.talkback.preference.base.NikaHoldTimePreference
+        android:key="nika_holdfocus_minutes"
+        android:title="@string/nika_hold_time_title" />
 </PreferenceScreen>

@@ -710,6 +710,10 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
               TYPE_ACTION_ITEM));
     }
 
+    // nika-speech-group
+    builder.add(new ActionItem(resources.getString(R.string.nika_act_speech_vol_up), "nika_speech_vol_up", TYPE_ACTION_ITEM));
+    builder.add(new ActionItem(resources.getString(R.string.nika_act_speech_vol_down), "nika_speech_vol_down", TYPE_ACTION_ITEM));
+    builder.add(new ActionItem(resources.getString(R.string.nika_act_reset_speech), "nika_reset_speech", TYPE_ACTION_ITEM));
     if (FeatureFlagReader.enableSpeechPitchKeyboard(getContext())) {
       builder
           .add(

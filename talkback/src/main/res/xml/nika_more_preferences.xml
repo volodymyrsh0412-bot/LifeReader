@@ -46,9 +46,15 @@
 
 
 
-    <com.google.android.accessibility.talkback.preference.base.NikaHoldTimePreference
-        android:key="nika_holdfocus_minutes"
-        android:title="@string/nika_hold_time_title" />
+
+
+
+
+
+
+
+
+
 
 
 
