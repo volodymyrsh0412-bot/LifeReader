@@ -48,6 +48,7 @@ object NikaMacroActions {
       Fixed(REC_CLICK, R.string.nika_act_mac_rec),
       Fixed(REC_HOLD, R.string.nika_act_mac_rec_hold),
       Fixed(REC_STOP, R.string.nika_act_mac_stop),
+      Fixed(com.google.android.accessibility.talkback.nikafocus.NikaSmartVoice.ACTION, R.string.nika_act_smart_voice),
       Fixed(HOLD_FOCUS, R.string.nika_act_hold_focus),
     )
 
@@ -98,6 +99,7 @@ object NikaMacroActions {
         }
         value == NikaCallActions.ACTION -> NikaCallActions.perform(service)
         CALLS.any { it.value == value } -> NikaCallActions.run(service, value)
+        value == com.google.android.accessibility.talkback.nikafocus.NikaSmartVoice.ACTION -> com.google.android.accessibility.talkback.nikafocus.NikaSmartVoice.perform(service)
         value == HOLD_FOCUS -> NikaHoldFocus.toggle(service)
         NikaVoiceCmds.isCmdAction(value) -> NikaVoiceCmds.performCmd(service, value)
         value.startsWith(PREFIX) -> start(service, value.removePrefix(PREFIX))
@@ -305,6 +307,10 @@ object NikaMacroActions {
           } else {
             say(service, service.getString(R.string.nika_mac_wait_timeout))
           }
+        }
+        NikaMacros.SMART_VOICE -> {
+          com.google.android.accessibility.talkback.nikafocus.NikaSmartVoice.perform(service)
+          next()
         }
         NikaMacros.WAIT -> next(step.n.coerceIn(0, 60) * 1000L)
         NikaMacros.SAY -> {

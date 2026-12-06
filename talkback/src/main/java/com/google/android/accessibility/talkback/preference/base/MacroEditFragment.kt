@@ -215,6 +215,7 @@ class MacroEditFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
       NikaMacros.SAY_OBJECT ->
         if (s.a.isEmpty()) getString(R.string.nika_mac_d_sayobject_focus)
         else getString(R.string.nika_mac_d_sayobject, s.a)
+      NikaMacros.SMART_VOICE -> getString(R.string.nika_mac_t_smartvoice)
       else -> s.type
     }
 
@@ -353,6 +354,7 @@ class MacroEditFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
         getString(R.string.nika_mac_t_tappos),
         getString(R.string.nika_mac_t_select),
         getString(R.string.nika_mac_t_sayobject),
+        getString(R.string.nika_mac_t_smartvoice),
       )
     AlertDialog.Builder(act)
       .setTitle(R.string.nika_mac_add_step)
@@ -389,6 +391,7 @@ class MacroEditFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
             }
           19 -> askText(labels[19], "", false) { v -> add(NikaMacros.Step(NikaMacros.SELECT, a = v)) }
           20 -> askText(labels[20], "", false) { v -> add(NikaMacros.Step(NikaMacros.SAY_OBJECT, a = v)) }
+          21 -> add(NikaMacros.Step(NikaMacros.SMART_VOICE))
           17 ->
             chooseCondition { k, v ->
               askText(getString(R.string.nika_mac_wait_seconds), "10", true) { sec ->
