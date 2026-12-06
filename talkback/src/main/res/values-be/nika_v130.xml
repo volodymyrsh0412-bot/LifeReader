@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_speech_vol_now" formatted="true">Гучнасць маўлення %d адсоткаў</string>
+    <string name="nika_speech_vol_missing">Налада гучнасці маўлення ў гэтай версіі не знойдзена</string>
+    <string name="nika_recent_none">Іншых нядаўніх праграм пакуль няма</string>
+    <string name="nika_recent_now" formatted="true">%1$s, %2$d з %3$d</string>
+    <string name="nika_touchlock_on">Сэнсар выключаны. Каб уключыць, націсніце прызначаныя клавішы.</string>
+    <string name="nika_touchlock_off">Сэнсар уключаны</string>
+    <string name="nika_touchlock_touched">Сэнсар выключаны</string>
+    <string name="nika_touchlock_signal_title">Сігнал заблакаванага сэнсара</string>
+    <string name="nika_touchlock_voice">Голас</string>
+    <string name="nika_touchlock_sound">Гук</string>
+    <string name="nika_touchlock_both">Голас і гук</string>
+    <string name="nika_act_speech_vol_up">Павялічыць гучнасць маўлення</string>
+    <string name="nika_act_speech_vol_down">Паменшыць гучнасць маўлення</string>
+    <string name="nika_act_recent_next">Нядаўнія праграмы: наступная (старэйшая) праграма</string>
+    <string name="nika_act_recent_prev">Нядаўнія праграмы: папярэдняя (навейшая) праграма</string>
+    <string name="nika_act_touch_lock">Выключыць або ўключыць сэнсар экрана</string>
+</resources>

@@ -308,11 +308,11 @@ object NikaMacroActions {
         }
         NikaMacros.WAIT -> next(step.n.coerceIn(0, 60) * 1000L)
         NikaMacros.SAY -> {
-          say(service, step.a)
+          say(service, NikaMacroVars.expand(service, step.a))
           next(900L)
         }
         NikaMacros.TYPE -> {
-          typeText(service, step.a)
+          typeText(service, NikaMacroVars.expand(service, step.a))
           next()
         }
         NikaMacros.APP -> {

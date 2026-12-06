@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_speech_vol_now" formatted="true">Głośność mowy: %d procent</string>
+    <string name="nika_speech_vol_missing">Ustawienie głośności mowy nie zostało znalezione w tej wersji</string>
+    <string name="nika_recent_none">Brak innych ostatnich aplikacji</string>
+    <string name="nika_recent_now" formatted="true">%1$s, %2$d z %3$d</string>
+    <string name="nika_touchlock_on">Ekran dotykowy jest wyłączony. Aby go włączyć, naciśnij przypisane klawisze.</string>
+    <string name="nika_touchlock_off">Ekran dotykowy włączony</string>
+    <string name="nika_touchlock_touched">Ekran dotykowy jest wyłączony</string>
+    <string name="nika_touchlock_signal_title">Sygnał zablokowanego ekranu</string>
+    <string name="nika_touchlock_voice">Głos</string>
+    <string name="nika_touchlock_sound">Dźwięk</string>
+    <string name="nika_touchlock_both">Głos i dźwięk</string>
+    <string name="nika_act_speech_vol_up">Zwiększ głośność mowy</string>
+    <string name="nika_act_speech_vol_down">Zmniejsz głośność mowy</string>
+    <string name="nika_act_recent_next">Ostatnie aplikacje: następna (starsza) aplikacja</string>
+    <string name="nika_act_recent_prev">Ostatnie aplikacje: poprzednia (nowsza) aplikacja</string>
+    <string name="nika_act_touch_lock">Zablokuj lub odblokuj ekran dotykowy</string>
+</resources>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_speech_vol_now" formatted="true">Speech volume is %d percent</string>
+    <string name="nika_speech_vol_missing">The speech volume setting is not found in this version</string>
+    <string name="nika_recent_none">No other recent apps yet</string>
+    <string name="nika_recent_now" formatted="true">%1$s, %2$d of %3$d</string>
+    <string name="nika_touchlock_on">Touch screen is off. To turn it on, press the assigned keys.</string>
+    <string name="nika_touchlock_off">Touch screen is on</string>
+    <string name="nika_touchlock_touched">The touch screen is off</string>
+    <string name="nika_touchlock_signal_title">Touch screen signal</string>
+    <string name="nika_touchlock_voice">Voice</string>
+    <string name="nika_touchlock_sound">Sound</string>
+    <string name="nika_touchlock_both">Voice and sound</string>
+    <string name="nika_act_speech_vol_up">Speech volume up</string>
+    <string name="nika_act_speech_vol_down">Speech volume down</string>
+    <string name="nika_act_recent_next">Recent apps: next (older) app</string>
+    <string name="nika_act_recent_prev">Recent apps: previous (newer) app</string>
+    <string name="nika_act_touch_lock">Lock or unlock the touch screen</string>
+</resources>

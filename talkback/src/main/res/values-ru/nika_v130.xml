@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_speech_vol_now" formatted="true">Громкость речи %d процентов</string>
+    <string name="nika_speech_vol_missing">Настройка громкости речи в этой версии не найдена</string>
+    <string name="nika_recent_none">Других недавних приложений пока нет</string>
+    <string name="nika_recent_now" formatted="true">%1$s, %2$d из %3$d</string>
+    <string name="nika_touchlock_on">Сенсор выключен. Чтобы включить, нажмите назначенные клавиши.</string>
+    <string name="nika_touchlock_off">Сенсор включён</string>
+    <string name="nika_touchlock_touched">Сенсор выключен</string>
+    <string name="nika_touchlock_signal_title">Сигнал заблокированного сенсора</string>
+    <string name="nika_touchlock_voice">Голос</string>
+    <string name="nika_touchlock_sound">Звук</string>
+    <string name="nika_touchlock_both">Голос и звук</string>
+    <string name="nika_act_speech_vol_up">Увеличить громкость речи</string>
+    <string name="nika_act_speech_vol_down">Уменьшить громкость речи</string>
+    <string name="nika_act_recent_next">Недавние приложения: следующее (старее) приложение</string>
+    <string name="nika_act_recent_prev">Недавние приложения: предыдущее (новее) приложение</string>
+    <string name="nika_act_touch_lock">Выключить или включить сенсор экрана</string>
+</resources>
