@@ -3,4 +3,5 @@
     <string name="nika_act_hold_focus">Przytrzymaj dotyk na elemencie w fokusie</string>
     <string name="nika_hold_focus_none">Nic nie jest w fokusie</string>
     <string name="nika_hold_focus_off">Puszczono</string>
+    <string name="nika_hold_focus_broken">Przytrzymanie przerwane</string>
 </resources>

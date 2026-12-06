@@ -24,6 +24,12 @@ object NikaSilence {
   /** The finger is held on the screen after a double tap (the record button of a messenger). */
   @Volatile @JvmField var hold = false
 
+  /**
+   * The finger of Nika itself holds or a voice message recording is locked (the action "Hold touch on the focused
+   * element"): then [hold] stays on until that action ends it, the touches of the person do not end it.
+   */
+  @Volatile @JvmField var nikaFinger = false
+
   /** The voice input of Nika listens. */
   @Volatile @JvmField var dictating = false
 

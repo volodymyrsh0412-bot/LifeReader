@@ -3,4 +3,5 @@
     <string name="nika_act_hold_focus">Удерживать касание на элементе в фокусе</string>
     <string name="nika_hold_focus_none">Нет элемента в фокусе</string>
     <string name="nika_hold_focus_off">Отпущено</string>
+    <string name="nika_hold_focus_broken">Удержание прервано</string>
 </resources>

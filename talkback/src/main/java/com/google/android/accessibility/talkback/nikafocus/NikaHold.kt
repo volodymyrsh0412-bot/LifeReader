@@ -68,7 +68,7 @@ object NikaHold {
   private fun releaseNow(why: String) {
     handler.removeCallbacks(check)
     handler.removeCallbacks(release)
-    if (NikaSilence.hold) {
+    if (NikaSilence.hold && !NikaSilence.nikaFinger) {
       NikaSilence.hold = false
       handler.removeCallbacks(force)
       NikaDiag.log("hold", "the speech is on: " + why)
