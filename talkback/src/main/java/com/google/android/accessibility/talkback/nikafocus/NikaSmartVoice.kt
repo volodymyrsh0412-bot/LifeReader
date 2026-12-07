@@ -436,11 +436,16 @@ object NikaSmartVoice {
     val key = keyOf(service, provider)
     if (key.isEmpty()) throw IllegalStateException("no key for " + provider)
     if (provider == "server") return askServer(service, key, text, current)
+    val ask = if (current.isBlank()) prompt(service, text) else editPrompt(service, current, text)
+    return sendPrompt(service, provider, key, ask)
+  }
+
+  /** Version 143: the request itself, with the final text of the question. */
+  private fun sendPrompt(service: Context, provider: String, key: String, ask: String): String {
     val own = cleanModel(str(service, PREF_MODEL, ""))
     val model =
       own.ifEmpty { if (provider == "gemini") cleanModel(pref(service, "nika_tr_gemini_model")) else "" }
         .ifEmpty { MODELS[provider].orEmpty() }
-    val ask = if (current.isBlank()) prompt(service, text) else editPrompt(service, current, text)
     val out = StringBuilder()
     when (provider) {
       "gemini" -> {
@@ -660,6 +665,36 @@ object NikaSmartVoice {
           }
         }
       handler.post { done(result) }
+    }
+  }
+
+  /**
+   * Version 143: the macro step "Ask the AI". The question goes to the service chosen in the smart voice typing, with
+   * its key; done(answer, error) comes on the main thread.
+   */
+  @JvmStatic
+  fun ask(context: Context, question: String, done: (String?, String?) -> Unit) {
+    val app = context.applicationContext
+    worker.execute {
+      var answer: String? = null
+      var error: String? = null
+      try {
+        val provider = provider(app)
+        if (provider.isEmpty()) {
+          error = app.getString(R.string.nika_smv_test_noservice)
+        } else {
+          val key = keyOf(app, provider)
+          if (key.isEmpty()) throw IllegalStateException("no key for " + provider)
+          answer =
+            if (provider == "server") askServer(app, key, question, "")
+            else sendPrompt(app, provider, key, question)
+          NikaDiag.log("smartvoice", "ask " + provider + ": " + answer.take(200))
+        }
+      } catch (e: Exception) {
+        NikaDiag.log("smartvoice", "ask failed: " + e)
+        error = e.message ?: e.toString()
+      }
+      handler.post { done(answer, error) }
     }
   }
 }

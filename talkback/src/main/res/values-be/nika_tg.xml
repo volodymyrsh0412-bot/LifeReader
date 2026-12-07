@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_grid">Сетка экрана</string>
+    <string name="nika_act_ocr_el">Распазнаныя элементы экрана</string>
+    <string name="nika_act_set_value">Увесці значэнне паўзунка</string>
+    <string name="nika_tg_closed">Закрыта</string>
+    <string name="nika_tg_close">Закрыць</string>
+    <string name="nika_tg_size">Памер сеткі: %1$d на %2$d</string>
+    <string name="nika_tg_point">Пункт: %1$s</string>
+    <string name="nika_tg_cell">Ячэйка %1$d, радок %2$d, слупок %3$d</string>
+    <string name="nika_tg_grid_open">Сетка %1$d на %2$d. Названых пунктаў: %3$d. Падвойны дотык на ячэйцы — дотык туды, падвойны дотык з утрыманнем — даць назву.</string>
+    <string name="nika_tg_name_title">Назва пункта</string>
+    <string name="nika_tg_saved">Пункт %1$s захаваны</string>
+    <string name="nika_tg_forget">Выдаліць гэты пункт?</string>
+    <string name="nika_tg_forgotten">Пункт %1$s выдалены</string>
+    <string name="nika_tg_old_android">Патрэбны Андроід 11 або навейшы</string>
+    <string name="nika_tg_recognizing">Распазнаю экран…</string>
+    <string name="nika_tg_ocr_fail">Не ўдалося распазнаць экран</string>
+    <string name="nika_tg_nothing">На экране не знойдзена тэксту</string>
+    <string name="nika_tg_ocr_open">Элементаў: %1$d. Падвойны дотык — дотык туды.</string>
+    <string name="nika_tg_not_slider">Гэта не паўзунок</string>
+    <string name="nika_tg_value_title">Значэнне ў працэнтах (зараз %1$d)</string>
+    <string name="nika_tg_value_done">Устаноўлена %1$d працэнтаў</string>
+    <string name="nika_tg_value_fail">Паўзунок не прыняў значэнне</string>
+    <string name="nika_tg_clip_cleared">Буфер абмену ачышчаны</string>
+    <string name="nika_mac_t_askai">Спытаць ШІ</string>
+    <string name="nika_mac_t_clipclear">Ачысціць буфер абмену</string>
+    <string name="nika_mac_d_askai">Спытаць ШІ: %1$s (%2$s)</string>
+    <string name="nika_mac_askai_say">сказаць адказ</string>
+    <string name="nika_mac_askai_type">уставіць адказ у поле</string>
+    <string name="nika_mac_askai_copy">скапіяваць адказ</string>
+    <string name="nika_mac_askai_mode">Што зрабіць з адказам</string>
+    <string name="nika_mac_askai_errors">Памылкі</string>
+    <string name="nika_mac_askai_errors_say">Казаць памылкі</string>
+    <string name="nika_mac_askai_errors_quiet">Не казаць памылкі</string>
+    <string name="nika_mac_askai_quiet_d">, памылкі не кажуцца</string>
+    <string name="nika_mac_askai_fail">ШІ не адказаў: %1$s</string>
+    <string name="nika_mac_askai_copied">Адказ скапіяваны</string>
+</resources>

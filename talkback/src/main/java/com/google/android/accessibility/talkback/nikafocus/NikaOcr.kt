@@ -215,6 +215,61 @@ object NikaOcr {
     }
   }
 
+  /**
+   * Version 143: the lines of text of a picture with their places, for "Recognized elements of the screen". Tesseract
+   * (the offline recognition) gives them through its result iterator, level "text line".
+   */
+  @JvmStatic
+  fun lines(service: TalkBackService, bmp: Bitmap): List<Pair<Rect, String>> {
+    val out = ArrayList<Pair<Rect, String>>()
+    val dir = File(service.filesDir, "ocr")
+    val tess = File(dir, "tessdata")
+    tess.mkdirs()
+    for (lang in LANGS.split("+")) {
+      val f = File(tess, "$lang.traineddata")
+      if (f.exists() && f.length() > 100000L) continue
+      download(TESS_URL + lang + ".traineddata", f)
+    }
+    val cls = Class.forName("com.googlecode.tesseract.android.TessBaseAPI")
+    val api = cls.getConstructor().newInstance()
+    try {
+      val ok = cls.getMethod("init", String::class.java, String::class.java).invoke(api, dir.absolutePath, LANGS)
+      if (ok != true) throw Failure(service.getString(R.string.nika_ocr_fail))
+      cls.getMethod("setImage", Bitmap::class.java).invoke(api, bmp)
+      cls.getMethod("getUTF8Text").invoke(api)
+      val it = cls.getMethod("getResultIterator").invoke(api) ?: return out
+      val ic = it.javaClass
+      val level = 2 // RIL_TEXTLINE
+      val getText = ic.getMethod("getUTF8Text", Int::class.javaPrimitiveType)
+      val getRect = ic.getMethod("getBoundingRect", Int::class.javaPrimitiveType)
+      val next = ic.getMethod("next", Int::class.javaPrimitiveType)
+      try {
+        ic.getMethod("begin").invoke(it)
+      } catch (e: Exception) {
+        // some versions start at the beginning anyway
+      }
+      var guard = 0
+      do {
+        val text = (getText.invoke(it, level) as? String)?.trim().orEmpty()
+        val rect = getRect.invoke(it, level) as? Rect
+        if (text.isNotEmpty() && rect != null && !rect.isEmpty) out.add(Pair(Rect(rect), text))
+        guard++
+      } while (guard < 500 && next.invoke(it, level) == true)
+      try {
+        ic.getMethod("delete").invoke(it)
+      } catch (e: Exception) {
+        // skip
+      }
+    } finally {
+      try {
+        cls.getMethod("recycle").invoke(api)
+      } catch (e: Exception) {
+        // skip
+      }
+    }
+    return out
+  }
+
   private fun download(url: String, target: File) {
     val part = File(target.parentFile, target.name + ".part")
     val conn = URL(url).openConnection() as HttpURLConnection

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_grid">Screen grid</string>
+    <string name="nika_act_ocr_el">Recognized elements of the screen</string>
+    <string name="nika_act_set_value">Enter a value of the slider</string>
+    <string name="nika_tg_closed">Closed</string>
+    <string name="nika_tg_close">Close</string>
+    <string name="nika_tg_size">Grid size: %1$d by %2$d</string>
+    <string name="nika_tg_point">Point: %1$s</string>
+    <string name="nika_tg_cell">Cell %1$d, row %2$d, column %3$d</string>
+    <string name="nika_tg_grid_open">Grid %1$d by %2$d. Named points: %3$d. Double tap a cell to tap there, double tap and hold to name it.</string>
+    <string name="nika_tg_name_title">Name of the point</string>
+    <string name="nika_tg_saved">Point %1$s saved</string>
+    <string name="nika_tg_forget">Delete this point?</string>
+    <string name="nika_tg_forgotten">Point %1$s deleted</string>
+    <string name="nika_tg_old_android">This needs Android 11 or newer</string>
+    <string name="nika_tg_recognizing">Recognizing the screen…</string>
+    <string name="nika_tg_ocr_fail">The screen could not be recognized</string>
+    <string name="nika_tg_nothing">No text was found on the screen</string>
+    <string name="nika_tg_ocr_open">Elements: %1$d. Double tap one to tap there.</string>
+    <string name="nika_tg_not_slider">This is not a slider</string>
+    <string name="nika_tg_value_title">Value in percent (now %1$d)</string>
+    <string name="nika_tg_value_done">Set to %1$d percent</string>
+    <string name="nika_tg_value_fail">The slider did not take the value</string>
+    <string name="nika_tg_clip_cleared">Clipboard cleared</string>
+    <string name="nika_mac_t_askai">Ask the AI</string>
+    <string name="nika_mac_t_clipclear">Clear the clipboard</string>
+    <string name="nika_mac_d_askai">Ask the AI: %1$s (%2$s)</string>
+    <string name="nika_mac_askai_say">say the answer</string>
+    <string name="nika_mac_askai_type">put the answer into the field</string>
+    <string name="nika_mac_askai_copy">copy the answer</string>
+    <string name="nika_mac_askai_mode">What to do with the answer</string>
+    <string name="nika_mac_askai_errors">Errors</string>
+    <string name="nika_mac_askai_errors_say">Say the errors</string>
+    <string name="nika_mac_askai_errors_quiet">Do not say the errors</string>
+    <string name="nika_mac_askai_quiet_d">, errors are not said</string>
+    <string name="nika_mac_askai_fail">The AI did not answer: %1$s</string>
+    <string name="nika_mac_askai_copied">The answer is copied</string>
+</resources>

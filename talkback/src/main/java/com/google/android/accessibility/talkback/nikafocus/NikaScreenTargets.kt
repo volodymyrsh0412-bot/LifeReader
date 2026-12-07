@@ -1,0 +1,510 @@
+/*
+ * Copyright 2026 Nika contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not
+ * use this file except in compliance with the License. You may obtain a copy of
+ * the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+ * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+ * License for the specific language governing permissions and limitations under
+ * the License.
+ */
+
+package com.google.android.accessibility.talkback.nikafocus
+
+import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.accessibilityservice.GestureDescription
+import android.app.AlertDialog
+import android.content.ClipboardManager
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Path
+import android.graphics.PixelFormat
+import android.graphics.Rect
+import android.graphics.Region
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.text.InputType
+import android.util.DisplayMetrics
+import android.view.ContextThemeWrapper
+import android.view.Display
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.EditText
+import android.widget.FrameLayout
+import com.google.android.accessibility.talkback.R
+import com.google.android.accessibility.talkback.TalkBackService
+import com.google.android.accessibility.utils.NikaDiag
+import com.google.android.accessibility.utils.Performance
+import com.google.android.accessibility.utils.SharedPreferencesUtils
+import com.google.android.accessibility.utils.output.FeedbackItem
+import com.google.android.accessibility.utils.output.SpeechController
+import java.util.concurrent.Executors
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Nika (version 143): things for the screens that have no accessible elements.
+ *
+ * - "Screen grid": the screen is covered with cells (3x3 to 8x8) that are elements; a double tap on a cell taps the app
+ *   at its middle. A long press (double tap and hold) on a cell gives it a name: the named points of the app are the
+ *   first elements of the grid. "Size of the grid" changes the cells; the action again closes the grid.
+ * - "Recognized elements of the screen": the lines of text that the offline recognition finds on the screen become
+ *   elements in their places, instead of the elements of the app; a double tap taps the app there.
+ * - "Enter a value": the focused slider gets the value in percent.
+ * - "Clear the clipboard" as a step of the macros (the action itself is in NikaExtras since version 106).
+ */
+object NikaScreenTargets {
+  const val GRID = "nika_screen_grid"
+  const val OCR = "nika_screen_ocr_elements"
+  const val SET_VALUE = "nika_set_value"
+
+  private const val PREF_SIZE = "nika_grid_size"
+  private const val PREF_POINTS = "nika_grid_points"
+  private val SIZES = intArrayOf(3, 4, 5, 6, 8)
+
+  private val handler = Handler(Looper.getMainLooper())
+  private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "nika-targets").apply { isDaemon = true } }
+
+  private class Target(val rect: Rect, val label: String, val point: String? = null, val control: (() -> Unit)? = null)
+
+  private var overlay: FrameLayout? = null
+  private var mode = ""
+  private var pkg = ""
+
+  @JvmStatic
+  fun isAction(value: String?): Boolean = value == GRID || value == OCR || value == SET_VALUE
+
+  @JvmStatic
+  fun perform(service: TalkBackService, value: String): Boolean {
+    try {
+      when (value) {
+        GRID, OCR -> {
+          if (overlay != null) {
+            val was = mode
+            close(service)
+            if (was == value) {
+              say(service, service.getString(R.string.nika_tg_closed))
+              return true
+            }
+          }
+          pkg = appPackage(service)
+          if (value == GRID) showGrid(service) else recognize(service)
+        }
+        SET_VALUE -> setValue(service)
+      }
+    } catch (e: RuntimeException) {
+      NikaDiag.log("targets", value + " failed: " + e)
+    }
+    return true
+  }
+
+  // ---------------------------------------------------------------- common
+
+  private fun say(service: TalkBackService, text: String) {
+    try {
+      service.speechController.speak(
+        text,
+        SpeechController.QUEUE_MODE_FLUSH_ALL,
+        FeedbackItem.FLAG_NO_HISTORY or FeedbackItem.FLAG_FORCE_FEEDBACK_ALL,
+        null,
+        Performance.EVENT_ID_UNTRACKED,
+      )
+    } catch (e: RuntimeException) {
+      // skip
+    }
+  }
+
+  private fun appPackage(service: TalkBackService): String =
+    try {
+      service.rootInActiveWindow?.packageName?.toString().orEmpty()
+    } catch (e: RuntimeException) {
+      ""
+    }
+
+  @Suppress("DEPRECATION")
+  private fun screen(service: TalkBackService): Rect {
+    val wm = service.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return Rect(wm.maximumWindowMetrics.bounds)
+    val dm = DisplayMetrics()
+    wm.defaultDisplay.getRealMetrics(dm)
+    return Rect(0, 0, dm.widthPixels, dm.heightPixels)
+  }
+
+  private fun close(service: TalkBackService) {
+    val v = overlay ?: return
+    overlay = null
+    mode = ""
+    try {
+      (service.getSystemService(Context.WINDOW_SERVICE) as WindowManager).removeView(v)
+    } catch (e: RuntimeException) {
+      // already gone
+    }
+  }
+
+  /** The overlay with one element per target, each in its place on the screen. */
+  private fun show(service: TalkBackService, what: String, targets: List<Target>) {
+    close(service)
+    val wm = service.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+    val root = FrameLayout(service)
+    root.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    val lp =
+      WindowManager.LayoutParams(
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+        WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+        PixelFormat.TRANSLUCENT,
+      )
+    lp.gravity = Gravity.TOP or Gravity.START
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+    }
+    wm.addView(root, lp)
+    overlay = root
+    mode = what
+    // The places are counted from the window; it may start below the status bar on some phones.
+    root.post {
+      val loc = IntArray(2)
+      root.getLocationOnScreen(loc)
+      for (t in targets) {
+        val v = View(service)
+        v.contentDescription = t.label
+        v.isFocusable = true
+        v.isClickable = true
+        v.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        v.setOnClickListener {
+          val c = t.control
+          if (c != null) c() else activate(service, t)
+        }
+        if (t.control == null && what == GRID) {
+          v.isLongClickable = true
+          v.setOnLongClickListener {
+            if (t.point != null) forget(service, t) else name(service, t)
+            true
+          }
+        }
+        val p = FrameLayout.LayoutParams(t.rect.width().coerceAtLeast(8), t.rect.height().coerceAtLeast(8))
+        p.leftMargin = t.rect.left - loc[0]
+        p.topMargin = t.rect.top - loc[1]
+        root.addView(v, p)
+      }
+    }
+  }
+
+  private fun activate(service: TalkBackService, t: Target) {
+    close(service)
+    NikaDiag.log("targets", "tap \"" + t.label + "\" at " + t.rect.centerX() + "," + t.rect.centerY())
+    handler.postDelayed({ tap(service, t.rect.exactCenterX(), t.rect.exactCenterY()) }, 250L)
+  }
+
+  /** A real tap for the app: the place is a pass-through region (Android 11+) or the exploration is off for a moment. */
+  private fun tap(service: TalkBackService, x: Float, y: Float) {
+    val display = Display.DEFAULT_DISPLAY
+    var region = false
+    var noExplore = false
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val r = Region((x - 40).toInt(), (y - 40).toInt(), (x + 40).toInt(), (y + 40).toInt())
+        service.setTouchExplorationPassthroughRegion(display, r)
+        service.setGestureDetectionPassthroughRegion(display, r)
+        region = true
+      } else {
+        val info = service.serviceInfo
+        if (info != null && (info.flags and AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE) != 0) {
+          info.flags = info.flags and AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE.inv()
+          service.serviceInfo = info
+          noExplore = true
+        }
+      }
+    } catch (e: RuntimeException) {
+      NikaDiag.log("targets", "direct tap not prepared: " + e)
+    }
+    val restore = Runnable {
+      try {
+        if (region && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+          service.setTouchExplorationPassthroughRegion(display, Region())
+          service.setGestureDetectionPassthroughRegion(display, Region())
+        }
+        if (noExplore) {
+          val info = service.serviceInfo
+          if (info != null) {
+            info.flags = info.flags or AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE
+            service.serviceInfo = info
+          }
+        }
+      } catch (e: RuntimeException) {
+        // skip
+      }
+    }
+    handler.postDelayed({
+      val path = Path()
+      path.moveTo(x, y)
+      try {
+        service.dispatchGesture(
+          GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path, 0L, 60L)).build(),
+          null,
+          null,
+        )
+      } catch (e: RuntimeException) {
+        NikaDiag.log("targets", "tap failed: " + e)
+      }
+      handler.postDelayed(restore, 500L)
+    }, 150L)
+  }
+
+  private fun dialogContext(service: TalkBackService): Context =
+    ContextThemeWrapper(service, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+
+  private fun showDialog(d: AlertDialog) {
+    d.window?.setType(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
+    d.show()
+  }
+
+  // ---------------------------------------------------------------- grid
+
+  private fun size(service: TalkBackService): Int {
+    val n =
+      try {
+        SharedPreferencesUtils.getSharedPreferences(service).getInt(PREF_SIZE, 4)
+      } catch (e: ClassCastException) {
+        4
+      }
+    return if (n in SIZES) n else 4
+  }
+
+  private fun points(service: TalkBackService): JSONArray {
+    val all =
+      try {
+        JSONObject(SharedPreferencesUtils.getSharedPreferences(service).getString(PREF_POINTS, "{}") ?: "{}")
+      } catch (e: Exception) {
+        JSONObject()
+      }
+    return all.optJSONArray(pkg) ?: JSONArray()
+  }
+
+  private fun savePoints(service: TalkBackService, list: JSONArray) {
+    val prefs = SharedPreferencesUtils.getSharedPreferences(service)
+    val all =
+      try {
+        JSONObject(prefs.getString(PREF_POINTS, "{}") ?: "{}")
+      } catch (e: Exception) {
+        JSONObject()
+      }
+    if (list.length() == 0) all.remove(pkg) else all.put(pkg, list)
+    prefs.edit().putString(PREF_POINTS, all.toString()).apply()
+  }
+
+  private fun showGrid(service: TalkBackService) {
+    val scr = screen(service)
+    val n = size(service)
+    val targets = ArrayList<Target>()
+    val cw = scr.width() / n
+    val ch = scr.height() / n
+    // controls first: close and size
+    targets.add(Target(Rect(0, 0, cw, ch / 3), service.getString(R.string.nika_tg_close), control = {
+      close(service)
+      say(service, service.getString(R.string.nika_tg_closed))
+    }))
+    targets.add(Target(Rect(cw, 0, 2 * cw, ch / 3), service.getString(R.string.nika_tg_size, n, n), control = {
+      val next = SIZES[(SIZES.indexOf(n) + 1) % SIZES.size]
+      SharedPreferencesUtils.getSharedPreferences(service).edit().putInt(PREF_SIZE, next).apply()
+      showGrid(service)
+      say(service, service.getString(R.string.nika_tg_size, next, next))
+    }))
+    // the named points of this app
+    val pts = points(service)
+    val half = (minOf(cw, ch) / 4).coerceAtLeast(12)
+    for (i in 0 until pts.length()) {
+      val o = pts.optJSONObject(i) ?: continue
+      val x = (o.optDouble("x", 0.5) * scr.width()).toInt()
+      val y = (o.optDouble("y", 0.5) * scr.height()).toInt()
+      val name = o.optString("n", "")
+      targets.add(Target(Rect(x - half, y - half, x + half, y + half), service.getString(R.string.nika_tg_point, name), point = name))
+    }
+    for (r in 0 until n) {
+      for (c in 0 until n) {
+        val rect = Rect(c * cw, r * ch, if (c == n - 1) scr.right else (c + 1) * cw, if (r == n - 1) scr.bottom else (r + 1) * ch)
+        targets.add(Target(rect, service.getString(R.string.nika_tg_cell, r * n + c + 1, r + 1, c + 1)))
+      }
+    }
+    show(service, GRID, targets)
+    say(service, service.getString(R.string.nika_tg_grid_open, n, n, pts.length()))
+  }
+
+  private fun name(service: TalkBackService, t: Target) {
+    val edit = EditText(dialogContext(service))
+    edit.inputType = InputType.TYPE_CLASS_TEXT
+    val d =
+      AlertDialog.Builder(dialogContext(service))
+        .setTitle(R.string.nika_tg_name_title)
+        .setView(edit)
+        .setPositiveButton(android.R.string.ok) { _, _ ->
+          val name = edit.text.toString().trim()
+          if (name.isNotEmpty()) {
+            val scr = screen(service)
+            val list = points(service)
+            list.put(
+              JSONObject()
+                .put("n", name)
+                .put("x", t.rect.exactCenterX().toDouble() / scr.width())
+                .put("y", t.rect.exactCenterY().toDouble() / scr.height())
+            )
+            savePoints(service, list)
+            say(service, service.getString(R.string.nika_tg_saved, name))
+            if (mode == GRID) showGrid(service)
+          }
+        }
+        .setNegativeButton(android.R.string.cancel, null)
+        .create()
+    showDialog(d)
+  }
+
+  private fun forget(service: TalkBackService, t: Target) {
+    val d =
+      AlertDialog.Builder(dialogContext(service))
+        .setTitle(service.getString(R.string.nika_tg_point, t.point))
+        .setMessage(R.string.nika_tg_forget)
+        .setPositiveButton(android.R.string.ok) { _, _ ->
+          val list = points(service)
+          val left = JSONArray()
+          for (i in 0 until list.length()) {
+            val o = list.optJSONObject(i) ?: continue
+            if (o.optString("n") != t.point) left.put(o)
+          }
+          savePoints(service, left)
+          say(service, service.getString(R.string.nika_tg_forgotten, t.point))
+          if (mode == GRID) showGrid(service)
+        }
+        .setNegativeButton(android.R.string.cancel, null)
+        .create()
+    showDialog(d)
+  }
+
+  // ---------------------------------------------------------------- recognized elements
+
+  private fun recognize(service: TalkBackService) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+      say(service, service.getString(R.string.nika_tg_old_android))
+      return
+    }
+    say(service, service.getString(R.string.nika_tg_recognizing))
+    try {
+      service.takeScreenshot(
+        Display.DEFAULT_DISPLAY,
+        worker,
+        object : AccessibilityService.TakeScreenshotCallback {
+          override fun onSuccess(result: AccessibilityService.ScreenshotResult) {
+            var lines: List<Pair<Rect, String>> = emptyList()
+            var error: Exception? = null
+            try {
+              val hw = Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
+              val soft = hw?.copy(Bitmap.Config.ARGB_8888, false)
+              result.hardwareBuffer.close()
+              if (soft != null) {
+                lines = NikaOcr.lines(service, soft)
+                soft.recycle()
+              }
+            } catch (e: Exception) {
+              error = e
+              NikaDiag.log("targets", "recognition failed: " + e)
+            }
+            val found = lines
+            val err = error
+            handler.post {
+              if (found.isEmpty()) {
+                say(service, if (err != null) service.getString(R.string.nika_tg_ocr_fail) else service.getString(R.string.nika_tg_nothing))
+                return@post
+              }
+              val scr = screen(service)
+              val targets = ArrayList<Target>()
+              targets.add(Target(Rect(0, 0, scr.width() / 4, scr.height() / 30), service.getString(R.string.nika_tg_close), control = {
+                close(service)
+                say(service, service.getString(R.string.nika_tg_closed))
+              }))
+              for ((rect, text) in found.sortedWith(compareBy({ it.first.top / 20 }, { it.first.left }))) {
+                targets.add(Target(rect, text))
+              }
+              show(service, OCR, targets)
+              NikaDiag.log("targets", "recognized elements: " + found.size)
+              say(service, service.getString(R.string.nika_tg_ocr_open, found.size))
+            }
+          }
+
+          override fun onFailure(errorCode: Int) {
+            NikaDiag.log("targets", "screenshot error " + errorCode)
+            handler.post { say(service, service.getString(R.string.nika_tg_ocr_fail)) }
+          }
+        },
+      )
+    } catch (e: RuntimeException) {
+      NikaDiag.log("targets", "screenshot failed: " + e)
+      say(service, service.getString(R.string.nika_tg_ocr_fail))
+    }
+  }
+
+  // ---------------------------------------------------------------- value of a slider
+
+  private fun setValue(service: TalkBackService) {
+    val node =
+      try {
+        service.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
+      } catch (e: RuntimeException) {
+        null
+      }
+    val range = node?.rangeInfo
+    if (node == null || range == null || range.max <= range.min) {
+      say(service, service.getString(R.string.nika_tg_not_slider))
+      return
+    }
+    val now = ((range.current - range.min) * 100f / (range.max - range.min)).toInt()
+    val edit = EditText(dialogContext(service))
+    edit.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+    edit.setText(now.toString())
+    val d =
+      AlertDialog.Builder(dialogContext(service))
+        .setTitle(service.getString(R.string.nika_tg_value_title, now))
+        .setView(edit)
+        .setPositiveButton(android.R.string.ok) { _, _ ->
+          val p = edit.text.toString().replace(',', '.').toFloatOrNull()
+          if (p == null) return@setPositiveButton
+          val v = range.min + (range.max - range.min) * p.coerceIn(0f, 100f) / 100f
+          val args = Bundle()
+          args.putFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, v)
+          val ok =
+            try {
+              node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.id, args)
+            } catch (e: RuntimeException) {
+              false
+            }
+          NikaDiag.log("targets", "slider to " + p + "% (" + v + "): " + ok)
+          say(service, if (ok) service.getString(R.string.nika_tg_value_done, p.toInt()) else service.getString(R.string.nika_tg_value_fail))
+        }
+        .setNegativeButton(android.R.string.cancel, null)
+        .create()
+    showDialog(d)
+  }
+
+  // ---------------------------------------------------------------- clipboard
+
+  @JvmStatic
+  fun clearClipboard(service: TalkBackService) {
+    try {
+      val cm = service.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) cm.clearPrimaryClip()
+      else cm.setPrimaryClip(android.content.ClipData.newPlainText("", ""))
+      say(service, service.getString(R.string.nika_tg_clip_cleared))
+    } catch (e: RuntimeException) {
+      NikaDiag.log("targets", "clipboard: " + e)
+    }
+  }
+}

@@ -49,6 +49,8 @@ object NikaMacros {
   const val SELECT = "select"
   const val SAY_OBJECT = "sayobject"
   const val SMART_VOICE = "smartvoice"
+  const val ASK_AI = "askai"
+  const val CLIP_CLEAR = "clipclear"
 
   // Conditions are kept in Step.a (the kind) and Step.b (the value).
   const val COND_SEE = "see"

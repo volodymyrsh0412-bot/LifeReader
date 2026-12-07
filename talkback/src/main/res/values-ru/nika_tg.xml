@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_grid">Сетка экрана</string>
+    <string name="nika_act_ocr_el">Распознанные элементы экрана</string>
+    <string name="nika_act_set_value">Ввести значение ползунка</string>
+    <string name="nika_tg_closed">Закрыто</string>
+    <string name="nika_tg_close">Закрыть</string>
+    <string name="nika_tg_size">Размер сетки: %1$d на %2$d</string>
+    <string name="nika_tg_point">Точка: %1$s</string>
+    <string name="nika_tg_cell">Ячейка %1$d, строка %2$d, столбец %3$d</string>
+    <string name="nika_tg_grid_open">Сетка %1$d на %2$d. Названных точек: %3$d. Двойное касание на ячейке — касание туда, двойное касание с удержанием — дать название.</string>
+    <string name="nika_tg_name_title">Название точки</string>
+    <string name="nika_tg_saved">Точка %1$s сохранена</string>
+    <string name="nika_tg_forget">Удалить эту точку?</string>
+    <string name="nika_tg_forgotten">Точка %1$s удалена</string>
+    <string name="nika_tg_old_android">Нужен Андроид 11 или новее</string>
+    <string name="nika_tg_recognizing">Распознаю экран…</string>
+    <string name="nika_tg_ocr_fail">Не удалось распознать экран</string>
+    <string name="nika_tg_nothing">На экране не найдено текста</string>
+    <string name="nika_tg_ocr_open">Элементов: %1$d. Двойное касание — касание туда.</string>
+    <string name="nika_tg_not_slider">Это не ползунок</string>
+    <string name="nika_tg_value_title">Значение в процентах (сейчас %1$d)</string>
+    <string name="nika_tg_value_done">Установлено %1$d процентов</string>
+    <string name="nika_tg_value_fail">Ползунок не принял значение</string>
+    <string name="nika_tg_clip_cleared">Буфер обмена очищен</string>
+    <string name="nika_mac_t_askai">Спросить ИИ</string>
+    <string name="nika_mac_t_clipclear">Очистить буфер обмена</string>
+    <string name="nika_mac_d_askai">Спросить ИИ: %1$s (%2$s)</string>
+    <string name="nika_mac_askai_say">сказать ответ</string>
+    <string name="nika_mac_askai_type">вставить ответ в поле</string>
+    <string name="nika_mac_askai_copy">скопировать ответ</string>
+    <string name="nika_mac_askai_mode">Что сделать с ответом</string>
+    <string name="nika_mac_askai_errors">Ошибки</string>
+    <string name="nika_mac_askai_errors_say">Говорить ошибки</string>
+    <string name="nika_mac_askai_errors_quiet">Не говорить ошибки</string>
+    <string name="nika_mac_askai_quiet_d">, ошибки не говорятся</string>
+    <string name="nika_mac_askai_fail">ИИ не ответил: %1$s</string>
+    <string name="nika_mac_askai_copied">Ответ скопирован</string>
+</resources>

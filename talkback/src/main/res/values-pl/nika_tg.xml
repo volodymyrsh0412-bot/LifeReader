@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_grid">Siatka ekranu</string>
+    <string name="nika_act_ocr_el">Rozpoznane elementy ekranu</string>
+    <string name="nika_act_set_value">Wpisz wartość suwaka</string>
+    <string name="nika_tg_closed">Zamknięto</string>
+    <string name="nika_tg_close">Zamknij</string>
+    <string name="nika_tg_size">Rozmiar siatki: %1$d na %2$d</string>
+    <string name="nika_tg_point">Punkt: %1$s</string>
+    <string name="nika_tg_cell">Komórka %1$d, wiersz %2$d, kolumna %3$d</string>
+    <string name="nika_tg_grid_open">Siatka %1$d na %2$d. Nazwane punkty: %3$d. Dwukrotne dotknięcie komórki — dotknięcie tam, dwukrotne dotknięcie z przytrzymaniem — nadanie nazwy.</string>
+    <string name="nika_tg_name_title">Nazwa punktu</string>
+    <string name="nika_tg_saved">Punkt %1$s zapisany</string>
+    <string name="nika_tg_forget">Usunąć ten punkt?</string>
+    <string name="nika_tg_forgotten">Punkt %1$s usunięty</string>
+    <string name="nika_tg_old_android">Potrzebny Android 11 lub nowszy</string>
+    <string name="nika_tg_recognizing">Rozpoznaję ekran…</string>
+    <string name="nika_tg_ocr_fail">Nie udało się rozpoznać ekranu</string>
+    <string name="nika_tg_nothing">Na ekranie nie znaleziono tekstu</string>
+    <string name="nika_tg_ocr_open">Elementy: %1$d. Dwukrotne dotknięcie — dotknięcie tam.</string>
+    <string name="nika_tg_not_slider">To nie jest suwak</string>
+    <string name="nika_tg_value_title">Wartość w procentach (teraz %1$d)</string>
+    <string name="nika_tg_value_done">Ustawiono %1$d procent</string>
+    <string name="nika_tg_value_fail">Suwak nie przyjął wartości</string>
+    <string name="nika_tg_clip_cleared">Schowek wyczyszczony</string>
+    <string name="nika_mac_t_askai">Zapytaj AI</string>
+    <string name="nika_mac_t_clipclear">Wyczyść schowek</string>
+    <string name="nika_mac_d_askai">Zapytaj AI: %1$s (%2$s)</string>
+    <string name="nika_mac_askai_say">powiedz odpowiedź</string>
+    <string name="nika_mac_askai_type">wstaw odpowiedź do pola</string>
+    <string name="nika_mac_askai_copy">skopiuj odpowiedź</string>
+    <string name="nika_mac_askai_mode">Co zrobić z odpowiedzią</string>
+    <string name="nika_mac_askai_errors">Błędy</string>
+    <string name="nika_mac_askai_errors_say">Mów błędy</string>
+    <string name="nika_mac_askai_errors_quiet">Nie mów błędów</string>
+    <string name="nika_mac_askai_quiet_d">, błędy nie są mówione</string>
+    <string name="nika_mac_askai_fail">AI nie odpowiedziało: %1$s</string>
+    <string name="nika_mac_askai_copied">Odpowiedź skopiowana</string>
+</resources>

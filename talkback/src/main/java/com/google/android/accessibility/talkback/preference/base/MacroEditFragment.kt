@@ -216,6 +216,19 @@ class MacroEditFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
         if (s.a.isEmpty()) getString(R.string.nika_mac_d_sayobject_focus)
         else getString(R.string.nika_mac_d_sayobject, s.a)
       NikaMacros.SMART_VOICE -> getString(R.string.nika_mac_t_smartvoice)
+      NikaMacros.ASK_AI ->
+        getString(
+          R.string.nika_mac_d_askai,
+          s.a,
+          getString(
+            when (s.b) {
+              "type" -> R.string.nika_mac_askai_type
+              "copy" -> R.string.nika_mac_askai_copy
+              else -> R.string.nika_mac_askai_say
+            }
+          ),
+        ) + (if (s.n == 1) getString(R.string.nika_mac_askai_quiet_d) else "")
+      NikaMacros.CLIP_CLEAR -> getString(R.string.nika_mac_t_clipclear)
       else -> s.type
     }
 
@@ -355,6 +368,8 @@ class MacroEditFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
         getString(R.string.nika_mac_t_select),
         getString(R.string.nika_mac_t_sayobject),
         getString(R.string.nika_mac_t_smartvoice),
+        getString(R.string.nika_mac_t_askai),
+        getString(R.string.nika_mac_t_clipclear),
       )
     AlertDialog.Builder(act)
       .setTitle(R.string.nika_mac_add_step)
@@ -392,6 +407,8 @@ class MacroEditFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
           19 -> askText(labels[19], "", false) { v -> add(NikaMacros.Step(NikaMacros.SELECT, a = v)) }
           20 -> askText(labels[20], "", false) { v -> add(NikaMacros.Step(NikaMacros.SAY_OBJECT, a = v)) }
           21 -> add(NikaMacros.Step(NikaMacros.SMART_VOICE))
+          22 -> askText(labels[22], "", false) { q -> chooseAskMode(q) }
+          23 -> add(NikaMacros.Step(NikaMacros.CLIP_CLEAR))
           17 ->
             chooseCondition { k, v ->
               askText(getString(R.string.nika_mac_wait_seconds), "10", true) { sec ->
@@ -440,6 +457,29 @@ class MacroEditFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
   }
 
   private fun add(step: NikaMacros.Step) = update { it.steps.add(step) }
+
+  /** Version 143: what to do with the answer of the AI, and whether to say the errors. */
+  private fun chooseAskMode(question: String) {
+    val act = activity ?: return
+    val modes = arrayOf("say", "type", "copy")
+    val names =
+      arrayOf(
+        getString(R.string.nika_mac_askai_say),
+        getString(R.string.nika_mac_askai_type),
+        getString(R.string.nika_mac_askai_copy),
+      )
+    AlertDialog.Builder(act)
+      .setTitle(R.string.nika_mac_askai_mode)
+      .setItems(names) { _, which ->
+        AlertDialog.Builder(act)
+          .setTitle(R.string.nika_mac_askai_errors)
+          .setItems(arrayOf(getString(R.string.nika_mac_askai_errors_say), getString(R.string.nika_mac_askai_errors_quiet))) { _, q ->
+            add(NikaMacros.Step(NikaMacros.ASK_AI, a = question, b = modes[which], n = q))
+          }
+          .show()
+      }
+      .show()
+  }
 
   private fun askText(title: String, initial: String, number: Boolean, done: (String) -> Unit) {
     val act = activity ?: return

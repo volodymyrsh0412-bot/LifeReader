@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_grid">Сітка екрана</string>
+    <string name="nika_act_ocr_el">Розпізнані елементи екрана</string>
+    <string name="nika_act_set_value">Ввести значення повзунка</string>
+    <string name="nika_tg_closed">Закрито</string>
+    <string name="nika_tg_close">Закрити</string>
+    <string name="nika_tg_size">Розмір сітки: %1$d на %2$d</string>
+    <string name="nika_tg_point">Точка: %1$s</string>
+    <string name="nika_tg_cell">Комірка %1$d, рядок %2$d, стовпець %3$d</string>
+    <string name="nika_tg_grid_open">Сітка %1$d на %2$d. Названих точок: %3$d. Подвійний дотик на комірці — дотик туди, подвійний дотик з утриманням — дати назву.</string>
+    <string name="nika_tg_name_title">Назва точки</string>
+    <string name="nika_tg_saved">Точку %1$s збережено</string>
+    <string name="nika_tg_forget">Видалити цю точку?</string>
+    <string name="nika_tg_forgotten">Точку %1$s видалено</string>
+    <string name="nika_tg_old_android">Потрібен Андроїд 11 або новіший</string>
+    <string name="nika_tg_recognizing">Розпізнаю екран…</string>
+    <string name="nika_tg_ocr_fail">Не вдалося розпізнати екран</string>
+    <string name="nika_tg_nothing">На екрані не знайдено тексту</string>
+    <string name="nika_tg_ocr_open">Елементів: %1$d. Подвійний дотик — дотик туди.</string>
+    <string name="nika_tg_not_slider">Це не повзунок</string>
+    <string name="nika_tg_value_title">Значення у відсотках (зараз %1$d)</string>
+    <string name="nika_tg_value_done">Встановлено %1$d відсотків</string>
+    <string name="nika_tg_value_fail">Повзунок не прийняв значення</string>
+    <string name="nika_tg_clip_cleared">Буфер обміну очищено</string>
+    <string name="nika_mac_t_askai">Запитати ШІ</string>
+    <string name="nika_mac_t_clipclear">Очистити буфер обміну</string>
+    <string name="nika_mac_d_askai">Запитати ШІ: %1$s (%2$s)</string>
+    <string name="nika_mac_askai_say">сказати відповідь</string>
+    <string name="nika_mac_askai_type">вставити відповідь у поле</string>
+    <string name="nika_mac_askai_copy">скопіювати відповідь</string>
+    <string name="nika_mac_askai_mode">Що зробити з відповіддю</string>
+    <string name="nika_mac_askai_errors">Помилки</string>
+    <string name="nika_mac_askai_errors_say">Казати помилки</string>
+    <string name="nika_mac_askai_errors_quiet">Не казати помилки</string>
+    <string name="nika_mac_askai_quiet_d">, помилки не кажуться</string>
+    <string name="nika_mac_askai_fail">ШІ не відповів: %1$s</string>
+    <string name="nika_mac_askai_copied">Відповідь скопійовано</string>
+</resources>
