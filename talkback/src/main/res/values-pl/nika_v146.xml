@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_la_group_links">Linki: %1$d</string>
+    <string name="nika_la_group_numbers">Numery: %1$d</string>
+    <string name="nika_act_vert_down">Nawigacja pionowa: w dół</string>
+    <string name="nika_act_vert_up">Nawigacja pionowa: w górę</string>
+    <string name="nika_tg_none_below">Poniżej nic nie ma</string>
+    <string name="nika_tg_none_above">Powyżej nic nie ma</string>
+    <string name="nika_tg_no_focus">Brak elementu w fokusie</string>
+</resources>

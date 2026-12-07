@@ -67,6 +67,8 @@ object NikaScreenTargets {
   const val GRID = "nika_screen_grid"
   const val OCR = "nika_screen_ocr_elements"
   const val SET_VALUE = "nika_set_value"
+  const val VERT_DOWN = "nika_vert_down"
+  const val VERT_UP = "nika_vert_up"
 
   private const val PREF_SIZE = "nika_grid_size"
   private const val PREF_POINTS = "nika_grid_points"
@@ -82,7 +84,7 @@ object NikaScreenTargets {
   private var pkg = ""
 
   @JvmStatic
-  fun isAction(value: String?): Boolean = value == GRID || value == OCR || value == SET_VALUE
+  fun isAction(value: String?): Boolean = value == GRID || value == OCR || value == SET_VALUE || value == VERT_DOWN || value == VERT_UP
 
   @JvmStatic
   fun perform(service: TalkBackService, value: String): Boolean {
@@ -101,6 +103,8 @@ object NikaScreenTargets {
           if (value == GRID) showGrid(service) else recognize(service)
         }
         SET_VALUE -> setValue(service)
+        VERT_DOWN -> vertical(service, true)
+        VERT_UP -> vertical(service, false)
       }
     } catch (e: RuntimeException) {
       NikaDiag.log("targets", value + " failed: " + e)
@@ -450,6 +454,92 @@ object NikaScreenTargets {
       NikaDiag.log("targets", "screenshot failed: " + e)
       say(service, service.getString(R.string.nika_tg_ocr_fail))
     }
+  }
+
+  // ---------------------------------------------------------------- vertical navigation
+
+  /**
+   * Version 146: the element below or above the focused one (the same column), without the others of its row, as the
+   * reading control "Vertical navigation" does, but as an action for a gesture or a key. When there is none, the list
+   * is scrolled and the search is tried once more.
+   */
+  private fun vertical(service: TalkBackService, down: Boolean, again: Boolean = false) {
+    val cur =
+      try {
+        service.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
+      } catch (e: RuntimeException) {
+        null
+      }
+    if (cur == null) {
+      say(service, service.getString(R.string.nika_tg_no_focus))
+      return
+    }
+    val c = Rect()
+    cur.getBoundsInScreen(c)
+    val root =
+      try {
+        service.windows.firstOrNull { it.id == cur.windowId }?.root ?: service.rootInActiveWindow
+      } catch (e: RuntimeException) {
+        service.rootInActiveWindow
+      } ?: return
+    var best: AccessibilityNodeInfo? = null
+    var bestScore = Long.MAX_VALUE
+    val r = Rect()
+    val stack = ArrayDeque<AccessibilityNodeInfo>()
+    stack.add(root)
+    var count = 0
+    while (stack.isNotEmpty() && count < 4000) {
+      val n = stack.removeLast()
+      count++
+      for (i in 0 until n.childCount) n.getChild(i)?.let { stack.add(it) }
+      if (!n.isVisibleToUser || n == cur) continue
+      val speaks = n.isFocusable || n.isClickable || n.isLongClickable || !n.text.isNullOrEmpty() || !n.contentDescription.isNullOrEmpty()
+      if (!speaks) continue
+      n.getBoundsInScreen(r)
+      if (r.isEmpty || r.contains(c) || c.contains(r)) continue
+      val tol = (c.height() / 4).coerceAtLeast(4)
+      val beyond = if (down) r.top >= c.bottom - tol else r.bottom <= c.top + tol
+      if (!beyond) continue
+      // the same column: the ranges across overlap
+      val overlap = minOf(r.right, c.right) - maxOf(r.left, c.left)
+      if (overlap <= 0) continue
+      val dy = if (down) (r.top - c.bottom).toLong() else (c.top - r.bottom).toLong()
+      val dx = kotlin.math.abs(r.centerX() - c.centerX()).toLong()
+      val score = dy.coerceAtLeast(0) * 4 + dx
+      if (score < bestScore) {
+        bestScore = score
+        best = n
+      }
+    }
+    val target = best
+    if (target != null) {
+      val ok =
+        try {
+          target.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
+        } catch (e: RuntimeException) {
+          false
+        }
+      NikaDiag.log("targets", "vertical " + (if (down) "down" else "up") + ": " + ok)
+      return
+    }
+    if (!again) {
+      // scroll the list that holds the focus and try once more
+      var p: AccessibilityNodeInfo? = cur
+      while (p != null && !p.isScrollable) p = p.parent
+      if (p != null) {
+        val ok =
+          try {
+            p.performAction(if (down) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
+          } catch (e: RuntimeException) {
+            false
+          }
+        if (ok) {
+          handler.postDelayed({ vertical(service, down, true) }, 450L)
+          return
+        }
+      }
+    }
+    say(service, service.getString(if (down) R.string.nika_tg_none_below else R.string.nika_tg_none_above))
   }
 
   // ---------------------------------------------------------------- value of a slider

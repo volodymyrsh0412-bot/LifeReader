@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_la_group_links">Ссылки: %1$d</string>
+    <string name="nika_la_group_numbers">Номера: %1$d</string>
+    <string name="nika_act_vert_down">Вертикальная навигация: вниз</string>
+    <string name="nika_act_vert_up">Вертикальная навигация: вверх</string>
+    <string name="nika_tg_none_below">Ниже ничего нет</string>
+    <string name="nika_tg_none_above">Выше ничего нет</string>
+    <string name="nika_tg_no_focus">Нет элемента в фокусе</string>
+</resources>

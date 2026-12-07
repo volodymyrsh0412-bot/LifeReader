@@ -146,15 +146,34 @@ object NikaLinkActions {
       val text = sb.toString()
       if (text.isBlank()) return result
       val links = LINK.findAll(text).map { clean(it.value) }.distinct().take(MAX_ITEMS).toList()
-      for (l in links) {
-        val title = service.getString(R.string.nika_la_group_link, host(l))
+      // Version 146: one item for all the links; each link is read in full, then "Go" or "Copy".
+      if (links.size == 1) {
+        val l = links[0]
         result.add(
           Group(
-            title,
+            service.getString(R.string.nika_la_group_link, l),
             listOf(
               Entry(service.getString(R.string.nika_la_go)) { open(service, l) },
               Entry(service.getString(R.string.nika_la_copy)) { copy(service, l) },
             ),
+          )
+        )
+      } else if (links.size > 1) {
+        result.add(
+          Group(
+            service.getString(R.string.nika_la_group_links, links.size),
+            links.map { l ->
+              Entry(l) {
+                choose(
+                  service,
+                  l,
+                  listOf(
+                    service.getString(R.string.nika_la_go) to { open(service, l) },
+                    service.getString(R.string.nika_la_copy) to { copy(service, l) },
+                  ),
+                )
+              }
+            },
           )
         )
       }
@@ -165,15 +184,34 @@ object NikaLinkActions {
           .distinct()
           .take(MAX_ITEMS)
           .toList()
-      for (n in numbers) {
-        val title = service.getString(R.string.nika_la_group_number, n)
+      // Version 146: the numbers the same way as the links.
+      if (numbers.size == 1) {
+        val n = numbers[0]
         result.add(
           Group(
-            title,
+            service.getString(R.string.nika_la_group_number, n),
             listOf(
               Entry(service.getString(R.string.nika_la_dial)) { dial(service, n) },
               Entry(service.getString(R.string.nika_la_copy)) { copy(service, n) },
             ),
+          )
+        )
+      } else if (numbers.size > 1) {
+        result.add(
+          Group(
+            service.getString(R.string.nika_la_group_numbers, numbers.size),
+            numbers.map { n ->
+              Entry(n) {
+                choose(
+                  service,
+                  n,
+                  listOf(
+                    service.getString(R.string.nika_la_dial) to { dial(service, n) },
+                    service.getString(R.string.nika_la_copy) to { copy(service, n) },
+                  ),
+                )
+              }
+            },
           )
         )
       }
@@ -202,6 +240,30 @@ object NikaLinkActions {
       list[0].run()
     }
     return true
+  }
+
+  /** Version 146: what to do with the chosen link or number (a small list over the screen). */
+  private fun choose(service: TalkBackService, title: String, items: List<Pair<String, () -> Unit>>) {
+    try {
+      val ctx = android.view.ContextThemeWrapper(service, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+      val d =
+        android.app.AlertDialog.Builder(ctx)
+          .setTitle(title)
+          .setItems(items.map { it.first }.toTypedArray<CharSequence>()) { _, w -> items[w].second() }
+          .setNegativeButton(android.R.string.cancel, null)
+          .create()
+      d.window?.setType(android.view.WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
+      // the menu of Nika closes first
+      android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+        try {
+          d.show()
+        } catch (e: RuntimeException) {
+          NikaDiag.log("links", "choose failed: $e")
+        }
+      }, 300L)
+    } catch (e: RuntimeException) {
+      NikaDiag.log("links", "choose failed: $e")
+    }
   }
 
   private fun open(service: TalkBackService, link: String) {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_la_group_links">Links: %1$d</string>
+    <string name="nika_la_group_numbers">Numbers: %1$d</string>
+    <string name="nika_act_vert_down">Vertical navigation: down</string>
+    <string name="nika_act_vert_up">Vertical navigation: up</string>
+    <string name="nika_tg_none_below">Nothing below</string>
+    <string name="nika_tg_none_above">Nothing above</string>
+    <string name="nika_tg_no_focus">No element in focus</string>
+</resources>
