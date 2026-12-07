@@ -66,13 +66,16 @@ object NikaHoldFocus {
   /** If the end of the gesture is not reported, the finger is put after this time. */
   private const val WAIT_END_MAX_MS = 2000L
   /** How long the finger is held still before it slides up. */
-  private const val HOLD_BEFORE_LOCK_MS = 1000L
+  private const val HOLD_BEFORE_LOCK_MS = 1300L
   /** How long the slide up lasts. */
-  private const val SLIDE_MS = 300L
+  private const val SLIDE_MS = 500L
   /** How long the finger stays at the top before it is lifted. */
-  private const val TOP_MS = 200L
-  /** How far up the finger slides, in millimetres. */
-  private const val LOCK_MM = 12f
+  private const val TOP_MS = 400L
+  /**
+   * How far up the finger slides, in millimetres. Version 141: 12 mm, a fast slide and a short stay at the top sometimes
+   * did not lock the recording in Telegram, and the lift sent a message of one second; now it is longer and slower.
+   */
+  private const val LOCK_MM = 20f
 
   private enum class State { IDLE, WAITING, DOWN, SLIDING, LOCKED }
 
