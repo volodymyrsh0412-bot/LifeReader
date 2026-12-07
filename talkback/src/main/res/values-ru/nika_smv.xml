@@ -15,9 +15,10 @@
         <item>Mistral</item>
         <item>OpenRouter</item>
         <item>Groq</item>
+        <item>Свой сервер</item>
     </string-array>
     <string name="nika_smv_key">Свой токен</string>
-    <string name="nika_smv_key_help">Ключ выбранного сервиса. Если пусто, берётся ключ из настроек переводчика.</string>
+    <string name="nika_smv_key_help">Вставьте ключ API этого сервиса. Если пусто, берётся ключ из настроек переводчика.</string>
     <string name="nika_smv_key_set">Введён</string>
     <string name="nika_smv_model">Модель</string>
     <string name="nika_smv_model_help">Необязательно. Пусто: обычная модель сервиса.</string>
@@ -39,4 +40,9 @@
     <string name="nika_smv_test_key_tr">ключ из настроек переводчика</string>
     <string name="nika_smv_test_ok">Соединение работает.\nСервис: %1$s\nМодель: %2$s\nКлюч: %3$s\nОтвет: %4$s</string>
     <string name="nika_smv_test_fail">Нет соединения.\nСервис: %1$s\nМодель: %2$s\nКлюч: %3$s\nОшибка: %4$s</string>
+    <string name="nika_smv_key_title">Ключ API: %1$s</string>
+    <string name="nika_smv_token_title">Токен сервера</string>
+    <string name="nika_smv_key_choose">Сначала выберите сервис ИИ выше.</string>
+    <string name="nika_smv_server">Адрес сервера</string>
+    <string name="nika_smv_server_help">Полный адрес, например http://1.2.3.4:12321/ask. Ника отправляет туда токен, сказанное и текст поля.</string>
 </resources>

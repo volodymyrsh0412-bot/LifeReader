@@ -140,7 +140,7 @@
     <!-- Used to offer to uninstall Backtalk under its old app ID. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
-    <application
+    <application android:usesCleartextTraffic="true"
         android:supportsRtl="true">
 
         <!-- Keeps the on-device model download running and shows its progress. -->

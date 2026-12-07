@@ -58,9 +58,14 @@ object NikaSmartVoice {
   const val PREF_MODEL = "nika_smv_model"
   const val PREF_FILTER = "nika_smv_filter"
   const val PREF_SEND = "nika_smv_send"
+  /** Version 142: the address of an own server (the person enters it; nothing is built in). */
+  const val PREF_SERVER = "nika_smv_server_url"
 
-  val PROVIDERS = listOf("auto", "none", "gemini", "claude", "openai", "grok", "mistral", "openrouter", "groq")
-  private val AI = listOf("gemini", "claude", "openai", "grok", "mistral", "openrouter", "groq")
+  val PROVIDERS = listOf("auto", "none", "gemini", "claude", "openai", "grok", "mistral", "openrouter", "groq", "server")
+  private val AI = listOf("gemini", "claude", "openai", "grok", "mistral", "openrouter", "groq", "server")
+
+  /** Version 142: every service keeps its own API key. */
+  @JvmStatic fun keyPref(provider: String): String = "nika_smv_key_" + provider
 
   const val DEFAULT_SEND = "надіслати, надішли, відправити, відправ, отправить, отправь, send"
 
@@ -136,19 +141,27 @@ object NikaSmartVoice {
       default
     }
 
-  /** The own key of the smart voice typing, or else the key of this service from the settings of the translator. */
+  /**
+   * The API key of the service: its own key here (version 142); the one key of versions 137-141 for the service that was
+   * chosen then; else the key of this service from the settings of the translator.
+   */
   private fun keyOf(context: Context, provider: String): String {
-    val own = str(context, PREF_KEY, "").trim()
-    if (own.isNotEmpty() && provider == str(context, PREF_PROVIDER, "auto")) return own.filter { it in '!'..'~' }
+    val mine = str(context, keyPref(provider), "").trim()
+    if (mine.isNotEmpty()) return mine.filter { it in '!'..'~' }
+    val old = str(context, PREF_KEY, "").trim()
+    if (old.isNotEmpty() && provider == str(context, PREF_PROVIDER, "auto")) return old.filter { it in '!'..'~' }
+    if (provider == "server") return ""
     return if (provider == "gemini") pref(context, "nika_tr_gemini_key", "pref_gemini_api_key") else pref(context, "nika_tr_" + provider + "_key")
   }
+
+  private fun serverUrl(context: Context): String = str(context, PREF_SERVER, "").trim()
 
   /** The chosen service, or (auto) the first one that has a key; "" when there is none. */
   private fun provider(context: Context): String {
     val chosen = str(context, PREF_PROVIDER, "auto")
     if (chosen == "none") return ""
     if (chosen in AI) return chosen
-    for (p in AI) if (keyOf(context, p).isNotEmpty()) return p
+    for (p in AI) if (keyOf(context, p).isNotEmpty() && (p != "server" || serverUrl(context).isNotEmpty())) return p
     return ""
   }
 
@@ -292,15 +305,19 @@ object NikaSmartVoice {
     val provider = provider(service)
     if (provider.isEmpty()) {
       NikaDiag.log("smartvoice", "no AI service: the text goes in as heard")
-      finish(service, NikaDictWords.apply(service, text), send)
+      finish(service, NikaDictWords.apply(service, text), send, false)
       return
     }
     say(service, service.getString(R.string.nika_smv_working))
     val source = text
+    // Version 142: the AI also gets the text that is already in the field, so the person can dictate or give a command
+    // about the text ("fix the mistakes", "make it shorter"); then the answer is the whole new text of the field.
+    val current = currentText(service)
+    val whole = current.isNotBlank() || provider == "server"
     worker.execute {
       val result =
         try {
-          correct(service, provider, source)
+          correct(service, provider, source, current)
         } catch (e: Exception) {
           NikaDiag.log("smartvoice", provider + " failed: " + e)
           null
@@ -308,20 +325,63 @@ object NikaSmartVoice {
       handler.post {
         if (result.isNullOrBlank()) {
           say(service, service.getString(R.string.nika_smv_ai_fail))
-          handler.postDelayed({ finish(service, NikaDictWords.apply(service, source), send) }, 1500L)
+          handler.postDelayed({ finish(service, NikaDictWords.apply(service, source), send, false) }, 1500L)
         } else {
           NikaDiag.log("smartvoice", provider + " answered: " + result)
-          finish(service, result, send)
+          finish(service, result, send, whole)
         }
       }
     }
   }
 
-  private fun finish(service: TalkBackService, text: String, send: Boolean) {
-    val ok = insert(service, text)
+  private fun finish(service: TalkBackService, text: String, send: Boolean, whole: Boolean) {
+    val ok = if (whole) replaceField(service, text) else insert(service, text)
     if (ok) say(service, service.getString(R.string.nika_dict_done, text))
     if (ok && send) handler.postDelayed({ pressSend(service) }, 700L)
   }
+
+  /** The text that is in the field now (a hint is not text). */
+  private fun currentText(service: TalkBackService): String {
+    val node = editField(service) ?: return ""
+    val raw = node.text?.toString() ?: ""
+    if (node.isShowingHintText) return ""
+    val hint = node.hintText?.toString().orEmpty()
+    val desc = node.contentDescription?.toString().orEmpty()
+    if (raw.isNotEmpty() && (raw == hint || raw == desc || raw.trim() == hint.trim())) return ""
+    return raw
+  }
+
+  /** The whole field gets the new text; the cursor goes to the end. */
+  private fun replaceField(service: TalkBackService, text: String): Boolean {
+    val node = editField(service)
+    if (node == null) {
+      say(service, service.getString(R.string.nika_dict_nofield))
+      return false
+    }
+    val args = Bundle()
+    args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
+    if (!node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) {
+      NikaDiag.log("smartvoice", "the field did not take the text")
+      say(service, service.getString(R.string.nika_dict_fail))
+      return false
+    }
+    val sel = Bundle()
+    sel.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, text.length)
+    sel.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, text.length)
+    node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, sel)
+    return true
+  }
+
+  private fun editPrompt(service: Context, current: String, said: String): String =
+    "You edit the text of a text field by voice. The current text of the field is between <field> and </field>; what " +
+      "the person said (recognized by a speech recognizer) is between <said> and </said>.\n" +
+      "If what the person said is an instruction about the text (fix it, rewrite it, make it shorter or politer, " +
+      "translate it, delete or replace a part, add something and the like), apply it to the current text. Otherwise " +
+      "it is dictation: add it to the end of the current text, with the punctuation and the capital letters, fixing " +
+      "the words the recognizer obviously heard wrong and turning spoken punctuation words into the signs. Keep the " +
+      "language unless asked to translate. Reply with the complete new text of the field only, without quotes, tags " +
+      "or comments. The language of the phone is " + service.resources.configuration.locales.get(0).language + ".\n\n" +
+      "<field>" + current + "</field>\n<said>" + said + "</said>"
 
   private fun prompt(service: Context, text: String): String =
     "The text below was dictated by voice and recognized by a speech recognizer. Correct it: put the punctuation and " +
@@ -372,14 +432,15 @@ object NikaSmartVoice {
     return m
   }
 
-  private fun correct(service: Context, provider: String, text: String): String {
+  private fun correct(service: Context, provider: String, text: String, current: String = ""): String {
     val key = keyOf(service, provider)
     if (key.isEmpty()) throw IllegalStateException("no key for " + provider)
+    if (provider == "server") return askServer(service, key, text, current)
     val own = cleanModel(str(service, PREF_MODEL, ""))
     val model =
       own.ifEmpty { if (provider == "gemini") cleanModel(pref(service, "nika_tr_gemini_model")) else "" }
         .ifEmpty { MODELS[provider].orEmpty() }
-    val ask = prompt(service, text)
+    val ask = if (current.isBlank()) prompt(service, text) else editPrompt(service, current, text)
     val out = StringBuilder()
     when (provider) {
       "gemini" -> {
@@ -432,6 +493,32 @@ object NikaSmartVoice {
       }
     }
     return out.toString().trim().removeSurrounding("\"").removeSurrounding("«", "»").trim()
+  }
+
+  /**
+   * Version 142: an own server, as in the voice typing scripts of Jieshuo: POST {token, message, current_text} to the
+   * address the person entered; the answer {"response": "..."} is the whole new text of the field.
+   */
+  private fun askServer(service: Context, key: String, said: String, current: String): String {
+    val url = serverUrl(service)
+    if (url.isEmpty()) throw IllegalStateException("no address of the server")
+    val id =
+      try {
+        android.provider.Settings.Secure.getString(service.contentResolver, android.provider.Settings.Secure.ANDROID_ID) ?: ""
+      } catch (e: RuntimeException) {
+        ""
+      }
+    val body = JSONObject().put("token", key).put("message", said).put("current_text", current)
+    val reply =
+      post(
+        "server",
+        url,
+        mapOf("Content-Type" to "application/json", "user-agent" to id, "application" to "function_with_google"),
+        body.toString(),
+      )
+    val r = reply.optString("response", "")
+    if (r.isEmpty()) throw IllegalStateException("server: no \"response\" in the answer: " + reply.toString().take(200))
+    return r
   }
 
   /** The field for the text: the focus of the input, or else the focused element when it is a text field. */
@@ -558,9 +645,11 @@ object NikaSmartVoice {
         if (provider.isEmpty()) {
           Check(false, "", "", "", "")
         } else {
-          val own = str(app, PREF_KEY, "").trim().isNotEmpty() && provider == str(app, PREF_PROVIDER, "auto")
+          val own =
+            str(app, keyPref(provider), "").isNotBlank() ||
+              (str(app, PREF_KEY, "").trim().isNotEmpty() && provider == str(app, PREF_PROVIDER, "auto"))
           val keyFrom = if (keyOf(app, provider).isEmpty()) "" else if (own) "own" else "translator"
-          val model = modelOf(app, provider)
+          val model = if (provider == "server") serverUrl(app) else modelOf(app, provider)
           try {
             val answer = correct(app, provider, "привіт як справи кома це перевірка зв'язку")
             NikaDiag.log("smartvoice", "check " + provider + " " + model + ": " + answer)

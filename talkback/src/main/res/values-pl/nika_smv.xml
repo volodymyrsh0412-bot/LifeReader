@@ -15,9 +15,10 @@
         <item>Mistral</item>
         <item>OpenRouter</item>
         <item>Groq</item>
+        <item>Własny serwer</item>
     </string-array>
     <string name="nika_smv_key">Własny token</string>
-    <string name="nika_smv_key_help">Klucz wybranej usługi. Jeśli pusty, używany jest klucz z ustawień tłumacza.</string>
+    <string name="nika_smv_key_help">Wklej klucz API tej usługi. Jeśli pusty, używany jest klucz z ustawień tłumacza.</string>
     <string name="nika_smv_key_set">Wpisany</string>
     <string name="nika_smv_model">Model</string>
     <string name="nika_smv_model_help">Opcjonalnie. Pusty: zwykły model usługi.</string>
@@ -39,4 +40,9 @@
     <string name="nika_smv_test_key_tr">klucz z ustawień tłumacza</string>
     <string name="nika_smv_test_ok">Połączenie działa.\nUsługa: %1$s\nModel: %2$s\nKlucz: %3$s\nOdpowiedź: %4$s</string>
     <string name="nika_smv_test_fail">Brak połączenia.\nUsługa: %1$s\nModel: %2$s\nKlucz: %3$s\nBłąd: %4$s</string>
+    <string name="nika_smv_key_title">Klucz API: %1$s</string>
+    <string name="nika_smv_token_title">Token serwera</string>
+    <string name="nika_smv_key_choose">Najpierw wybierz usługę AI powyżej.</string>
+    <string name="nika_smv_server">Adres serwera</string>
+    <string name="nika_smv_server_help">Pełny adres, na przykład http://1.2.3.4:12321/ask. Nika wysyła tam token, to, co powiedziano, i tekst pola.</string>
 </resources>

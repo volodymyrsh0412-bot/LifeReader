@@ -15,9 +15,10 @@
         <item>Mistral</item>
         <item>OpenRouter</item>
         <item>Groq</item>
+        <item>Свой сервер</item>
     </string-array>
     <string name="nika_smv_key">Свой токен</string>
-    <string name="nika_smv_key_help">Ключ выбранага сэрвісу. Калі пуста, бярэцца ключ з налад перакладчыка.</string>
+    <string name="nika_smv_key_help">Устаўце ключ API гэтага сэрвісу. Калі пуста, бярэцца ключ з налад перакладчыка.</string>
     <string name="nika_smv_key_set">Уведзена</string>
     <string name="nika_smv_model">Мадэль</string>
     <string name="nika_smv_model_help">Неабавязкова. Пуста: звычайная мадэль сэрвісу.</string>
@@ -39,4 +40,9 @@
     <string name="nika_smv_test_key_tr">ключ з налад перакладчыка</string>
     <string name="nika_smv_test_ok">Злучэнне працуе.\nСэрвіс: %1$s\nМадэль: %2$s\nКлюч: %3$s\nАдказ: %4$s</string>
     <string name="nika_smv_test_fail">Няма злучэння.\nСэрвіс: %1$s\nМадэль: %2$s\nКлюч: %3$s\nПамылка: %4$s</string>
+    <string name="nika_smv_key_title">Ключ API: %1$s</string>
+    <string name="nika_smv_token_title">Токен сервера</string>
+    <string name="nika_smv_key_choose">Спачатку выберыце сэрвіс ШІ вышэй.</string>
+    <string name="nika_smv_server">Адрас сервера</string>
+    <string name="nika_smv_server_help">Поўны адрас, напрыклад http://1.2.3.4:12321/ask. Ніка адпраўляе туды токен, сказанае і тэкст поля.</string>
 </resources>

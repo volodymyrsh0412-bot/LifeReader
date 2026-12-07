@@ -15,9 +15,10 @@
         <item>Mistral</item>
         <item>OpenRouter</item>
         <item>Groq</item>
+        <item>Own server</item>
     </string-array>
     <string name="nika_smv_key">Own token</string>
-    <string name="nika_smv_key_help">The key of the chosen service. If it is empty, the key from the translator settings is used.</string>
+    <string name="nika_smv_key_help">Paste the API key of this service. If it is empty, the key from the translator settings is used.</string>
     <string name="nika_smv_key_set">Entered</string>
     <string name="nika_smv_model">Model</string>
     <string name="nika_smv_model_help">Optional. Empty: the usual model of the service.</string>
@@ -39,4 +40,9 @@
     <string name="nika_smv_test_key_tr">the key from the translator settings</string>
     <string name="nika_smv_test_ok">The connection works.\nService: %1$s\nModel: %2$s\nKey: %3$s\nAnswer: %4$s</string>
     <string name="nika_smv_test_fail">No connection.\nService: %1$s\nModel: %2$s\nKey: %3$s\nError: %4$s</string>
+    <string name="nika_smv_key_title">API key: %1$s</string>
+    <string name="nika_smv_token_title">Server token</string>
+    <string name="nika_smv_key_choose">First choose the AI service above.</string>
+    <string name="nika_smv_server">Server address</string>
+    <string name="nika_smv_server_help">The full address, for example http://1.2.3.4:12321/ask. Nika sends there the token, what was said and the text of the field.</string>
 </resources>
