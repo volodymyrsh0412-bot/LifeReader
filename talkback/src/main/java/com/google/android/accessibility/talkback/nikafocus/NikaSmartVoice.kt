@@ -343,12 +343,8 @@ object NikaSmartVoice {
   /** The text that is in the field now (a hint is not text). */
   private fun currentText(service: TalkBackService): String {
     val node = editField(service) ?: return ""
-    val raw = node.text?.toString() ?: ""
-    if (node.isShowingHintText) return ""
-    val hint = node.hintText?.toString().orEmpty()
-    val desc = node.contentDescription?.toString().orEmpty()
-    if (raw.isNotEmpty() && (raw == hint || raw == desc || raw.trim() == hint.trim())) return ""
-    return raw
+    // Version 144: a placeholder such as "Message" is no text (it went into the answer of the AI before).
+    return NikaSmartEdit.realText(node)
   }
 
   /** The whole field gets the new text; the cursor goes to the end. */
@@ -554,11 +550,7 @@ object NikaSmartVoice {
       say(service, service.getString(R.string.nika_dict_nofield))
       return false
     }
-    val raw = node.text?.toString() ?: ""
-    val hint = node.hintText?.toString().orEmpty()
-    val desc = node.contentDescription?.toString().orEmpty()
-    var old = if (node.isShowingHintText) "" else raw
-    if (old.isNotEmpty() && (old == hint || old == desc || old.trim() == hint.trim())) old = ""
+    val old = NikaSmartEdit.realText(node)
     var a = if (old.isEmpty()) 0 else node.textSelectionStart
     var b = if (old.isEmpty()) 0 else node.textSelectionEnd
     if (a < 0 || b < 0) {

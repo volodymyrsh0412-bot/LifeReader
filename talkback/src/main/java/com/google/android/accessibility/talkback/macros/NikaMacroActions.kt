@@ -52,6 +52,8 @@ object NikaMacroActions {
       Fixed(com.google.android.accessibility.talkback.nikafocus.NikaScreenTargets.GRID, R.string.nika_act_grid),
       Fixed(com.google.android.accessibility.talkback.nikafocus.NikaScreenTargets.OCR, R.string.nika_act_ocr_el),
       Fixed(com.google.android.accessibility.talkback.nikafocus.NikaScreenTargets.SET_VALUE, R.string.nika_act_set_value),
+      Fixed(com.google.android.accessibility.talkback.nikafocus.NikaSmartEdit.ACTION, R.string.nika_act_smart_edit),
+      Fixed(com.google.android.accessibility.talkback.nikafocus.NikaSmartEdit.CLIP_PASTE, R.string.nika_act_clip_paste),
       Fixed(HOLD_FOCUS, R.string.nika_act_hold_focus),
     )
 
@@ -104,6 +106,7 @@ object NikaMacroActions {
         CALLS.any { it.value == value } -> NikaCallActions.run(service, value)
         value == com.google.android.accessibility.talkback.nikafocus.NikaSmartVoice.ACTION -> com.google.android.accessibility.talkback.nikafocus.NikaSmartVoice.perform(service)
         com.google.android.accessibility.talkback.nikafocus.NikaScreenTargets.isAction(value) -> com.google.android.accessibility.talkback.nikafocus.NikaScreenTargets.perform(service, value)
+        com.google.android.accessibility.talkback.nikafocus.NikaSmartEdit.isAction(value) -> com.google.android.accessibility.talkback.nikafocus.NikaSmartEdit.perform(service, value)
         value == HOLD_FOCUS -> NikaHoldFocus.toggle(service)
         NikaVoiceCmds.isCmdAction(value) -> NikaVoiceCmds.performCmd(service, value)
         value.startsWith(PREFIX) -> start(service, value.removePrefix(PREFIX))

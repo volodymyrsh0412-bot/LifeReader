@@ -329,6 +329,10 @@ class NikaTranslator private constructor(private val service: TalkBackService) {
     val system =
       "You are a translator. Translate the user's text into $language. " +
         "Answer with the translation only: no comments, no quotes, no explanations."
+    if (mode == "auto") {
+      val packs = NikaMlTranslate.tryTranslate(service, text, code)
+      if (packs != null) return packs
+    }
     return when (mode) {
       "local" -> local(text, language)
       "online" -> online(provider, system, text)

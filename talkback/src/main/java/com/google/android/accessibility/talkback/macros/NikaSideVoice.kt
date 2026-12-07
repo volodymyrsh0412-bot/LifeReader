@@ -70,8 +70,26 @@ object NikaSideVoice {
 
   /** Speaks the text with the own voice. Returns false if the normal speech must do it. */
   @JvmStatic
+  /**
+   * Version 144: an app records from the microphone now (the voice typing of the keyboard, a voice message, a call).
+   * Then the notifications and the talking clock wait: they would get into the recording and mix with it.
+   */
+  @JvmStatic
+  fun recordingNow(context: Context): Boolean =
+    try {
+      val am = context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+      am.activeRecordingConfigurations.isNotEmpty() ||
+        com.google.android.accessibility.utils.NikaSilence.dictating
+    } catch (e: RuntimeException) {
+      false
+    }
+
   fun speak(context: Context, src: String, text: String, flush: Boolean): Boolean {
     try {
+      if ((src == NOTIF || src == CLOCK) && text.isNotBlank() && recordingNow(context)) {
+        com.google.android.accessibility.utils.NikaDiag.log("sidevoice", "silent while recording: " + src)
+        return true
+      }
       if (text.isBlank() || src in failed || !isCustom(context, src)) return false
       val app = context.applicationContext
       handler.post {
