@@ -34,6 +34,10 @@ object NikaHold {
   // after a pause is never a held record button.
   private const val TAP_GAP_MS = 600L
   private const val TAP_MAX_MS = 450L
+  // Version 140: on new Android (17) a double tap and hold comes as one touch from the first tap to the lift, with no
+  // short tap before it. Such a touch never starts the touch exploration; a usual finger starts it in about 0.15 s.
+  // So a touch that lies still this long without any exploration or gesture is a held double tap too.
+  private const val NO_EXPLORE_MS = 700L
   private val handler = Handler(Looper.getMainLooper())
   private var touching = false
   private var moved = false
@@ -44,9 +48,14 @@ object NikaHold {
   private var service: TalkBackService? = null
 
   private val check = Runnable {
-    if (touching && !moved && eligible && !NikaSilence.hold) {
+    val long = android.os.SystemClock.uptimeMillis() - startAt >= NO_EXPLORE_MS - 20L
+    if (touching && !moved && (eligible || long) && !NikaSilence.hold) {
       NikaSilence.hold = true
-      NikaDiag.log("hold", "the finger is held after a tap: the speech and the moving of the focus are off until it is lifted")
+      NikaDiag.log(
+        "hold",
+        (if (eligible) "the finger is held after a tap" else "the touch lies still without exploration (a held double tap)") +
+          ": the speech and the moving of the focus are off until it is lifted",
+      )
       handler.removeCallbacks(force)
       handler.postDelayed(force, 180000L)
       try {
@@ -108,9 +117,11 @@ object NikaHold {
         startAt = now
         eligible = lastWasTap && now - lastEndAt <= TAP_GAP_MS
         handler.postDelayed(check, DELAY_MS)
+        handler.postDelayed(check, NO_EXPLORE_MS)
       }
       AccessibilityEvent.TYPE_VIEW_HOVER_ENTER,
       AccessibilityEvent.TYPE_VIEW_HOVER_EXIT,
+      AccessibilityEvent.TYPE_TOUCH_EXPLORATION_GESTURE_START,
       AccessibilityEvent.TYPE_GESTURE_DETECTION_START -> {
         if (!NikaSilence.hold) {
           moved = true

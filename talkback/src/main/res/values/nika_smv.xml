@@ -30,4 +30,13 @@
     <string name="nika_smv_ai_fail">The AI did not answer, the text goes in as heard</string>
     <string name="nika_smv_sent">Sent</string>
     <string name="nika_smv_no_send">The Send button was not found</string>
+    <string name="nika_smv_test">Check the connection</string>
+    <string name="nika_smv_test_summary">Sends a short text to the chosen service and tells the answer or the error</string>
+    <string name="nika_smv_test_wait">Checking…</string>
+    <string name="nika_smv_test_noservice">No AI service: choose a service or enter a key.</string>
+    <string name="nika_smv_test_nokey">%1$s: there is no key. Enter your own token or the key in the translator settings.</string>
+    <string name="nika_smv_test_key_own">the own token</string>
+    <string name="nika_smv_test_key_tr">the key from the translator settings</string>
+    <string name="nika_smv_test_ok">The connection works.\nService: %1$s\nModel: %2$s\nKey: %3$s\nAnswer: %4$s</string>
+    <string name="nika_smv_test_fail">No connection.\nService: %1$s\nModel: %2$s\nKey: %3$s\nError: %4$s</string>
 </resources>

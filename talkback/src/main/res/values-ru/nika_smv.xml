@@ -30,4 +30,13 @@
     <string name="nika_smv_ai_fail">ИИ не ответил, вставляю как услышано</string>
     <string name="nika_smv_sent">Отправлено</string>
     <string name="nika_smv_no_send">Кнопка отправки не найдена</string>
+    <string name="nika_smv_test">Проверить соединение</string>
+    <string name="nika_smv_test_summary">Отправляет короткий текст выбранному сервису и говорит ответ или ошибку</string>
+    <string name="nika_smv_test_wait">Проверяю…</string>
+    <string name="nika_smv_test_noservice">Нет сервиса ИИ: выберите сервис или введите ключ.</string>
+    <string name="nika_smv_test_nokey">%1$s: нет ключа. Введите свой токен или ключ в настройках переводчика.</string>
+    <string name="nika_smv_test_key_own">свой токен</string>
+    <string name="nika_smv_test_key_tr">ключ из настроек переводчика</string>
+    <string name="nika_smv_test_ok">Соединение работает.\nСервис: %1$s\nМодель: %2$s\nКлюч: %3$s\nОтвет: %4$s</string>
+    <string name="nika_smv_test_fail">Нет соединения.\nСервис: %1$s\nМодель: %2$s\nКлюч: %3$s\nОшибка: %4$s</string>
 </resources>

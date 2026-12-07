@@ -323,7 +323,7 @@ object NikaSmartVoice {
     if (ok && send) handler.postDelayed({ pressSend(service) }, 700L)
   }
 
-  private fun prompt(service: TalkBackService, text: String): String =
+  private fun prompt(service: Context, text: String): String =
     "The text below was dictated by voice and recognized by a speech recognizer. Correct it: put the punctuation and " +
       "the capital letters, fix the words that the recognizer obviously heard wrong, turn spoken punctuation words " +
       "(comma, period, question mark and the like, in any language) into the signs. Keep the language of the text, " +
@@ -344,7 +344,19 @@ object NikaSmartVoice {
       val raw = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
       if (code !in 200..299) {
         NikaDiag.log("smartvoice", name + " " + code + ": " + raw.take(300))
-        throw IllegalStateException(name + " " + code)
+        val why =
+          try {
+            val o = JSONObject(raw)
+            val err = o.opt("error")
+            when (err) {
+              is JSONObject -> err.optString("message", "")
+              is String -> err
+              else -> o.optString("message", "")
+            }
+          } catch (e: Exception) {
+            ""
+          }.ifEmpty { raw.take(200) }
+        throw IllegalStateException(name + " " + code + ": " + why.take(300))
       }
       return JSONObject(raw)
     } finally {
@@ -360,7 +372,7 @@ object NikaSmartVoice {
     return m
   }
 
-  private fun correct(service: TalkBackService, provider: String, text: String): String {
+  private fun correct(service: Context, provider: String, text: String): String {
     val key = keyOf(service, provider)
     if (key.isEmpty()) throw IllegalStateException("no key for " + provider)
     val own = cleanModel(str(service, PREF_MODEL, ""))
@@ -522,5 +534,43 @@ object NikaSmartVoice {
     val ok = try { target?.performAction(AccessibilityNodeInfo.ACTION_CLICK) ?: false } catch (e: RuntimeException) { false }
     NikaDiag.log("smartvoice", "Send: " + (if (best == null) "not found" else "pressed " + ok))
     say(service, service.getString(if (ok) R.string.nika_smv_sent else R.string.nika_smv_no_send))
+  }
+
+  /** The result of the check of the connection, for the settings. */
+  class Check(val ok: Boolean, val provider: String, val model: String, val keyFrom: String, val text: String)
+
+  private fun modelOf(context: Context, provider: String): String {
+    val own = cleanModel(str(context, PREF_MODEL, ""))
+    return own.ifEmpty { if (provider == "gemini") cleanModel(pref(context, "nika_tr_gemini_model")) else "" }
+      .ifEmpty { MODELS[provider].orEmpty() }
+  }
+
+  /**
+   * Version 139: "Check the connection" in the settings. A short text is sent to the chosen service with the same key and
+   * model as the voice typing uses; the answer or the error of the server comes back. Works in the background.
+   */
+  @JvmStatic
+  fun check(context: Context, done: (Check) -> Unit) {
+    val app = context.applicationContext
+    worker.execute {
+      val provider = provider(app)
+      val result =
+        if (provider.isEmpty()) {
+          Check(false, "", "", "", "")
+        } else {
+          val own = str(app, PREF_KEY, "").trim().isNotEmpty() && provider == str(app, PREF_PROVIDER, "auto")
+          val keyFrom = if (keyOf(app, provider).isEmpty()) "" else if (own) "own" else "translator"
+          val model = modelOf(app, provider)
+          try {
+            val answer = correct(app, provider, "привіт як справи кома це перевірка зв'язку")
+            NikaDiag.log("smartvoice", "check " + provider + " " + model + ": " + answer)
+            Check(answer.isNotBlank(), provider, model, keyFrom, answer)
+          } catch (e: Exception) {
+            NikaDiag.log("smartvoice", "check " + provider + " " + model + " failed: " + e)
+            Check(false, provider, model, keyFrom, e.message ?: e.toString())
+          }
+        }
+      handler.post { done(result) }
+    }
   }
 }

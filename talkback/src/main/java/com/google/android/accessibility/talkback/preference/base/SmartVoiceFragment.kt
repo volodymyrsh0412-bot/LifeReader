@@ -66,6 +66,44 @@ class SmartVoiceFragment : TalkbackBaseFragment(R.xml.smart_voice_preferences) {
     textItem(group, NikaSmartVoice.PREF_MODEL, R.string.nika_smv_model, R.string.nika_smv_model_help, "", false)
     textItem(group, NikaSmartVoice.PREF_FILTER, R.string.nika_smv_filter, R.string.nika_smv_filter_help, "", false)
     textItem(group, NikaSmartVoice.PREF_SEND, R.string.nika_smv_send, R.string.nika_smv_send_help, NikaSmartVoice.DEFAULT_SEND, false)
+
+    // Version 139: check the connection with the chosen service.
+    val check = Preference(ctx)
+    check.setTitle(R.string.nika_smv_test)
+    check.setSummary(R.string.nika_smv_test_summary)
+    check.isPersistent = false
+    check.isIconSpaceReserved = false
+    check.setOnPreferenceClickListener {
+      check.setSummary(R.string.nika_smv_test_wait)
+      NikaSmartVoice.check(ctx) { r ->
+        if (!isAdded) return@check
+        check.setSummary(R.string.nika_smv_test_summary)
+        val act = activity ?: return@check
+        val names = resources.getStringArray(R.array.nika_smv_provider_entries)
+        val idx = NikaSmartVoice.PROVIDERS.indexOf(r.provider)
+        val name = if (idx >= 0 && idx < names.size) names[idx] else r.provider
+        val from =
+          when (r.keyFrom) {
+            "own" -> getString(R.string.nika_smv_test_key_own)
+            "translator" -> getString(R.string.nika_smv_test_key_tr)
+            else -> ""
+          }
+        val msg =
+          when {
+            r.provider.isEmpty() -> getString(R.string.nika_smv_test_noservice)
+            r.keyFrom.isEmpty() -> getString(R.string.nika_smv_test_nokey, name)
+            r.ok -> getString(R.string.nika_smv_test_ok, name, r.model, from, r.text)
+            else -> getString(R.string.nika_smv_test_fail, name, r.model, from, r.text)
+          }
+        AlertDialog.Builder(act)
+          .setTitle(R.string.nika_smv_test)
+          .setMessage(msg)
+          .setPositiveButton(android.R.string.ok, null)
+          .show()
+      }
+      true
+    }
+    group.addPreference(check)
   }
 
   private fun textItem(group: PreferenceGroup, key: String, title: Int, help: Int, default: String, secret: Boolean) {

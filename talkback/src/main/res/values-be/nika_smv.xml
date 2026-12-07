@@ -30,4 +30,13 @@
     <string name="nika_smv_ai_fail">ШІ не адказаў, устаўляю як пачута</string>
     <string name="nika_smv_sent">Адпраўлена</string>
     <string name="nika_smv_no_send">Кнопка адпраўкі не знойдзена</string>
+    <string name="nika_smv_test">Праверыць злучэнне</string>
+    <string name="nika_smv_test_summary">Адпраўляе кароткі тэкст выбранаму сэрвісу і кажа адказ або памылку</string>
+    <string name="nika_smv_test_wait">Правяраю…</string>
+    <string name="nika_smv_test_noservice">Няма сэрвісу ШІ: выберыце сэрвіс або ўвядзіце ключ.</string>
+    <string name="nika_smv_test_nokey">%1$s: няма ключа. Увядзіце свой токен або ключ у наладах перакладчыка.</string>
+    <string name="nika_smv_test_key_own">свой токен</string>
+    <string name="nika_smv_test_key_tr">ключ з налад перакладчыка</string>
+    <string name="nika_smv_test_ok">Злучэнне працуе.\nСэрвіс: %1$s\nМадэль: %2$s\nКлюч: %3$s\nАдказ: %4$s</string>
+    <string name="nika_smv_test_fail">Няма злучэння.\nСэрвіс: %1$s\nМадэль: %2$s\nКлюч: %3$s\nПамылка: %4$s</string>
 </resources>
