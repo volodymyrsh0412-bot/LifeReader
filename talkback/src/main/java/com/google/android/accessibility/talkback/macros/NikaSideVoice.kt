@@ -68,8 +68,6 @@ object NikaSideVoice {
   fun isCustom(context: Context, src: String): Boolean =
     engine(context, src).isNotEmpty() || voice(context, src).isNotEmpty() || volume(context, src) < 100
 
-  /** Speaks the text with the own voice. Returns false if the normal speech must do it. */
-  @JvmStatic
   /**
    * Version 144: an app records from the microphone now (the voice typing of the keyboard, a voice message, a call).
    * Then the notifications and the talking clock wait: they would get into the recording and mix with it.
@@ -84,6 +82,8 @@ object NikaSideVoice {
       false
     }
 
+  /** Speaks the text with the own voice. Returns false if the normal speech must do it. */
+  @JvmStatic
   fun speak(context: Context, src: String, text: String, flush: Boolean): Boolean {
     try {
       if ((src == NOTIF || src == CLOCK) && text.isNotBlank() && recordingNow(context)) {
