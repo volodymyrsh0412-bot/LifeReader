@@ -15,3 +15,7 @@
 
 # Tesseract (offline OCR) is called by name.
 -keep class com.googlecode.tesseract.android.** { *; }
+
+# Nika: the guard of the speech engine finds the engine wrapper by name.
+-keep class com.google.android.accessibility.utils.output.FailoverTextToSpeech { *; }
+-keepclassmembers class com.google.android.accessibility.utils.output.SpeechControllerImpl { <fields>; }

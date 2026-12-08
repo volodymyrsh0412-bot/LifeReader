@@ -1229,6 +1229,11 @@ public class SpeechControllerImpl implements SpeechController {
         startAction, rangeStartCallback, completedAction, eventId)) {
       return;
     }
+    com.google.android.accessibility.utils.NikaTtsWatch.onSpeak(mContext, this, text);
+    if (NikaBlankGuard.intercept(this, text, earcons, haptics, queueMode, flags, utteranceGroup, speechParams,
+        nonSpeechParams, startAction, rangeStartCallback, completedAction, eventId)) {
+      return;
+    }
     @Nullable SpeechFilter filter = speechFilter;
     boolean fromScript = speechParams != null && speechParams.containsKey(SPEECH_PARAM_FROM_SCRIPT);
     if (filter != null && !fromScript && !TextUtils.isEmpty(text)) {
