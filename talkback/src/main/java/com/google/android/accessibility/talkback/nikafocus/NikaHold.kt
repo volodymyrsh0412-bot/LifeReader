@@ -107,6 +107,12 @@ object NikaHold {
     } catch (x: RuntimeException) {
       NikaDiag.log("extra", "event: " + x)
     }
+    // Version 147: hints for the voice «Голос Ніки».
+    try {
+      NikaHolosHint.onEvent(s, e)
+    } catch (x: RuntimeException) {
+      NikaDiag.log("extra", "holos: " + x)
+    }
     val now = android.os.SystemClock.uptimeMillis()
     when (e.eventType) {
       AccessibilityEvent.TYPE_TOUCH_INTERACTION_START -> {

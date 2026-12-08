@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_vert_toggle">Вертикальна навігація завжди: увімкнути або вимкнути</string>
+    <string name="nika_vert_always_on">Вертикальна навігація завжди: увімкнено</string>
+    <string name="nika_vert_always_off">Вертикальна навігація завжди: вимкнено</string>
+    <string name="nika_vert_always_title">Вертикальна навігація завжди</string>
+    <string name="nika_vert_always_summary">Свайпи вниз і вгору переходять до елемента нижче чи вище, який би елемент керування читанням не був вибраний (крім символів, слів, рядків, абзаців і тих, що змінюють значення). Дії — жестом «Дії».</string>
+    <string name="nika_hold_lock_title">Довжина руху для закріплення</string>
+    <string-array name="nika_hold_lock_entries">
+        <item>Автоматично (WhatsApp 45 мм, інші 20 мм)</item>
+        <item>20 мм</item>
+        <item>30 мм</item>
+        <item>40 мм</item>
+        <item>50 мм</item>
+        <item>60 мм</item>
+    </string-array>
+</resources>

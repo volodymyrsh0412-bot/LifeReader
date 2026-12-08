@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_vert_toggle">Nawigacja pionowa zawsze: włącz lub wyłącz</string>
+    <string name="nika_vert_always_on">Nawigacja pionowa zawsze: włączona</string>
+    <string name="nika_vert_always_off">Nawigacja pionowa zawsze: wyłączona</string>
+    <string name="nika_vert_always_title">Nawigacja pionowa zawsze</string>
+    <string name="nika_vert_always_summary">Przesunięcia w dół i w górę przechodzą do elementu niżej lub wyżej, niezależnie od wybranego elementu sterowania czytaniem (oprócz znaków, słów, wierszy, akapitów i tych, które zmieniają wartość). Działania — gestem „Działania”.</string>
+    <string name="nika_hold_lock_title">Długość ruchu do zablokowania</string>
+    <string-array name="nika_hold_lock_entries">
+        <item>Automatycznie (WhatsApp 45 mm, inne 20 mm)</item>
+        <item>20 mm</item>
+        <item>30 mm</item>
+        <item>40 mm</item>
+        <item>50 mm</item>
+        <item>60 mm</item>
+    </string-array>
+</resources>

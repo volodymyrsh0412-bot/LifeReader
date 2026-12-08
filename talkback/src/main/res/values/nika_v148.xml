@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_vert_toggle">Vertical navigation always: on or off</string>
+    <string name="nika_vert_always_on">Vertical navigation always: on</string>
+    <string name="nika_vert_always_off">Vertical navigation always: off</string>
+    <string name="nika_vert_always_title">Vertical navigation always</string>
+    <string name="nika_vert_always_summary">Swipes down and up go to the element below or above, whatever reading control is selected (except characters, words, lines, paragraphs and the controls that change a value). Actions are on the gesture "Actions".</string>
+    <string name="nika_hold_lock_title">Length of the slide for the lock</string>
+    <string-array name="nika_hold_lock_entries">
+        <item>Automatically (WhatsApp 45 mm, others 20 mm)</item>
+        <item>20 mm</item>
+        <item>30 mm</item>
+        <item>40 mm</item>
+        <item>50 mm</item>
+        <item>60 mm</item>
+    </string-array>
+    <string-array name="nika_hold_lock_values" translatable="false">
+        <item>0</item>
+        <item>20</item>
+        <item>30</item>
+        <item>40</item>
+        <item>50</item>
+        <item>60</item>
+    </string-array>
+</resources>

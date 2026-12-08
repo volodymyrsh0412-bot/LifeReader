@@ -69,4 +69,9 @@
       android:key="nika_unl_button"
       android:summary="@string/nika_unl_button_summary"
       android:title="@string/nika_unl_button_title" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="false"
+      android:key="nika_vert_always"
+      android:summary="@string/nika_vert_always_summary"
+      android:title="@string/nika_vert_always_title" />
 </PreferenceScreen>

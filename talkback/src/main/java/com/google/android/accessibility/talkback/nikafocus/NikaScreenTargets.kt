@@ -69,6 +69,10 @@ object NikaScreenTargets {
   const val SET_VALUE = "nika_set_value"
   const val VERT_DOWN = "nika_vert_down"
   const val VERT_UP = "nika_vert_up"
+  /** Version 148: turns "Vertical navigation always" on and off (an action for a gesture or a key). */
+  const val VERT_TOGGLE = "nika_vert_toggle"
+  /** Version 148: the switch "Vertical navigation always" (Navigation settings). */
+  const val PREF_VERT_ALWAYS = "nika_vert_always"
 
   private const val PREF_SIZE = "nika_grid_size"
   private const val PREF_POINTS = "nika_grid_points"
@@ -84,7 +88,7 @@ object NikaScreenTargets {
   private var pkg = ""
 
   @JvmStatic
-  fun isAction(value: String?): Boolean = value == GRID || value == OCR || value == SET_VALUE || value == VERT_DOWN || value == VERT_UP
+  fun isAction(value: String?): Boolean = value == GRID || value == OCR || value == SET_VALUE || value == VERT_DOWN || value == VERT_UP || value == VERT_TOGGLE
 
   @JvmStatic
   fun perform(service: TalkBackService, value: String): Boolean {
@@ -105,6 +109,7 @@ object NikaScreenTargets {
         SET_VALUE -> setValue(service)
         VERT_DOWN -> vertical(service, true)
         VERT_UP -> vertical(service, false)
+        VERT_TOGGLE -> toggleVerticalAlways(service)
       }
     } catch (e: RuntimeException) {
       NikaDiag.log("targets", value + " failed: " + e)
@@ -540,6 +545,77 @@ object NikaScreenTargets {
       }
     }
     say(service, service.getString(if (down) R.string.nika_tg_none_below else R.string.nika_tg_none_above))
+  }
+
+  /**
+   * Version 148: the reading controls that the swipes up and down keep, when "Vertical navigation always" is on: the text
+   * inside an element (characters, words, lines, paragraphs) and the ones that change a value (speech rate, volume and
+   * others). All the others, first of all "Actions" (Android picks it by itself on a message of Telegram), give way to the
+   * vertical navigation.
+   */
+  private val KEEP_SETTINGS =
+    listOf(
+      "CHARACTER", "WORD", "LINE", "PARAGRAPH", "SENTENCE", "SPEECH", "RATE", "PITCH", "VOLUME", "VERBOSITY", "VALUE",
+      "PUNCTUATION", "LANGUAGE", "AUDIO", "MEDIA", "HIDE", "DIM", "SELECT", "COPY", "PASTE", "CUT", "EDIT", "CURSOR",
+      "DELETE", "DESCRI", "GEMINI", "IMAGE",
+    )
+
+  @JvmStatic
+  fun verticalAlways(service: TalkBackService): Boolean =
+    try {
+      SharedPreferencesUtils.getSharedPreferences(service).getBoolean(PREF_VERT_ALWAYS, false)
+    } catch (e: RuntimeException) {
+      false
+    }
+
+  /**
+   * Version 148: called by the gestures before anything else. When "Vertical navigation always" is on, the swipes of the
+   * reading control (down: the next, up: the previous) go to the element below or above. Returns true when it did so.
+   */
+  @JvmStatic
+  fun verticalInstead(service: TalkBackService, action: String?): Boolean {
+    if (action == null || !verticalAlways(service)) return false
+    val down =
+      when (action) {
+        service.getString(R.string.shortcut_value_selected_setting_next_action) -> true
+        service.getString(R.string.shortcut_value_selected_setting_previous_action) -> false
+        else -> return false
+      }
+    val setting =
+      try {
+        com.google.android.accessibility.talkback.selector.SelectorController.getCurrentSetting(service).toString()
+      } catch (e: Throwable) {
+        ""
+      }
+    val upper = setting.uppercase()
+    if (KEEP_SETTINGS.any { upper.contains(it) }) {
+      NikaDiag.log("targets", "vertical always: the reading control " + setting + " is kept")
+      return false
+    }
+    val cur =
+      try {
+        service.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
+      } catch (e: RuntimeException) {
+        null
+      }
+    if (cur != null && cur.isEditable) {
+      NikaDiag.log("targets", "vertical always: a text field, the reading control " + setting + " is kept")
+      return false
+    }
+    NikaDiag.log("targets", "vertical always (" + setting + "): " + (if (down) "down" else "up"))
+    vertical(service, down)
+    return true
+  }
+
+  private fun toggleVerticalAlways(service: TalkBackService) {
+    val on = !verticalAlways(service)
+    try {
+      SharedPreferencesUtils.getSharedPreferences(service).edit().putBoolean(PREF_VERT_ALWAYS, on).apply()
+    } catch (e: RuntimeException) {
+      NikaDiag.log("targets", "vertical always could not be saved: " + e)
+    }
+    NikaDiag.log("targets", "vertical always is " + (if (on) "on" else "off"))
+    say(service, service.getString(if (on) R.string.nika_vert_always_on else R.string.nika_vert_always_off))
   }
 
   // ---------------------------------------------------------------- value of a slider

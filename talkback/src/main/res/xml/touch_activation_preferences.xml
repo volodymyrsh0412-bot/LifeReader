@@ -50,4 +50,11 @@
     <com.google.android.accessibility.talkback.preference.base.NikaHoldTimePreference
         android:key="nika_holdfocus_minutes"
         android:title="@string/nika_hold_time_title" />
+    <ListPreference
+        android:defaultValue="0"
+        android:entries="@array/nika_hold_lock_entries"
+        android:entryValues="@array/nika_hold_lock_values"
+        android:key="nika_holdfocus_lock_mm"
+        android:summary="%s"
+        android:title="@string/nika_hold_lock_title" />
 </PreferenceScreen>

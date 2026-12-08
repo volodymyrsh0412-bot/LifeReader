@@ -77,6 +77,20 @@ object NikaHoldFocus {
    */
   private const val LOCK_MM = 20f
 
+  /**
+   * Version 148: WhatsApp. Its lock is higher than in Telegram, and a short fast slide did not reach it: the button was
+   * held a second and let go. In WhatsApp (and WhatsApp Business) the slide is longer and slower, the finger stays longer
+   * at the top, and before the lift Nika looks whether "Send" has appeared (the recording is locked); if not, the finger
+   * slides higher, up to RETRIES times.
+   */
+  const val PREF_LOCK_MM = "nika_holdfocus_lock_mm"
+  private const val WA_LOCK_MM = 45f
+  private const val WA_SLIDE_MS = 900L
+  private const val WA_TOP_MS = 700L
+  private const val RETRY_MM = 12f
+  private const val RETRY_SLIDE_MS = 400L
+  private const val RETRIES = 2
+
   private enum class State { IDLE, WAITING, DOWN, SLIDING, LOCKED }
 
   private val handler = Handler(Looper.getMainLooper())
@@ -93,6 +107,9 @@ object NikaHoldFocus {
   private var svc: TalkBackService? = null
   /** Whether a finger of the user is on the screen (by the touch interaction events). */
   private var touching = false
+  /** Version 148: the hold is in WhatsApp, and how many times the finger has slid higher. */
+  private var wa = false
+  private var tries = 0
   /** Each start gets a new number, so that the callbacks of an old hold do nothing. */
   private var serial = 0
 
@@ -351,13 +368,17 @@ object NikaHoldFocus {
     y = r.exactCenterY()
     pkg = node.packageName
     label = name(node)
+    wa = isWhatsApp(pkg)
+    tries = 0
+    val lockMm = lockMm(service)
     val mm =
       try {
-        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_MM, LOCK_MM, service.resources.displayMetrics)
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_MM, lockMm, service.resources.displayMetrics)
       } catch (e: RuntimeException) {
-        150f
+        lockMm * 7.5f
       }
     topY = (y - mm).coerceAtLeast(1f)
+    NikaDiag.log("holdfocus", "the app is " + pkg + ", the slide up is " + lockMm.toInt() + " mm" + (if (wa) " (WhatsApp)" else ""))
     serial++
     state = State.WAITING
     handler.removeCallbacks(begin)
@@ -391,7 +412,9 @@ object NikaHoldFocus {
     if (state != State.WAITING) return
     silenceOn(service)
     val w = mmPx(service, 8f)
-    directOn(service, x - w, topY - w, x + w, y + w)
+    // in WhatsApp the finger may slide higher (the retries), so the region of the direct press is higher too
+    val extra = if (wa) mmPx(service, RETRY_MM * RETRIES) else 0f
+    directOn(service, x - w, (topY - w - extra).coerceAtLeast(0f), x + w, y + w)
     // the system needs a moment to take the region
     handler.removeCallbacks(press)
     handler.postDelayed(press, 150L)
@@ -444,7 +467,7 @@ object NikaHoldFocus {
     val n = serial
     val s =
       try {
-        prev.continueStroke(path, 0L, SLIDE_MS, true)
+        prev.continueStroke(path, 0L, if (wa) WA_SLIDE_MS else SLIDE_MS, true)
       } catch (e: RuntimeException) {
         NikaDiag.log("holdfocus", "the slide up is not possible: " + e)
         lift("the slide up is not possible")
@@ -458,7 +481,7 @@ object NikaHoldFocus {
       try {
         service.dispatchGesture(
           GestureDescription.Builder().addStroke(s).build(),
-          callback(n, "the slide up") { liftAtTop(n) },
+          callback(n, "the slide up") { if (wa) holdTop(n) else liftAtTop(n) },
           handler,
         )
       } catch (e: RuntimeException) {
@@ -492,6 +515,99 @@ object NikaHoldFocus {
             NikaDiag.log("holdfocus", "the recording should be locked now; the action again presses Send")
             vibrate(service, 40L)
           },
+          handler,
+        )
+      } catch (e: RuntimeException) {
+        false
+      }
+    if (!ok) broken()
+  }
+
+  private fun isWhatsApp(p: CharSequence?): Boolean {
+    val s = p?.toString() ?: return false
+    return s == "com.whatsapp" || s == "com.whatsapp.w4b"
+  }
+
+  /** The length of the slide up: the setting, or by itself (WhatsApp 45 mm, the others 20 mm). */
+  private fun lockMm(service: TalkBackService): Float {
+    val v =
+      try {
+        com.google.android.accessibility.utils.SharedPreferencesUtils.getSharedPreferences(service)
+          .getString(PREF_LOCK_MM, "0")
+          ?.toFloatOrNull() ?: 0f
+      } catch (e: RuntimeException) {
+        0f
+      }
+    if (v > 0f) return v.coerceIn(10f, 80f)
+    return if (wa) WA_LOCK_MM else LOCK_MM
+  }
+
+  /** WhatsApp: the finger stays at the top (still pressed), then Nika checks the lock. */
+  private fun holdTop(n: Int) {
+    val service = svc ?: return
+    val prev = stroke ?: return
+    if (state != State.SLIDING || n != serial) return
+    val path = Path()
+    path.moveTo(x, topY)
+    val s =
+      try {
+        prev.continueStroke(path, 0L, WA_TOP_MS, true)
+      } catch (e: RuntimeException) {
+        NikaDiag.log("holdfocus", "the stay at the top is not possible: " + e)
+        liftAtTop(n)
+        return
+      }
+    stroke = s
+    val ok =
+      try {
+        service.dispatchGesture(
+          GestureDescription.Builder().addStroke(s).build(),
+          callback(n, "the stay at the top") { checkTop(n) },
+          handler,
+        )
+      } catch (e: RuntimeException) {
+        false
+      }
+    if (!ok) broken()
+  }
+
+  /** WhatsApp: "Send" is there, so the recording is locked and the finger is lifted; if not, it slides higher. */
+  private fun checkTop(n: Int) {
+    val service = svc ?: return
+    val prev = stroke ?: return
+    if (state != State.SLIDING || n != serial) return
+    val sendNode = findSend(service)
+    if (sendNode != null || tries >= RETRIES) {
+      NikaDiag.log(
+        "holdfocus",
+        if (sendNode != null) "Send (\"" + name(sendNode) + "\") is seen: the recording is locked"
+        else "Send is not seen after " + tries + " slides higher, the finger is lifted",
+      )
+      liftAtTop(n)
+      return
+    }
+    tries++
+    val newTop = (topY - mmPx(service, RETRY_MM)).coerceAtLeast(1f)
+    val path = Path()
+    path.moveTo(x, topY)
+    path.lineTo(x, newTop)
+    val s =
+      try {
+        prev.continueStroke(path, 0L, RETRY_SLIDE_MS, true)
+      } catch (e: RuntimeException) {
+        NikaDiag.log("holdfocus", "the slide higher is not possible: " + e)
+        liftAtTop(n)
+        return
+      }
+    stroke = s
+    topY = newTop
+    endY = newTop
+    NikaDiag.log("holdfocus", "Send is not seen, the finger slides higher (" + tries + ") to " + x.toInt() + "," + newTop.toInt())
+    val ok =
+      try {
+        service.dispatchGesture(
+          GestureDescription.Builder().addStroke(s).build(),
+          callback(n, "the slide higher") { holdTop(n) },
           handler,
         )
       } catch (e: RuntimeException) {
