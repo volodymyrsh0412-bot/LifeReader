@@ -34,7 +34,9 @@ import com.google.android.accessibility.utils.SharedPreferencesUtils
 import com.google.android.accessibility.utils.output.FeedbackItem
 import com.google.android.accessibility.utils.output.SpeechController
 import kotlin.math.PI
+import com.google.android.accessibility.talkback.R
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.sin
 
 /**
@@ -47,7 +49,9 @@ import kotlin.math.sin
  *   the upper and the lower half of the screen.
  *
  * A swipe has a short and a long length. While the finger moves, rising sounds and the spoken name
- * of the action tell what a release would do. A touch that starts in an edge band is left to
+ * of the action tell what a release would do. Version 154: a "bloop" sounds at each step, up and back
+ * down; going back from the long step gives the short step again (with a 3 mm margin), and going back
+ * to the edge says "Canceled", so a release there does nothing. A touch that starts in an edge band is left to
  * TalkBack until the finger has really moved, so taps and exploring near the edge keep working.
  */
 class NikaEdgeSwipe(
@@ -296,10 +300,17 @@ class NikaEdgeSwipe(
     }
     var newLevel = 0
     if (best != null) {
+      // Version 154: a step that is already reached stays until the finger is 3 mm back from it.
+      val same = best == edge
+      val margin = mmToPx(HYSTERESIS_MM)
+      val longPx = mmToPx(lengthMm(best, true))
+      val shortPx = mmToPx(lengthMm(best, false))
       val longOk =
-        actionFor(best, true) != UNASSIGNED && bestProgress >= mmToPx(lengthMm(best, true))
+        actionFor(best, true) != UNASSIGNED &&
+          (bestProgress >= longPx || (same && level == 2 && bestProgress >= longPx - margin))
       val shortOk =
-        actionFor(best, false) != UNASSIGNED && bestProgress >= mmToPx(lengthMm(best, false))
+        actionFor(best, false) != UNASSIGNED &&
+          (bestProgress >= shortPx || (same && level >= 1 && bestProgress >= shortPx - margin))
       newLevel = if (longOk) 2 else if (shortOk) 1 else 0
     }
     // Rising ticks while the finger goes further, one every 5 mm.
@@ -311,25 +322,53 @@ class NikaEdgeSwipe(
       }
     }
     if (best != edge || newLevel != level) {
-      val changedUp = newLevel > level
+      val before = level
+      val changedUp = newLevel > level || (best != edge && newLevel > 0)
       edge = best
       level = newLevel
       if (level > 0 && best != null) {
-        if (soundOn) beep(if (changedUp) 900 + 250 * level else 700, 90)
-        if (speakOn) {
-          val name = GestureShortcutMapping.getActionString(context, actionFor(best, level == 2))
-          service
-            .speechController
-            .speak(
-              name,
-              SpeechController.QUEUE_MODE_FLUSH_ALL,
-              FeedbackItem.FLAG_NO_HISTORY or FeedbackItem.FLAG_FORCE_FEEDBACK_ALL,
-              null,
-              Performance.EVENT_ID_UNTRACKED,
-            )
+        if (soundOn) {
+          if (changedUp) bloop(220, if (level == 2) 760 else 620, if (level == 2) 130 else 90, level == 2)
+          else bloop(760, 300, 110, false)
         }
+        say(GestureShortcutMapping.getActionString(context, actionFor(best, level == 2)))
+      } else if (before > 0) {
+        // Back at the edge: nothing will happen on release.
+        if (soundOn) bloop(520, 160, 150, true)
+        say(context.getString(R.string.nika_edge_cancel))
       }
     }
+  }
+
+  private fun say(text: CharSequence?) {
+    if (!speakOn || text.isNullOrEmpty()) return
+    service
+      .speechController
+      .speak(
+        text,
+        SpeechController.QUEUE_MODE_FLUSH_ALL,
+        FeedbackItem.FLAG_NO_HISTORY or FeedbackItem.FLAG_FORCE_FEEDBACK_ALL,
+        null,
+        Performance.EVENT_ID_UNTRACKED,
+      )
+  }
+
+  /** A water-drop "bloop": the pitch glides from [from] to [to] Hz and the sound dies away. */
+  private fun bloop(from: Int, to: Int, ms: Int, strong: Boolean) {
+    val rate = 22050
+    val n = rate * ms / 1000
+    val data = ShortArray(n)
+    val amp = if (strong) 15000.0 else 10500.0
+    var phase = 0.0
+    for (i in 0 until n) {
+      val t = i.toDouble() / n
+      val f = from + (to - from) * (1 - exp(-5.0 * t))
+      phase += 2.0 * PI * f / rate
+      val attack = minOf(1.0, i / (rate * 0.004))
+      val env = attack * exp(-3.5 * t)
+      data[i] = (sin(phase) * amp * env).toInt().toShort()
+    }
+    play(data, ms)
   }
 
   /** Plays a short sine tone. */
@@ -342,6 +381,16 @@ class NikaEdgeSwipe(
         val fade = minOf(1f, minOf(i, n - 1 - i) / (rate * 0.005f))
         data[i] = (sin(2.0 * PI * freq * i / rate) * 9000 * fade).toInt().toShort()
       }
+      play(data, ms)
+    } catch (e: RuntimeException) {
+      // No sound is not worth a crash.
+    }
+  }
+
+  private fun play(data: ShortArray, ms: Int) {
+    try {
+      val n = data.size
+      val rate = 22050
       val track =
         AudioTrack.Builder()
           .setAudioAttributes(
@@ -370,6 +419,7 @@ class NikaEdgeSwipe(
 
   companion object {
     const val UNASSIGNED = "UNASSIGNED"
+    private const val HYSTERESIS_MM = 3
     const val PREF_DEBUG = "nika_edge_debug"
     const val PREF_IPH_ENABLED = "nika_iph_enabled"
     const val PREF_IPH_SPEAK = "nika_iph_speak"
