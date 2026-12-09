@@ -179,11 +179,13 @@ class NikaEdgeSwipe(
           Phase.PENDING -> {
             if (!anyProgress(event.rawX, event.rawY)) return false
             phase = Phase.CLAIMED
+            notHold()
             claimed()
             update(event.rawX, event.rawY)
             return true
           }
           Phase.CLAIMED -> {
+            if (com.google.android.accessibility.utils.NikaSilence.hold) notHold()
             update(event.rawX, event.rawY)
             return true
           }
@@ -214,6 +216,18 @@ class NikaEdgeSwipe(
         return was
       }
       else -> return phase == Phase.CLAIMED
+    }
+  }
+
+  /**
+   * Version 155: an edge swipe is a gesture, not a finger held on a record button. Without this, a slow swipe (no
+   * touch exploration for 0.7 s) switched the speech off until the finger was lifted, so the steps were silent.
+   */
+  private fun notHold() {
+    try {
+      com.google.android.accessibility.talkback.nikafocus.NikaHold.gesture()
+    } catch (e: RuntimeException) {
+      // The speech of the steps is not worth a crash.
     }
   }
 
