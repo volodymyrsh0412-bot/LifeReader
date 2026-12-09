@@ -18,7 +18,9 @@ package com.google.android.accessibility.utils
 
 import android.app.ActivityManager
 import android.content.Context
+import android.content.BroadcastReceiver
 import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.AudioPlaybackConfiguration
@@ -26,6 +28,7 @@ import android.os.Debug
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.os.UserManager
 import android.provider.Settings
 
 /**
@@ -39,8 +42,14 @@ import android.provider.Settings
  * Version 100 / Nika 149: when the chosen engine failed and the screen reader went over to another one (for example to
  * Google), the guard comes back to the chosen engine (the one of the setting of Nika, or the preferred engine of the
  * system) every 30 seconds; if the chosen engine fails again soon, it waits longer (up to 10 minutes).
+ *
+ * Version 150 / SmartKey 101: before the first unlock after a restart the screen reader can speak with its own engine
+ * (the setting "Engine before the first unlock"; only the engines that work before the unlock are listed). Right
+ * after the unlock it comes back to the chosen engine. The chosen engine is now asked from the engine wrapper itself
+ * (it knows the voice profiles too).
  */
 object NikaTtsWatch {
+  const val PREF_LOCKED = "nika_locked_tts"
   private const val WAIT_MS = 3500L
   private const val GAP_MS = 20000L
   private const val MEM_MS = 60000L
@@ -102,8 +111,34 @@ object NikaTtsWatch {
       NikaDiag.log("tts", "the guard cannot watch the sound: " + e)
     }
     main.postDelayed(mem, 5000L)
-    main.postDelayed(back, 30000L)
+    main.postDelayed(back, if (locked(c)) 1500L else 30000L)
+    try {
+      val r =
+        object : BroadcastReceiver() {
+          override fun onReceive(ctx: Context?, intent: Intent?) {
+            NikaDiag.log("tts", "the phone is unlocked: coming back to the chosen engine")
+            backMs = 30000L
+            lastReturn = 0L
+            main.removeCallbacks(back)
+            main.postDelayed(back, 1000L)
+          }
+        }
+      val f = IntentFilter(Intent.ACTION_USER_UNLOCKED)
+      if (android.os.Build.VERSION.SDK_INT >= 33) c.registerReceiver(r, f, Context.RECEIVER_EXPORTED) else c.registerReceiver(r, f)
+    } catch (e: Throwable) {
+      NikaDiag.log("tts", "the unlock is not watched: " + e)
+    }
   }
+
+  /** True before the first unlock after a restart (the storage of the apps is still closed). */
+  @JvmStatic
+  fun locked(c: Context): Boolean =
+    try {
+      val um = c.getSystemService(UserManager::class.java)
+      um != null && !um.isUserUnlocked
+    } catch (e: Throwable) {
+      false
+    }
 
   private fun isSpeech(a: AudioAttributes?): Boolean {
     if (a == null) return false
@@ -174,8 +209,30 @@ object NikaTtsWatch {
     return engine
   }
 
-  /** The engine the person chose: in the setting of Nika, or else the preferred engine of the system. */
-  private fun chosen(c: Context): String? {
+  /**
+   * The engine the person chose: before the first unlock the engine of that setting; else what the engine wrapper
+   * wants (the voice profile, the setting of Nika or the preferred engine of the system); else the settings.
+   */
+  private fun chosen(c: Context, fo: Any?): String? {
+    if (locked(c)) {
+      val l =
+        try {
+          SharedPreferencesUtils.getSharedPreferences(c).getString(PREF_LOCKED, null)
+        } catch (e: Throwable) {
+          null
+        }
+      if (!l.isNullOrEmpty()) return l
+    }
+    if (fo != null) {
+      try {
+        val m = fo.javaClass.getDeclaredMethod("getTargetEngine")
+        m.isAccessible = true
+        val v = m.invoke(fo) as? String
+        if (!v.isNullOrEmpty()) return v
+      } catch (e: Throwable) {
+        // an older wrapper: the settings below
+      }
+    }
     val p =
       try {
         SharedPreferencesUtils.getSharedPreferences(c).getString("pref_tts_engine", null)
@@ -193,7 +250,7 @@ object NikaTtsWatch {
       val fo = wrapper() ?: return
       val engines = engines(c)
       val cur = current(fo, engines)
-      val want = chosen(c)
+      val want = chosen(c, fo)
       if (want.isNullOrEmpty() || cur.isNullOrEmpty() || want == cur || !engines.contains(want)) {
         if (want == cur && SystemClock.uptimeMillis() - lastReturn > 600000L) backMs = 30000L
         return

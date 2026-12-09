@@ -123,6 +123,9 @@ class MacroEditFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
       p.up = if (i > 0) ({ move(i, -1) }) else null
       p.down = if (i < macro.steps.size - 1) ({ move(i, 1) }) else null
       p.remove = { removeAt(i) }
+      p.top = if (i > 0) ({ moveTo(i, 0) }) else null
+      p.bottom = if (i < macro.steps.size - 1) ({ moveTo(i, macro.steps.size - 1) }) else null
+      p.before = if (macro.steps.size > 2) ({ chooseBefore(i) }) else null
       p.setOnPreferenceClickListener {
         showStepMenu(p.title.toString(), i, macro.steps.size)
         true
@@ -181,6 +184,33 @@ class MacroEditFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
         m.steps.add(j, s)
       }
     }
+
+  /** Version 150: moves the step to the place [to] (0 is the beginning). */
+  private fun moveTo(index: Int, to: Int) =
+    update { m ->
+      if (index in m.steps.indices) {
+        val s = m.steps.removeAt(index)
+        m.steps.add(to.coerceIn(0, m.steps.size), s)
+      }
+    }
+
+  /** Version 150: "Move before...": the list of the other steps; the step goes before the chosen one. */
+  private fun chooseBefore(index: Int) {
+    val act = activity ?: return
+    val ctx = context ?: return
+    val macro = NikaMacros.find(ctx, macroId) ?: return
+    if (index !in macro.steps.indices) return
+    val others = macro.steps.indices.filter { it != index }
+    val labels = others.map { (it + 1).toString() + ". " + describe(macro.steps[it]) }.toTypedArray()
+    AlertDialog.Builder(act)
+      .setTitle(R.string.nika_mo_before_title)
+      .setItems(labels) { _, which ->
+        val j = others[which]
+        moveTo(index, if (j > index) j - 1 else j)
+      }
+      .setNegativeButton(android.R.string.cancel, null)
+      .show()
+  }
 
   private fun removeAt(index: Int) = update { m -> if (index in m.steps.indices) m.steps.removeAt(index) }
 
@@ -334,6 +364,9 @@ class MacroEditFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
     val actions = ArrayList<() -> Unit>()
     if (index > 0) { labels.add(getString(R.string.nika_mo_up)); actions.add { move(index, -1) } }
     if (index < size - 1) { labels.add(getString(R.string.nika_mo_down)); actions.add { move(index, 1) } }
+    if (index > 0) { labels.add(getString(R.string.nika_mo_top)); actions.add { moveTo(index, 0) } }
+    if (index < size - 1) { labels.add(getString(R.string.nika_mo_bottom)); actions.add { moveTo(index, size - 1) } }
+    if (size > 2) { labels.add(getString(R.string.nika_mo_before)); actions.add { chooseBefore(index) } }
     labels.add(getString(R.string.nika_mac_delete)); actions.add { removeAt(index) }
     AlertDialog.Builder(act)
       .setTitle(title)
@@ -502,10 +535,16 @@ class MacroEditFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
     var up: (() -> Unit)? = null
     var down: (() -> Unit)? = null
     var remove: (() -> Unit)? = null
+    var top: (() -> Unit)? = null
+    var bottom: (() -> Unit)? = null
+    var before: (() -> Unit)? = null
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
       super.onBindViewHolder(holder)
       val v: View = holder.itemView
+      top?.let { f -> ViewCompat.addAccessibilityAction(v, context.getString(R.string.nika_mo_top)) { _, _ -> f(); true } }
+      bottom?.let { f -> ViewCompat.addAccessibilityAction(v, context.getString(R.string.nika_mo_bottom)) { _, _ -> f(); true } }
+      before?.let { f -> ViewCompat.addAccessibilityAction(v, context.getString(R.string.nika_mo_before)) { _, _ -> f(); true } }
       up?.let { f -> ViewCompat.addAccessibilityAction(v, context.getString(R.string.nika_mo_up)) { _, _ -> f(); true } }
       down?.let { f -> ViewCompat.addAccessibilityAction(v, context.getString(R.string.nika_mo_down)) { _, _ -> f(); true } }
       remove?.let { f -> ViewCompat.addAccessibilityAction(v, context.getString(R.string.nika_mac_delete)) { _, _ -> f(); true } }

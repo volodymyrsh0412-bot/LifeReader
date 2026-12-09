@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_locked_tts_title">Syntezator przed pierwszym odblokowaniem</string>
+    <string name="nika_locked_tts_same">Zwykły syntezator</string>
+    <string name="nika_mo_top">Na początek</string>
+    <string name="nika_mo_bottom">Na koniec</string>
+    <string name="nika_mo_before">Przenieś przed…</string>
+    <string name="nika_mo_before_title">Przed którym elementem?</string>
+    <string name="nika_live_search_hint">Szukaj na tym ekranie</string>
+    <string name="nika_live_search_found">Znaleziono: %1$d</string>
+    <string name="nika_live_search_none">Nic nie znaleziono</string>
+    <string name="nika_live_search_all">Pokazano wszystkie elementy</string>
+    <string name="nika_radial_at_finger_title">Menu tam, gdzie skończył się gest</string>
+    <string name="nika_radial_at_finger_summary">Koło menu otwiera się pod palcem, a nie na środku ekranu</string>
+</resources>

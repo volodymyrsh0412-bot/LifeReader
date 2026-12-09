@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_locked_tts_title">Сінтэзатар да першай разблакіроўкі</string>
+    <string name="nika_locked_tts_same">Звычайны сінтэзатар</string>
+    <string name="nika_mo_top">У пачатак</string>
+    <string name="nika_mo_bottom">У канец</string>
+    <string name="nika_mo_before">Перамясціць перад…</string>
+    <string name="nika_mo_before_title">Перад якім пунктам?</string>
+    <string name="nika_live_search_hint">Пошук на гэтым экране</string>
+    <string name="nika_live_search_found">Знойдзена: %1$d</string>
+    <string name="nika_live_search_none">Нічога не знойдзена</string>
+    <string name="nika_live_search_all">Паказаны ўсе пункты</string>
+    <string name="nika_radial_at_finger_title">Меню там, дзе скончыўся жэст</string>
+    <string name="nika_radial_at_finger_summary">Кола меню адкрываецца пад пальцам, а не пасярэдзіне экрана</string>
+</resources>

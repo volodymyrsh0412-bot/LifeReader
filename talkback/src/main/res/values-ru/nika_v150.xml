@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_locked_tts_title">Синтезатор до первой разблокировки</string>
+    <string name="nika_locked_tts_same">Обычный синтезатор</string>
+    <string name="nika_mo_top">В начало</string>
+    <string name="nika_mo_bottom">В конец</string>
+    <string name="nika_mo_before">Переместить перед…</string>
+    <string name="nika_mo_before_title">Перед каким пунктом?</string>
+    <string name="nika_live_search_hint">Поиск на этом экране</string>
+    <string name="nika_live_search_found">Найдено: %1$d</string>
+    <string name="nika_live_search_none">Ничего не найдено</string>
+    <string name="nika_live_search_all">Показаны все пункты</string>
+    <string name="nika_radial_at_finger_title">Меню там, где закончился жест</string>
+    <string name="nika_radial_at_finger_summary">Круг меню открывается под пальцем, а не посередине экрана</string>
+</resources>

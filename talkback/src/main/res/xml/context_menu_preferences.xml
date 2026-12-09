@@ -14,6 +14,11 @@
         android:summary="%s"
         android:entries="@array/nika_radial_gap_entries"
         android:entryValues="@array/nika_radial_gap_values" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="false"
+        android:key="nika_radial_at_finger"
+        android:summary="@string/nika_radial_at_finger_summary"
+        android:title="@string/nika_radial_at_finger_title" />
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:fragment="com.google.android.accessibility.talkback.preference.base.MenuOrderFragment"
         android:key="pref_nika_menu_order"

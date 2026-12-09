@@ -92,4 +92,5 @@
       android:key="nika_ca_lang"
       android:summary="%s"
       android:title="@string/nika_ca_lang_title" />
+  <com.google.android.accessibility.talkback.preference.base.NikaLockedTtsPreference android:key="nika_locked_tts" android:defaultValue="" android:title="@string/nika_locked_tts_title" android:summary="%s" />
 </PreferenceScreen>

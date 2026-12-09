@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_locked_tts_title">Speech engine before the first unlock</string>
+    <string name="nika_locked_tts_same">The usual engine</string>
+    <string name="nika_mo_top">Move to the beginning</string>
+    <string name="nika_mo_bottom">Move to the end</string>
+    <string name="nika_mo_before">Move before…</string>
+    <string name="nika_mo_before_title">Before which item?</string>
+    <string name="nika_live_search_hint">Search on this screen</string>
+    <string name="nika_live_search_found">Found: %1$d</string>
+    <string name="nika_live_search_none">Nothing found</string>
+    <string name="nika_live_search_all">All items are shown</string>
+    <string name="nika_radial_at_finger_title">Menu where the gesture ended</string>
+    <string name="nika_radial_at_finger_summary">The circle opens under the finger, not in the middle of the screen</string>
+</resources>

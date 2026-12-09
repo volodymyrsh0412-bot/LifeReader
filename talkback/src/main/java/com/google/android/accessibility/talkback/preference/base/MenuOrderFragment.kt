@@ -81,6 +81,9 @@ class MenuOrderFragment : NikaKeysBaseFragment(R.xml.menu_order_preferences) {
       p.up = if (i > 0) ({ move(key, -1) }) else null
       p.down = if (i < order.size - 1) ({ move(key, 1) }) else null
       p.remove = { delete(key) }
+      p.top = if (i > 0) ({ moveTo(key, 0) }) else null
+      p.bottom = if (i < order.size - 1) ({ moveTo(key, order.size - 1) }) else null
+      p.before = if (order.size > 2) ({ chooseBefore(key) }) else null
       p.setOnPreferenceClickListener {
         showMenu(entry.second, key, i, order.size)
         true
@@ -144,6 +147,15 @@ class MenuOrderFragment : NikaKeysBaseFragment(R.xml.menu_order_preferences) {
     if (index < size - 1) {
       labels.add(getString(R.string.nika_mo_down)); actions.add { move(key, 1) }
     }
+    if (index > 0) {
+      labels.add(getString(R.string.nika_mo_top)); actions.add { moveTo(key, 0) }
+    }
+    if (index < size - 1) {
+      labels.add(getString(R.string.nika_mo_bottom)); actions.add { moveTo(key, size - 1) }
+    }
+    if (size > 2) {
+      labels.add(getString(R.string.nika_mo_before)); actions.add { chooseBefore(key) }
+    }
     labels.add(getString(R.string.nika_mo_delete))
     actions.add { delete(key) }
     AlertDialog.Builder(act)
@@ -167,15 +179,62 @@ class MenuOrderFragment : NikaKeysBaseFragment(R.xml.menu_order_preferences) {
     rebuild()
   }
 
+  /** Version 150: moves the item to the place [to] (0 is the beginning) of the list. */
+  private fun moveTo(key: String, to: Int) {
+    val ctx = context ?: return
+    NikaMenuOrder.listForScreen(ctx)
+    val order = NikaMenuOrder.load(ctx, NikaMenuOrder.ORDER_KEY)
+    val i = order.indexOf(key)
+    if (i < 0) return
+    order.removeAt(i)
+    order.add(to.coerceIn(0, order.size), key)
+    NikaMenuOrder.save(ctx, NikaMenuOrder.ORDER_KEY, order)
+    NikaMenuOrder.setCustom(ctx)
+    rebuild()
+  }
+
+  /** Version 150: "Move before...": the list of the other items; the item goes before the chosen one. */
+  private fun chooseBefore(key: String) {
+    val act = activity ?: return
+    val list = NikaMenuOrder.listForScreen(act).filter { it.first != key }
+    if (list.isEmpty()) return
+    AlertDialog.Builder(act)
+      .setTitle(R.string.nika_mo_before_title)
+      .setItems(list.map { it.second }.toTypedArray()) { _, which ->
+        val ctx = context ?: return@setItems
+        val order = NikaMenuOrder.load(ctx, NikaMenuOrder.ORDER_KEY)
+        order.remove(key)
+        val j = order.indexOf(list[which].first)
+        order.add(if (j < 0) order.size else j, key)
+        NikaMenuOrder.save(ctx, NikaMenuOrder.ORDER_KEY, order)
+        NikaMenuOrder.setCustom(ctx)
+        rebuild()
+      }
+      .setNegativeButton(android.R.string.cancel, null)
+      .show()
+  }
+
   /** A row of the menu with the accessibility actions "move up", "move down" and "delete". */
   class MovePreference(context: android.content.Context) : Preference(context) {
     var up: (() -> Unit)? = null
     var down: (() -> Unit)? = null
     var remove: (() -> Unit)? = null
+    var top: (() -> Unit)? = null
+    var bottom: (() -> Unit)? = null
+    var before: (() -> Unit)? = null
 
     override fun onBindViewHolder(holder: PreferenceViewHolder) {
       super.onBindViewHolder(holder)
       val v: View = holder.itemView
+      top?.let { f ->
+        ViewCompat.addAccessibilityAction(v, context.getString(R.string.nika_mo_top)) { _, _ -> f(); true }
+      }
+      bottom?.let { f ->
+        ViewCompat.addAccessibilityAction(v, context.getString(R.string.nika_mo_bottom)) { _, _ -> f(); true }
+      }
+      before?.let { f ->
+        ViewCompat.addAccessibilityAction(v, context.getString(R.string.nika_mo_before)) { _, _ -> f(); true }
+      }
       up?.let { f ->
         ViewCompat.addAccessibilityAction(v, context.getString(R.string.nika_mo_up)) { _, _ -> f(); true }
       }
