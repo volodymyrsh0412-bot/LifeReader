@@ -50,6 +50,7 @@ import android.provider.Settings
  */
 object NikaTtsWatch {
   const val PREF_LOCKED = "nika_locked_tts"
+  private const val GOOGLE = "com.google.android.tts"
   private const val WAIT_MS = 3500L
   private const val GAP_MS = 20000L
   private const val MEM_MS = 60000L
@@ -60,6 +61,7 @@ object NikaTtsWatch {
   @Volatile private var lastPlay = 0L
   @Volatile private var pending = 0L
   @Volatile private var seenPlay = false
+  private var silentInRow = 0
   private var lastFix = 0L
   private var fixes = 0
   private val check = Runnable { check() }
@@ -80,7 +82,8 @@ object NikaTtsWatch {
       if (pending == 0L || pending < lastPlay) {
         pending = now
         main.removeCallbacks(check)
-        main.postDelayed(check, WAIT_MS)
+        // Version 151: a long text takes some engines (MultiTTS with the voices of Microsoft) longer to start.
+        main.postDelayed(check, WAIT_MS + minOf(text.length * 25L, 8000L))
       }
     } catch (e: Throwable) {
       // the guard never stops the speech
@@ -148,8 +151,31 @@ object NikaTtsWatch {
 
   private fun check() {
     val p = pending
-    if (p == 0L || lastPlay >= p) return
+    if (p == 0L || lastPlay >= p) {
+      silentInRow = 0
+      return
+    }
     val now = SystemClock.uptimeMillis()
+    // Version 151: an engine that keeps its sound open (MultiTTS) sends no new start of the sound: ask what plays now.
+    try {
+      val am = app?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+      if (am != null && am.activePlaybackConfigurations.any { isSpeech(it.audioAttributes) }) {
+        lastPlay = now
+        pending = 0L
+        silentInRow = 0
+        return
+      }
+    } catch (e: Throwable) {
+      // as before
+    }
+    // Version 151: one silence may be a slow start; the engine is connected again only after two in a row.
+    silentInRow++
+    if (silentInRow < 2) {
+      NikaDiag.log("tts", "no speech yet " + (now - p) + " ms after the text; waiting for the next text before connecting again")
+      pending = 0L
+      return
+    }
+    silentInRow = 0
     if (now - lastFix < GAP_MS) return
     lastFix = now
     pending = 0L
@@ -222,6 +248,9 @@ object NikaTtsWatch {
           null
         }
       if (!l.isNullOrEmpty()) return l
+      // Version 102 (SmartKey): the setting was never chosen -> Google speech, if it is on the phone (it works before
+      // the unlock); otherwise the phone would speak with its own default engine.
+      if (l == null && c.packageName.contains("smartkey") && engines(c).contains(GOOGLE)) return GOOGLE
     }
     if (fo != null) {
       try {

@@ -468,27 +468,68 @@ object NikaScreenTargets {
    * reading control "Vertical navigation" does, but as an action for a gesture or a key. When there is none, the list
    * is scrolled and the search is tried once more.
    */
-  private fun vertical(service: TalkBackService, down: Boolean, again: Boolean = false) {
-    val cur =
+  /**
+   * The list (a scrollable container that scrolls up and down) that holds [n], or null.
+   */
+  private fun scrollList(n: AccessibilityNodeInfo?): AccessibilityNodeInfo? {
+    var p = n
+    var depth = 0
+    while (p != null && depth < 30) {
+      val cls = p.className?.toString() ?: ""
+      if (p.isScrollable && !cls.contains("Horizontal") && !cls.contains("ViewPager")) return p
+      p = p.parent
+      depth++
+    }
+    return null
+  }
+
+  /**
+   * Version 151: in a list (YouTube, the feeds) the item below or above that is not yet on the screen comes first: the
+   * list scrolls and the next item gets the focus, instead of jumping out to the panel under the list. Out of the list
+   * the focus goes only at the end of it (the list does not scroll any more).
+   */
+  private fun vertical(service: TalkBackService, down: Boolean, again: Boolean = false, listRect: Rect? = null) {
+    var cur =
       try {
         service.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
       } catch (e: RuntimeException) {
         null
       }
-    if (cur == null) {
-      say(service, service.getString(R.string.nika_tg_no_focus))
-      return
+    if (cur != null) {
+      try {
+        cur.refresh()
+      } catch (e: RuntimeException) {
+        // the old state
+      }
     }
     val c = Rect()
-    cur.getBoundsInScreen(c)
+    if (cur != null && cur.isVisibleToUser) {
+      cur.getBoundsInScreen(c)
+    } else if (again && listRect != null) {
+      // The focused item went out of the screen with the scroll: start from the edge of the list.
+      cur = null
+      if (down) c.set(listRect.left, listRect.top - 2, listRect.right, listRect.top - 1)
+      else c.set(listRect.left, listRect.bottom + 1, listRect.right, listRect.bottom + 2)
+    } else if (cur == null) {
+      say(service, service.getString(R.string.nika_tg_no_focus))
+      return
+    } else {
+      cur.getBoundsInScreen(c)
+    }
+    val list = scrollList(cur)
+    val lr = Rect()
+    if (list != null) list.getBoundsInScreen(lr) else if (listRect != null) lr.set(listRect)
     val root =
       try {
-        service.windows.firstOrNull { it.id == cur.windowId }?.root ?: service.rootInActiveWindow
+        val wid = cur?.windowId ?: -1
+        service.windows.firstOrNull { it.id == wid }?.root ?: service.rootInActiveWindow
       } catch (e: RuntimeException) {
         service.rootInActiveWindow
       } ?: return
     var best: AccessibilityNodeInfo? = null
     var bestScore = Long.MAX_VALUE
+    var inside: AccessibilityNodeInfo? = null
+    var insideScore = Long.MAX_VALUE
     val r = Rect()
     val stack = ArrayDeque<AccessibilityNodeInfo>()
     stack.add(root)
@@ -497,7 +538,7 @@ object NikaScreenTargets {
       val n = stack.removeLast()
       count++
       for (i in 0 until n.childCount) n.getChild(i)?.let { stack.add(it) }
-      if (!n.isVisibleToUser || n == cur) continue
+      if (!n.isVisibleToUser || (cur != null && n == cur)) continue
       val speaks = n.isFocusable || n.isClickable || n.isLongClickable || !n.text.isNullOrEmpty() || !n.contentDescription.isNullOrEmpty()
       if (!speaks) continue
       n.getBoundsInScreen(r)
@@ -515,8 +556,32 @@ object NikaScreenTargets {
         bestScore = score
         best = n
       }
+      if (!lr.isEmpty && lr.contains(r) && score < insideScore) {
+        insideScore = score
+        inside = n
+      }
     }
-    val target = best
+    val target: AccessibilityNodeInfo? =
+      when {
+        inside != null -> inside
+        // The item below is outside the list: first try to scroll the list.
+        list != null && !again -> {
+          val ok =
+            try {
+              list.performAction(if (down) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
+            } catch (e: RuntimeException) {
+              false
+            }
+          if (ok) {
+            NikaDiag.log("targets", "vertical " + (if (down) "down" else "up") + ": the list scrolls")
+            val keep = Rect(lr)
+            handler.postDelayed({ vertical(service, down, true, keep) }, 450L)
+            return
+          }
+          best
+        }
+        else -> best
+      }
     if (target != null) {
       val ok =
         try {
@@ -524,25 +589,8 @@ object NikaScreenTargets {
         } catch (e: RuntimeException) {
           false
         }
-      NikaDiag.log("targets", "vertical " + (if (down) "down" else "up") + ": " + ok)
+      NikaDiag.log("targets", "vertical " + (if (down) "down" else "up") + ": " + ok + (if (inside != null) " (in the list)" else ""))
       return
-    }
-    if (!again) {
-      // scroll the list that holds the focus and try once more
-      var p: AccessibilityNodeInfo? = cur
-      while (p != null && !p.isScrollable) p = p.parent
-      if (p != null) {
-        val ok =
-          try {
-            p.performAction(if (down) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
-          } catch (e: RuntimeException) {
-            false
-          }
-        if (ok) {
-          handler.postDelayed({ vertical(service, down, true) }, 450L)
-          return
-        }
-      }
     }
     say(service, service.getString(if (down) R.string.nika_tg_none_below else R.string.nika_tg_none_above))
   }
