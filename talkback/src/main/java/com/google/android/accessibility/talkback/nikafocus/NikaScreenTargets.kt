@@ -631,7 +631,8 @@ object NikaScreenTargets {
         inside = n
       }
       val smallButton =
-        (n.isClickable || n.isFocusable) && r.width() < refW * SMALL_PART && r.height() < refW * SMALL_PART
+        ((n.isClickable || n.isFocusable) && r.width() < refW * SMALL_PART && r.height() < refW * SMALL_PART) ||
+          buttonRow(n)
       if (inList && !smallButton && score < insideBigScore) {
         insideBigScore = score
         insideBig = n
@@ -644,7 +645,7 @@ object NikaScreenTargets {
       return
     }
     if (!curSmall && inside != null && insideBig != inside) {
-      NikaDiag.log("targets", "vertical " + (if (down) "down" else "up") + ": small buttons passed by")
+      NikaDiag.log("targets", "vertical " + (if (down) "down" else "up") + ": small buttons or a row of buttons passed by")
       // Only small buttons are left on the screen: the list scrolls first (the next big item is below them).
       inside = if (insideBig == null && list != null && tries < SCROLL_DELAYS.size) null else (insideBig ?: inside)
     }
@@ -689,6 +690,29 @@ object NikaScreenTargets {
   }
 
   private val SCROLL_DELAYS = longArrayOf(500L, 1000L, 1500L)
+
+  /** Version 160: labels of the row of buttons under a video (YouTube, YouTube ReVanced), in the languages of the phone. */
+  private val ROW_LABELS =
+    listOf(
+      "перейти до каналу", "перейти на канал", "меню дій", "меню действий", "go to channel", "action menu",
+      "przejdź do kanału", "menu czynności", "перайсці на канал", "меню дзеянняў",
+    )
+
+  /**
+   * Version 160: a row that does nothing by itself and only holds buttons («Перейти до каналу … Меню дій для відео …»
+   * under a video). It is as wide as the video card, so the size check above does not catch it.
+   */
+  private fun buttonRow(n: AccessibilityNodeInfo): Boolean {
+    val label = ((n.contentDescription ?: n.text)?.toString() ?: "").trim().lowercase()
+    if (ROW_LABELS.any { label.startsWith(it) }) return true
+    if (n.isClickable || n.isLongClickable) return false
+    var clickable = 0
+    for (i in 0 until minOf(n.childCount, 8)) {
+      val ch = n.getChild(i) ?: continue
+      if (ch.isClickable) clickable++
+    }
+    return clickable >= 2 && n.text.isNullOrEmpty() && clickable == minOf(n.childCount, 8)
+  }
   private const val SMALL_PART = 0.3
 
   /**

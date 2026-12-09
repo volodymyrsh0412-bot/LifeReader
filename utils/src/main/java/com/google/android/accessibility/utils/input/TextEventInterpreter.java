@@ -631,7 +631,7 @@ public class TextEventInterpreter {
         interpretation.setReason("from==0 to==textLength and hasKeyboardAction");
         return interpretation;
       } else if (mHistory.getLastFromIndex() != mHistory.getLastToIndex() && fromIndex == toIndex) {
-        interpretation.setEvent(TextEventInterpretation.SELECTION_MOVE_CURSOR_SELECTION_CLEARED);
+        mHistory.setLastFromIndex(fromIndex); mHistory.setLastToIndex(toIndex); if (true) return interpretation.setInvalid("nika-no-cleared: the cursor moved"); interpretation.setEvent(TextEventInterpretation.SELECTION_MOVE_CURSOR_SELECTION_CLEARED);
         interpretation.setReason("mLastFromIndex != mLastToIndex && fromIndex == toIndex");
         return interpretation;
       }

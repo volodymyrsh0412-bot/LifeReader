@@ -30,8 +30,8 @@ import com.google.android.accessibility.utils.output.SpeechController
 /**
  * Nika, version 157: the selected text in an edit field.
  * - When the selection stops changing for a moment, the whole selected text is said: "Selected: ...".
- * - When the selected text is deleted (or cut, or typed over), the whole deleted text is said, then "Selection canceled".
- * - When the selection just goes away (the cursor moved, the selection mode was turned off), "Selection canceled".
+ * - When the selected text is deleted (or cut, or typed over), the whole deleted text is said.
+ * Version 159: "Selection canceled" is never said (neither here nor by the screen reader itself, TextEventInterpreter).
  * Deleting one letter at a time is not touched. Password fields are not read.
  */
 object NikaSelectionSpeak {
@@ -97,8 +97,6 @@ object NikaSelectionSpeak {
       lastTo = selTo
       lastAt = SystemClock.uptimeMillis()
       handler.removeCallbacks(sayAll)
-      handler.removeCallbacks(sayCleared)
-      handler.postDelayed(sayCleared, CLEARED_MS)
       NikaDiag.log("selection", "the selection went away (" + lastSel.length + " characters)")
     }
     sel = ""
@@ -127,7 +125,7 @@ object NikaSelectionSpeak {
     lastSel = ""
     NikaDiag.log("selection", "the selected text is deleted (" + gone.length + " characters)")
     val s = service ?: return
-    val words = s.getString(R.string.nika_sel_deleted, gone) + ". " + s.getString(R.string.nika_sel_cleared)
+    val words = s.getString(R.string.nika_sel_deleted, gone)
     // A little later, so that it is not cut by the own speech of the field.
     handler.postDelayed({ speak(s, words) }, 150L)
   }
