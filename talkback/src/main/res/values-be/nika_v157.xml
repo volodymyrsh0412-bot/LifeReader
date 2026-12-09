@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_sel_selected">Вылучана: %1$s</string>
+    <string name="nika_sel_deleted">Выдалена: %1$s</string>
+    <string name="nika_sel_cleared">Вылучэнне скасавана</string>
+</resources>

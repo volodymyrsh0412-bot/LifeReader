@@ -483,15 +483,63 @@ object NikaScreenTargets {
     return null
   }
 
+  /** Version 156: the biggest list on the screen that holds the point [x], [y] (for a focus on a floating view). */
+  private fun listAt(root: AccessibilityNodeInfo, x: Int, y: Int): AccessibilityNodeInfo? {
+    var found: AccessibilityNodeInfo? = null
+    var area = 0L
+    val r = Rect()
+    val stack = ArrayDeque<AccessibilityNodeInfo>()
+    stack.add(root)
+    var count = 0
+    while (stack.isNotEmpty() && count < 3000) {
+      val n = stack.removeLast()
+      count++
+      for (i in 0 until n.childCount) n.getChild(i)?.let { stack.add(it) }
+      val cls = n.className?.toString() ?: ""
+      if (!n.isScrollable || !n.isVisibleToUser || cls.contains("Horizontal") || cls.contains("ViewPager")) continue
+      n.getBoundsInScreen(r)
+      val a = r.width().toLong() * r.height()
+      if (r.contains(x, y) && a > area) {
+        area = a
+        found = n
+      }
+    }
+    return found
+  }
+
+  /** True while the list can still scroll that way (it offers the scroll action). */
+  private fun canScroll(list: AccessibilityNodeInfo, down: Boolean): Boolean =
+    try {
+      list.refresh()
+      val id = if (down) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+      list.actionList.any { it.id == id }
+    } catch (e: RuntimeException) {
+      false
+    }
+
   /**
    * Version 151: in a list (YouTube, the feeds) the item below or above that is not yet on the screen comes first: the
    * list scrolls and the next item gets the focus, instead of jumping out to the panel under the list. Out of the list
    * the focus goes only at the end of it (the list does not scroll any more).
+   *
+   * Version 156: older items (yesterday's messages in Telegram) are loaded by the app some time after the scroll. So
+   * after a scroll that brought nothing new, the list is scrolled and searched again, up to 3 times (0.5, 1 and 1.5 s),
+   * and "no items" is said only when the list cannot scroll any more. Only real items of the list count as its items:
+   * a floating view over it (the date at the top of a chat in Telegram) is not, and from such a view the search starts
+   * at the edge item of the list.
    */
-  private fun vertical(service: TalkBackService, down: Boolean, again: Boolean = false, listRect: Rect? = null) {
+  private fun vertical(
+    service: TalkBackService,
+    down: Boolean,
+    again: Boolean = false,
+    listRect: Rect? = null,
+    tries: Int = 0,
+    anchor: AccessibilityNodeInfo? = null,
+  ) {
     var cur =
       try {
-        service.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
+        if (anchor != null && anchor.refresh() && anchor.isVisibleToUser) anchor
+        else service.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)
       } catch (e: RuntimeException) {
         null
       }
@@ -516,9 +564,6 @@ object NikaScreenTargets {
     } else {
       cur.getBoundsInScreen(c)
     }
-    val list = scrollList(cur)
-    val lr = Rect()
-    if (list != null) list.getBoundsInScreen(lr) else if (listRect != null) lr.set(listRect)
     val root =
       try {
         val wid = cur?.windowId ?: -1
@@ -526,23 +571,41 @@ object NikaScreenTargets {
       } catch (e: RuntimeException) {
         service.rootInActiveWindow
       } ?: return
+    var list = scrollList(cur)
+    var floating = false
+    if (list == null && cur != null && !again) {
+      // The focus is on a view floating over a list (not inside it): the list under it.
+      list = listAt(root, c.centerX(), c.centerY())
+      floating = list != null
+    }
+    val lr = Rect()
+    if (list != null) list.getBoundsInScreen(lr) else if (listRect != null) lr.set(listRect)
     var best: AccessibilityNodeInfo? = null
     var bestScore = Long.MAX_VALUE
     var inside: AccessibilityNodeInfo? = null
     var insideScore = Long.MAX_VALUE
+    // From a floating view: the edge item of the list (the top one going up, the bottom one going down).
+    var edgeItem: AccessibilityNodeInfo? = null
+    var edgeY = 0
     val r = Rect()
-    val stack = ArrayDeque<AccessibilityNodeInfo>()
-    stack.add(root)
+    val stack = ArrayDeque<Pair<AccessibilityNodeInfo, Boolean>>()
+    stack.add(Pair(root, false))
     var count = 0
     while (stack.isNotEmpty() && count < 4000) {
-      val n = stack.removeLast()
+      val (n, underParent) = stack.removeLast()
       count++
-      for (i in 0 until n.childCount) n.getChild(i)?.let { stack.add(it) }
-      if (!n.isVisibleToUser || (cur != null && n == cur)) continue
+      val under = underParent || (list != null && n == list)
+      for (i in 0 until n.childCount) n.getChild(i)?.let { stack.add(Pair(it, under)) }
+      if (!n.isVisibleToUser || (cur != null && n == cur) || (list != null && n == list)) continue
       val speaks = n.isFocusable || n.isClickable || n.isLongClickable || !n.text.isNullOrEmpty() || !n.contentDescription.isNullOrEmpty()
       if (!speaks) continue
       n.getBoundsInScreen(r)
-      if (r.isEmpty || r.contains(c) || c.contains(r)) continue
+      if (r.isEmpty) continue
+      if (floating && under && (edgeItem == null || (if (down) r.bottom > edgeY else r.top < edgeY))) {
+        edgeItem = n
+        edgeY = if (down) r.bottom else r.top
+      }
+      if (r.contains(c) || c.contains(r)) continue
       val tol = (c.height() / 4).coerceAtLeast(4)
       val beyond = if (down) r.top >= c.bottom - tol else r.bottom <= c.top + tol
       if (!beyond) continue
@@ -556,26 +619,38 @@ object NikaScreenTargets {
         bestScore = score
         best = n
       }
-      if (!lr.isEmpty && lr.contains(r) && score < insideScore) {
+      val inList = if (list != null) under else (!lr.isEmpty && lr.contains(r))
+      if (inList && score < insideScore) {
         insideScore = score
         inside = n
       }
     }
+    if (floating && edgeItem != null) {
+      // Start again from the real item at the edge of the list.
+      NikaDiag.log("targets", "vertical " + (if (down) "down" else "up") + ": from a floating view to the edge of the list")
+      vertical(service, down, false, null, 0, edgeItem)
+      return
+    }
     val target: AccessibilityNodeInfo? =
       when {
         inside != null -> inside
-        // The item below is outside the list: first try to scroll the list.
-        list != null && !again -> {
+        // The item below is outside the list: first try to scroll the list (and wait for the loaded items).
+        list != null && tries < SCROLL_DELAYS.size -> {
           val ok =
             try {
               list.performAction(if (down) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
             } catch (e: RuntimeException) {
               false
             }
-          if (ok) {
-            NikaDiag.log("targets", "vertical " + (if (down) "down" else "up") + ": the list scrolls")
+          if (ok || (tries > 0 && canScroll(list, down))) {
+            NikaDiag.log(
+              "targets",
+              "vertical " + (if (down) "down" else "up") + ": " + (if (ok) "the list scrolls" else "waiting for the list") +
+                ", try " + (tries + 1),
+            )
             val keep = Rect(lr)
-            handler.postDelayed({ vertical(service, down, true, keep) }, 450L)
+            val next = if (cur != null && scrollList(cur) != null) cur else anchor
+            handler.postDelayed({ vertical(service, down, true, keep, tries + 1, next) }, SCROLL_DELAYS[tries])
             return
           }
           best
@@ -592,8 +667,11 @@ object NikaScreenTargets {
       NikaDiag.log("targets", "vertical " + (if (down) "down" else "up") + ": " + ok + (if (inside != null) " (in the list)" else ""))
       return
     }
+    NikaDiag.log("targets", "vertical " + (if (down) "down" else "up") + ": nothing, tries " + tries)
     say(service, service.getString(if (down) R.string.nika_tg_none_below else R.string.nika_tg_none_above))
   }
+
+  private val SCROLL_DELAYS = longArrayOf(500L, 1000L, 1500L)
 
   /**
    * Version 148: the reading controls that the swipes up and down keep, when "Vertical navigation always" is on: the text

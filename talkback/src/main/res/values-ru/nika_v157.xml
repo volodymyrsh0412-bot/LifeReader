@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_sel_selected">Выделено: %1$s</string>
+    <string name="nika_sel_deleted">Удалено: %1$s</string>
+    <string name="nika_sel_cleared">Выделение отменено</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_sel_selected">Selected: %1$s</string>
+    <string name="nika_sel_deleted">Deleted: %1$s</string>
+    <string name="nika_sel_cleared">Selection canceled</string>
+</resources>
