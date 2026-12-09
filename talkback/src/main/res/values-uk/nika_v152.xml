@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_mf_add">Додати папку</string>
+    <string name="nika_mf_name_hint">Назва папки</string>
+    <string name="nika_mf_folder">Папка: %1$s</string>
+    <string name="nika_mf_count">Макросів: %1$d</string>
+    <string name="nika_mf_rename">Перейменувати папку %1$s</string>
+    <string name="nika_mf_delete">Видалити папку</string>
+    <string name="nika_mf_delete_summary">Макроси залишаться, без папки</string>
+    <string name="nika_mf_empty">У цій папці ще немає макросів</string>
+    <string name="nika_mf_move">Перемістити в папку</string>
+    <string name="nika_mf_none">Без папки</string>
+    <string name="nika_mf_new">Нова папка…</string>
+    <string name="nika_mf_of_macro">Папка: %1$s</string>
+</resources>

@@ -1032,6 +1032,7 @@ public class FailoverTextToSpeech {
     requestRate = effectiveRate;
     synchronized (ttsLock) {
       locale = localeToSpeak(locale);
+      locale = NikaVoiceRules.fixLocale(text, locale);
       com.google.android.accessibility.utils.NikaDiag.log("speak", String.valueOf(text));
       String utteranceId = params.get(Engine.KEY_PARAM_UTTERANCE_ID);
       boolean isLocaleAttached = locale != null;

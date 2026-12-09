@@ -1170,6 +1170,7 @@ public class TalkBackService extends AccessibilityServiceCompat
 
   @Override
   public void onAccessibilityEvent(AccessibilityEvent event) {
+    com.google.android.accessibility.talkback.nikafocus.NikaStickyHeader.onEvent(event);
     com.google.android.accessibility.utils.NikaDiag.event(this, event);
     com.google.android.accessibility.talkback.nikafocus.NikaV129Actions.onEvent(this, event);
     if (com.google.android.accessibility.talkback.macros.NikaUnlock.ready(this)) { com.google.android.accessibility.talkback.nikafocus.NikaHold.onEvent(this, event); }

@@ -16,6 +16,7 @@
 package com.google.android.accessibility.utils.output
 
 import android.content.Context
+import com.google.android.accessibility.utils.NikaDiag
 import com.google.android.accessibility.utils.SharedPreferencesUtils
 import java.util.Locale
 
@@ -211,6 +212,36 @@ object NikaVoiceRules {
       ru > uk -> "ru"
       uk == 0 && ru == 0 && shared > 0 -> "uk"
       else -> null
+    }
+  }
+
+  @Volatile private var lastFixLog = 0L
+
+  /**
+   * Version 152: the language the app gave to a text that is written in another alphabet (Ukrainian text marked as
+   * English, say) is not used: Cyrillic text is spoken in the language its letters show (or with the usual voice), Latin
+   * text with the usual voice. The rules of the voices still decide first.
+   */
+  @JvmStatic
+  fun fixLocale(text: CharSequence?, locale: Locale?): Locale? {
+    if (locale == null || text.isNullOrEmpty()) return locale
+    return try {
+      val script = scriptOf(text) ?: return locale
+      val lang = locale.language.lowercase()
+      if (lang.isEmpty() || scriptOfLanguage(lang) == script) return locale
+      val fixed: Locale? =
+        when (script) {
+          "cyrillic" -> cyrillicLanguage(text)?.let { Locale(it) }
+          else -> null
+        }
+      val now = System.currentTimeMillis()
+      if (now - lastFixLog > 3000L) {
+        lastFixLog = now
+        NikaDiag.log("voice", "the app marked a text in the alphabet " + script + " as " + locale + ": spoken as " + (fixed ?: "the usual voice"))
+      }
+      fixed
+    } catch (e: Throwable) {
+      locale
     }
   }
 

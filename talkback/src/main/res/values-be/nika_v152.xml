@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_mf_add">Дадаць папку</string>
+    <string name="nika_mf_name_hint">Назва папкі</string>
+    <string name="nika_mf_folder">Папка: %1$s</string>
+    <string name="nika_mf_count">Макрасаў: %1$d</string>
+    <string name="nika_mf_rename">Перайменаваць папку %1$s</string>
+    <string name="nika_mf_delete">Выдаліць папку</string>
+    <string name="nika_mf_delete_summary">Макрасы застануцца, без папкі</string>
+    <string name="nika_mf_empty">У гэтай папцы яшчэ няма макрасаў</string>
+    <string name="nika_mf_move">Перамясціць у папку</string>
+    <string name="nika_mf_none">Без папкі</string>
+    <string name="nika_mf_new">Новая папка…</string>
+    <string name="nika_mf_of_macro">Папка: %1$s</string>
+</resources>

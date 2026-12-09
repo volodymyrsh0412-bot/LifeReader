@@ -80,6 +80,9 @@ class MacroEditFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
     val recording = NikaMacros.recordingId(ctx) == macro.id
 
     row(group, getString(R.string.nika_mac_rename, macro.name), null) { askText(getString(R.string.nika_mac_name_hint), macro.name, false) { v -> update { it.name = v } } }
+    row(group, getString(R.string.nika_mf_of_macro, if (macro.folder.isEmpty()) getString(R.string.nika_mf_none) else macro.folder), null) {
+      chooseMacroFolder(this, macro.id) { rebuild() }
+    }
     row(
       group,
       getString(if (recording) R.string.nika_mac_record_on else R.string.nika_mac_record_off),

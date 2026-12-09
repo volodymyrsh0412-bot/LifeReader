@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_mf_add">Dodaj folder</string>
+    <string name="nika_mf_name_hint">Nazwa folderu</string>
+    <string name="nika_mf_folder">Folder: %1$s</string>
+    <string name="nika_mf_count">Makr: %1$d</string>
+    <string name="nika_mf_rename">Zmień nazwę folderu %1$s</string>
+    <string name="nika_mf_delete">Usuń folder</string>
+    <string name="nika_mf_delete_summary">Makra zostaną, bez folderu</string>
+    <string name="nika_mf_empty">W tym folderze nie ma jeszcze makr</string>
+    <string name="nika_mf_move">Przenieś do folderu</string>
+    <string name="nika_mf_none">Bez folderu</string>
+    <string name="nika_mf_new">Nowy folder…</string>
+    <string name="nika_mf_of_macro">Folder: %1$s</string>
+</resources>

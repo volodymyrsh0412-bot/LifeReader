@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_mf_add">Add a folder</string>
+    <string name="nika_mf_name_hint">Name of the folder</string>
+    <string name="nika_mf_folder">Folder: %1$s</string>
+    <string name="nika_mf_count">Macros: %1$d</string>
+    <string name="nika_mf_rename">Rename the folder %1$s</string>
+    <string name="nika_mf_delete">Delete the folder</string>
+    <string name="nika_mf_delete_summary">The macros stay, without a folder</string>
+    <string name="nika_mf_empty">No macros in this folder yet</string>
+    <string name="nika_mf_move">Move to a folder</string>
+    <string name="nika_mf_none">No folder</string>
+    <string name="nika_mf_new">New folder…</string>
+    <string name="nika_mf_of_macro">Folder: %1$s</string>
+</resources>

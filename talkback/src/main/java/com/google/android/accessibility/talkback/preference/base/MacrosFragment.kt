@@ -28,7 +28,7 @@ import com.google.android.accessibility.talkback.macros.NikaMacros
 class MacrosFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
   override val collapseSections: Boolean = false
 
-  override fun getTitle(): CharSequence = getText(R.string.nika_mac_title)
+  override fun getTitle(): CharSequence = folder ?: getText(R.string.nika_mac_title)
 
   private val importFile =
     registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
@@ -75,65 +75,126 @@ class MacrosFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
     rebuild()
   }
 
+  /** Version 152: the folder shown (null = the list of all: the folders and the macros without a folder). */
+  private val folder: String?
+    get() = arguments?.getString(ARG_FOLDER)
+
+  private fun plain(ctx: android.content.Context, title: String, summary: String?, click: () -> Unit): Preference {
+    val p = Preference(ctx)
+    p.title = title
+    if (summary != null) p.summary = summary
+    p.isPersistent = false
+    p.setOnPreferenceClickListener {
+      click()
+      true
+    }
+    return p
+  }
+
   private fun rebuild() {
     val ctx = context ?: return
     // An empty group from the XML is removed by the settings filter, so the rows go on the screen itself.
     val group: PreferenceGroup = preferenceScreen ?: return
     group.removeAll()
-    val add = Preference(ctx)
-    add.title = getString(R.string.nika_mac_add)
-    add.summary = getString(R.string.nika_mac_summary)
-    add.isPersistent = false
-    add.setOnPreferenceClickListener {
-      askName(null, "") { name ->
-        val all = NikaMacros.load(ctx)
-        all.add(NikaMacros.Macro(NikaMacros.newId(), name))
-        NikaMacros.save(ctx, all)
-        rebuild()
+    val here = folder
+    group.addPreference(
+      plain(ctx, getString(R.string.nika_mac_add), getString(R.string.nika_mac_summary)) {
+        askName(null, "") { name ->
+          val all = NikaMacros.load(ctx)
+          all.add(NikaMacros.Macro(NikaMacros.newId(), name, folder = here.orEmpty()))
+          NikaMacros.save(ctx, all)
+          rebuild()
+        }
       }
-      true
+    )
+    if (here == null) {
+      group.addPreference(
+        plain(ctx, getString(R.string.nika_mf_add), null) {
+          askName(getString(R.string.nika_mf_add), "", getString(R.string.nika_mf_name_hint)) { name ->
+            NikaMacros.addFolder(ctx, name)
+            rebuild()
+          }
+        }
+      )
+      group.addPreference(plain(ctx, getString(R.string.nika_mac_import), null) { importFile.launch(arrayOf("*/*")) })
+      group.addPreference(plain(ctx, getString(R.string.nika_mac_export_all), null) { exportFile.launch("nika-macros.json") })
+    } else {
+      group.addPreference(
+        plain(ctx, getString(R.string.nika_mf_rename, here), null) {
+          askName(getString(R.string.nika_mf_rename, here), here, getString(R.string.nika_mf_name_hint)) { name ->
+            NikaMacros.renameFolder(ctx, here, name)
+            arguments?.putString(ARG_FOLDER, name)
+            activity?.title = name
+            rebuild()
+          }
+        }
+      )
+      group.addPreference(
+        plain(ctx, getString(R.string.nika_mf_delete), getString(R.string.nika_mf_delete_summary)) {
+          val act = activity ?: return@plain
+          AlertDialog.Builder(act)
+            .setTitle(getString(R.string.nika_mf_delete) + ": " + here)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+              NikaMacros.deleteFolder(ctx, here)
+              parentFragmentManager.popBackStack()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        }
+      )
     }
-    group.addPreference(add)
-    val imp = Preference(ctx)
-    imp.title = getString(R.string.nika_mac_import)
-    imp.isPersistent = false
-    imp.setOnPreferenceClickListener {
-      importFile.launch(arrayOf("*/*"))
-      true
-    }
-    group.addPreference(imp)
-    val exp = Preference(ctx)
-    exp.title = getString(R.string.nika_mac_export_all)
-    exp.isPersistent = false
-    exp.setOnPreferenceClickListener {
-      exportFile.launch("nika-macros.json")
-      true
-    }
-    group.addPreference(exp)
     val all = NikaMacros.load(ctx)
-    if (all.isEmpty()) {
+    if (here == null) {
+      for (f in NikaMacros.folders(ctx)) {
+        val p = Preference(ctx)
+        p.title = getString(R.string.nika_mf_folder, f)
+        p.summary = getString(R.string.nika_mf_count, all.count { it.folder == f })
+        p.isPersistent = false
+        p.fragment = MacrosFragment::class.java.name
+        p.extras.putString(ARG_FOLDER, f)
+        group.addPreference(p)
+      }
+    }
+    val shown = all.filter { it.folder == here.orEmpty() }
+    if (shown.isEmpty()) {
       val none = Preference(ctx)
-      none.title = getString(R.string.nika_mac_empty)
+      none.title = getString(if (here == null) R.string.nika_mac_empty else R.string.nika_mf_empty)
       none.isSelectable = false
       none.isPersistent = false
       group.addPreference(none)
     }
-    for (m in all) {
-      val p = Preference(ctx)
+    for (m in shown) {
+      val p = MacroRow(ctx)
       p.title = m.name
       p.summary = getString(R.string.nika_mac_steps, m.steps.size)
       p.isPersistent = false
       p.fragment = MacroEditFragment::class.java.name
       p.extras.putString(MacroEditFragment.ARG_ID, m.id)
+      p.move = { chooseMacroFolder(this, m.id) { rebuild() } }
       group.addPreference(p)
     }
   }
 
-  private fun askName(title: String?, initial: String, done: (String) -> Unit) {
+  /** A row of a macro with the accessibility action "Move to a folder". */
+  private class MacroRow(context: android.content.Context) : Preference(context) {
+    var move: (() -> Unit)? = null
+
+    override fun onBindViewHolder(holder: androidx.preference.PreferenceViewHolder) {
+      super.onBindViewHolder(holder)
+      move?.let { f ->
+        androidx.core.view.ViewCompat.addAccessibilityAction(holder.itemView, context.getString(R.string.nika_mf_move)) { _, _ ->
+          f()
+          true
+        }
+      }
+    }
+  }
+
+  private fun askName(title: String?, initial: String, hint: String? = null, done: (String) -> Unit) {
     val act = activity ?: return
     val edit = EditText(act)
     edit.setText(initial)
-    edit.hint = getString(R.string.nika_mac_name_hint)
+    edit.hint = hint ?: getString(R.string.nika_mac_name_hint)
     AlertDialog.Builder(act)
       .setTitle(title ?: getString(R.string.nika_mac_add))
       .setView(edit)
@@ -144,4 +205,50 @@ class MacrosFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
       .setNegativeButton(android.R.string.cancel, null)
       .show()
   }
+
+  companion object {
+    const val ARG_FOLDER = "nika_macro_folder"
+  }
+}
+
+/** Version 152: "Move to a folder": no folder, the folders, or a new folder. Used by the list and by a macro. */
+fun chooseMacroFolder(fragment: androidx.fragment.app.Fragment, id: String, done: () -> Unit) {
+  val act = fragment.activity ?: return
+  val folders = NikaMacros.folders(act)
+  val labels = ArrayList<String>()
+  labels.add(act.getString(R.string.nika_mf_none))
+  labels.addAll(folders)
+  labels.add(act.getString(R.string.nika_mf_new))
+  AlertDialog.Builder(act)
+    .setTitle(R.string.nika_mf_move)
+    .setItems(labels.toTypedArray()) { _, which ->
+      when {
+        which == 0 -> {
+          NikaMacros.moveToFolder(act, id, "")
+          done()
+        }
+        which <= folders.size -> {
+          NikaMacros.moveToFolder(act, id, folders[which - 1])
+          done()
+        }
+        else -> {
+          val edit = EditText(act)
+          edit.hint = act.getString(R.string.nika_mf_name_hint)
+          AlertDialog.Builder(act)
+            .setTitle(R.string.nika_mf_new)
+            .setView(edit)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+              val name = edit.text.toString().trim()
+              if (name.isNotEmpty()) {
+                NikaMacros.moveToFolder(act, id, name)
+                done()
+              }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        }
+      }
+    }
+    .setNegativeButton(android.R.string.cancel, null)
+    .show()
 }
