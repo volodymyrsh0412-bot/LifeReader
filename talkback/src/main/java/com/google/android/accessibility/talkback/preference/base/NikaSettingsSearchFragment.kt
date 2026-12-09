@@ -33,7 +33,7 @@ import java.util.Locale
  * words are listed; a tap opens the screen where the item is.
  */
 class NikaSettingsSearchFragment : TalkbackBaseFragment(R.xml.nika_search_preferences) {
-  private class Entry(val title: String, val summary: String, val section: String, val screen: String, val opens: String?)
+  private class Entry(val title: String, val summary: String, val section: String, val screen: String, val opens: String?, val action: Boolean = false)
 
   private var query = ""
   private var index: List<Entry>? = null
@@ -121,7 +121,42 @@ class NikaSettingsSearchFragment : TalkbackBaseFragment(R.xml.nika_search_prefer
         p.close()
       }
     }
+    addActions(out, root)
     return out
+  }
+
+  /**
+   * Version 153: the actions for gestures and keys ("Links and numbers" and the others) are found too. They are not
+   * settings: a found action opens the gestures, and Nika says to choose a gesture and then this action.
+   */
+  private fun addActions(out: ArrayList<Entry>, root: String) {
+    try {
+      val gestures =
+        out.firstOrNull { (it.opens ?: "").contains("GestureShortcut") }?.opens
+          ?: out.firstOrNull { (it.opens ?: "").contains("Gesture") }?.opens
+      val fields = R.string::class.java.fields
+      val names = HashSet<String>()
+      for (f in fields) names.add(f.name)
+      val section = getString(R.string.nika_search_action)
+      val seenTitles = HashSet<String>()
+      for (f in fields) {
+        val n = f.name
+        val isAction =
+          n.startsWith("nika_act_") ||
+            (n.startsWith("shortcut_") && !n.startsWith("shortcut_value_") && names.contains("shortcut_value_" + n.removePrefix("shortcut_")))
+        if (!isAction) continue
+        val title =
+          try {
+            getString(f.getInt(null))
+          } catch (e: Exception) {
+            continue
+          }
+        if (title.isBlank() || title.contains("%") || !seenTitles.add(title.lowercase(Locale.getDefault()))) continue
+        out.add(Entry(title, "", section, root, gestures, true))
+      }
+    } catch (e: Throwable) {
+      // only the settings
+    }
   }
 
   private fun rebuild() {
@@ -158,7 +193,13 @@ class NikaSettingsSearchFragment : TalkbackBaseFragment(R.xml.nika_search_prefer
       p.isPersistent = false
       p.isIconSpaceReserved = false
       p.setOnPreferenceClickListener {
-        open(e.opens ?: e.screen)
+        if (e.action) {
+          val hint = getString(R.string.nika_search_action_hint, e.title)
+          android.widget.Toast.makeText(ctx, hint, android.widget.Toast.LENGTH_LONG).show()
+          if (e.opens != null) open(e.opens)
+        } else {
+          open(e.opens ?: e.screen)
+        }
         true
       }
       group.addPreference(p)

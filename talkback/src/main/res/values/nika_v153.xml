@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_search_action">An action for a gesture</string>
+    <string name="nika_search_action_hint">Opening the gestures. Choose a gesture, then the action «%1$s» in the list.</string>
+</resources>

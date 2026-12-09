@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_search_action">Действие для жеста</string>
+    <string name="nika_search_action_hint">Открываю жесты. Выберите жест, затем в списке действий выберите «%1$s».</string>
+</resources>

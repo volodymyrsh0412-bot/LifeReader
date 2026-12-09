@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_search_action">Akcja dla gestu</string>
+    <string name="nika_search_action_hint">Otwieram gesty. Wybierz gest, a potem na liście akcji wybierz «%1$s».</string>
+</resources>
