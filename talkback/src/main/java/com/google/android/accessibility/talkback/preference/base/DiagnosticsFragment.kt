@@ -63,6 +63,10 @@ class DiagnosticsFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
         )
         .show()
     }
+    // Version 158: straight to the developer (a private Telegram chat), not to the group.
+    row(group, getString(R.string.nika_log_send_title), getString(R.string.nika_log_send_summary)) {
+      activity?.let { NikaLogSend.ask(it) }
+    }
     row(group, getString(R.string.nika_diag_clear), null) {
       NikaDiag.clearNow()
       android.os.Handler(android.os.Looper.getMainLooper()).post { rebuild() }

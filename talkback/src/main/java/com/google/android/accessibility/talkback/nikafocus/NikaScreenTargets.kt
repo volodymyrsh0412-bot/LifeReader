@@ -584,6 +584,12 @@ object NikaScreenTargets {
     var bestScore = Long.MAX_VALUE
     var inside: AccessibilityNodeInfo? = null
     var insideScore = Long.MAX_VALUE
+    // Version 158: small buttons of a card (in YouTube «Перейти до каналу», «Меню дій для відео») are passed by: from a
+    // big item the next big item comes (the next video). From a small item (an icon among icons) nothing changes.
+    val refW = if (!lr.isEmpty) lr.width() else c.width()
+    val curSmall = c.width() < refW * SMALL_PART
+    var insideBig: AccessibilityNodeInfo? = null
+    var insideBigScore = Long.MAX_VALUE
     // From a floating view: the edge item of the list (the top one going up, the bottom one going down).
     var edgeItem: AccessibilityNodeInfo? = null
     var edgeY = 0
@@ -624,12 +630,23 @@ object NikaScreenTargets {
         insideScore = score
         inside = n
       }
+      val smallButton =
+        (n.isClickable || n.isFocusable) && r.width() < refW * SMALL_PART && r.height() < refW * SMALL_PART
+      if (inList && !smallButton && score < insideBigScore) {
+        insideBigScore = score
+        insideBig = n
+      }
     }
     if (floating && edgeItem != null) {
       // Start again from the real item at the edge of the list.
       NikaDiag.log("targets", "vertical " + (if (down) "down" else "up") + ": from a floating view to the edge of the list")
       vertical(service, down, false, null, 0, edgeItem)
       return
+    }
+    if (!curSmall && inside != null && insideBig != inside) {
+      NikaDiag.log("targets", "vertical " + (if (down) "down" else "up") + ": small buttons passed by")
+      // Only small buttons are left on the screen: the list scrolls first (the next big item is below them).
+      inside = if (insideBig == null && list != null && tries < SCROLL_DELAYS.size) null else (insideBig ?: inside)
     }
     val target: AccessibilityNodeInfo? =
       when {
@@ -672,6 +689,7 @@ object NikaScreenTargets {
   }
 
   private val SCROLL_DELAYS = longArrayOf(500L, 1000L, 1500L)
+  private const val SMALL_PART = 0.3
 
   /**
    * Version 148: the reading controls that the swipes up and down keep, when "Vertical navigation always" is on: the text

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_log_send_title">Wyślij dziennik do autora</string>
+    <string name="nika_log_send_summary">Dziennik trafi do autora prywatnie w Telegramie, nie do grupy</string>
+    <string name="nika_log_note_title">Co się stało?</string>
+    <string name="nika_log_note_hint">Krótko opisz, co robiłeś i co poszło nie tak (można pominąć)</string>
+    <string name="nika_log_send_btn">Wyślij</string>
+    <string name="nika_log_sending">Wysyłam dziennik…</string>
+    <string name="nika_log_sent">Dziennik wysłany do autora. Dziękujemy!</string>
+    <string name="nika_log_failed">Nie udało się wysłać dziennika: %1$s</string>
+    <string name="nika_log_empty">Dziennik jest pusty</string>
+</resources>

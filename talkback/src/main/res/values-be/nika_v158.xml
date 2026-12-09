@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_log_send_title">Адправіць журнал распрацоўшчыку</string>
+    <string name="nika_log_send_summary">Журнал прыйдзе распрацоўшчыку асабіста ў Telegram, не ў групу</string>
+    <string name="nika_log_note_title">Што здарылася?</string>
+    <string name="nika_log_note_hint">Коратка апішыце, што рабілі і што пайшло не так (можна прапусціць)</string>
+    <string name="nika_log_send_btn">Адправіць</string>
+    <string name="nika_log_sending">Адпраўляю журнал…</string>
+    <string name="nika_log_sent">Журнал адпраўлены распрацоўшчыку. Дзякуй!</string>
+    <string name="nika_log_failed">Не ўдалося адправіць журнал: %1$s</string>
+    <string name="nika_log_empty">Журнал пусты</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_log_send_title">Send the diary to the developer</string>
+    <string name="nika_log_send_summary">The diary goes to the developer privately in Telegram, not to the group</string>
+    <string name="nika_log_note_title">What happened?</string>
+    <string name="nika_log_note_hint">Briefly describe what you did and what went wrong (you can skip this)</string>
+    <string name="nika_log_send_btn">Send</string>
+    <string name="nika_log_sending">Sending the diary…</string>
+    <string name="nika_log_sent">The diary is sent to the developer. Thank you!</string>
+    <string name="nika_log_failed">The diary was not sent: %1$s</string>
+    <string name="nika_log_empty">The diary is empty</string>
+</resources>

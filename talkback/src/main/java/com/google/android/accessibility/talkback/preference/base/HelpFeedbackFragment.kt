@@ -41,6 +41,10 @@ class HelpFeedbackFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
     row(group, getString(R.string.nika_feedback_title), getString(R.string.nika_feedback_summary)) {
       activity?.let { NikaSettings.sendFeedback(it) }
     }
+    // Version 158: the diary straight to the developer.
+    row(group, getString(R.string.nika_log_send_title), getString(R.string.nika_log_send_summary)) {
+      activity?.let { NikaLogSend.ask(it) }
+    }
     row(group, getString(R.string.title_pref_category_tutorial), null) {
       activity?.let { open(TutorialInitiator.createTutorialIntent(it)) }
     }
