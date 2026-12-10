@@ -82,6 +82,22 @@ object NikaDiag {
 
   private fun logFile(): File? = appContext?.let { File(it.filesDir, "nika-diary.txt") }
 
+  /** Version 163: who wants to know what is spoken (the vertical navigation of YouTube ReVanced). */
+  @JvmStatic
+  @Volatile
+  var onSpoken: ((CharSequence) -> Unit)? = null
+
+  /** Version 163: called by the speech code with every text it speaks. */
+  @JvmStatic
+  fun spoken(text: CharSequence?) {
+    val l = onSpoken ?: return
+    try {
+      l(text ?: "")
+    } catch (e: RuntimeException) {
+      // never break the speech
+    }
+  }
+
   @JvmStatic
   fun log(tag: String, message: String) {
     val ctx = appContext ?: return

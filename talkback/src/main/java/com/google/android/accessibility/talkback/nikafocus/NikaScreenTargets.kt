@@ -683,6 +683,19 @@ object NikaScreenTargets {
           false
         }
       NikaDiag.log("targets", "vertical " + (if (down) "down" else "up") + ": " + ok + (if (inside != null) " (in the list)" else ""))
+      if (ok) {
+        // Version 163: if the focused view speaks as a row of buttons, it is passed by when its focus event comes.
+        rowSkipUntil = android.os.SystemClock.uptimeMillis() + 1500
+        rowSkipDown = down
+        rowSkipService = service
+        rowSkipNode = target
+        NikaDiag.onSpoken = { t -> onSpoken(t) }
+        NikaDiag.log(
+          "targets",
+          "target: " + target.className + ", children " + target.childCount + ", desc " + !target.contentDescription.isNullOrEmpty() +
+            ", text " + !target.text.isNullOrEmpty() + ", first inside «" + firstLabel(target, 0).take(25) + "»",
+        )
+      }
       return
     }
     NikaDiag.log("targets", "vertical " + (if (down) "down" else "up") + ": nothing, tries " + tries)
@@ -690,6 +703,34 @@ object NikaScreenTargets {
   }
 
   private val SCROLL_DELAYS = longArrayOf(500L, 1000L, 1500L)
+
+  @Volatile private var rowSkipUntil = 0L
+  private var rowSkipDown = true
+  private var rowSkipService: TalkBackService? = null
+  private var rowSkipNode: AccessibilityNodeInfo? = null
+  private var rowSkips = 0
+
+  /**
+   * Version 163: in YouTube ReVanced the row «Перейти до каналу … Меню дій …» cannot be told from the video card by its
+   * views (both give the same texts of their buttons). What tells them apart is what is spoken: the card begins with the
+   * title, the row with «Перейти до каналу» or «Меню дій». So the first speech after a vertical move is checked, and on
+   * the row the next move is made at once (at most twice in a row).
+   */
+  private fun onSpoken(text: CharSequence) {
+    if (android.os.SystemClock.uptimeMillis() > rowSkipUntil) return
+    rowSkipUntil = 0
+    val said = text.toString().trim().lowercase()
+    val service = rowSkipService ?: return
+    if (!ROW_LABELS.any { said.startsWith(it) } || rowSkips >= 2) {
+      rowSkips = 0
+      return
+    }
+    rowSkips++
+    NikaDiag.log("targets", "vertical: a row of buttons passed by (by its speech)")
+    val from = rowSkipNode
+    val down = rowSkipDown
+    handler.post { vertical(service, down, false, null, 0, from) }
+  }
 
   /** Version 160: labels of the row of buttons under a video (YouTube, YouTube ReVanced), in the languages of the phone. */
   private val ROW_LABELS =
