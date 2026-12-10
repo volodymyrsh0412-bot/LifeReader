@@ -76,6 +76,13 @@ public abstract class TalkbackBaseFragment extends BasePreferencesFragment {
    * Collapses every category of the screen. Call after the preferences have their final
    * visibility.
    */
+  /** Nika (version 164): a screen opened from the search expands the section of the found item. */
+  @Override
+  public void onStart() {
+    super.onStart();
+    NikaSettingsSearchFragment.jump(this);
+  }
+
   protected void collapseCategories() {
     PreferenceScreen screen = getPreferenceScreen();
     Context context = getContext();

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v164_new_head">Nowe powiadomienia (także na zablokowanym ekranie)</string>
+    <string name="nika_v164_new_how">Co i jak czytać w nowych powiadomieniach</string>
+    <string name="nika_v164_new_how_summary">Tytuł, tekst, aplikacja, czas, szablon, aplikacje bez czytania, historia</string>
+    <string name="nika_v164_all_head">Czytanie wszystkich powiadomień z paska</string>
+    <string name="nika_v164_punct_none">Żadnych</string>
+</resources>

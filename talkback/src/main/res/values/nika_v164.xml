@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v164_new_head">New notifications (also on the locked screen)</string>
+    <string name="nika_v164_new_how">What and how to say in new notifications</string>
+    <string name="nika_v164_new_how_summary">Title, text, app, time, template, apps without speech, history</string>
+    <string name="nika_v164_all_head">Reading all notifications of the shade</string>
+    <string name="nika_v164_punct_none">None</string>
+</resources>

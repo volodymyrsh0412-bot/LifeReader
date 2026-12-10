@@ -33,6 +33,90 @@ import java.util.Locale
  * words are listed; a tap opens the screen where the item is.
  */
 class NikaSettingsSearchFragment : TalkbackBaseFragment(R.xml.nika_search_preferences) {
+  companion object {
+    /** Version 164: the title of the found item; the opened screen expands its section and scrolls to it. */
+    @JvmField var jumpTitle: String? = null
+
+    /** Version 164: words of other languages and other forms, so «обновления», «update», «оновити» find the same. */
+    private val SYNONYMS: List<List<String>> =
+      listOf(
+        listOf("оновл", "оновит", "обновл", "обнов", "update", "upgrad", "збірк", "сборк", "версі", "верси", "version"),
+        listOf("сповіщ", "уведомл", "notif", "оповіщ", "апавяшч", "powiadom"),
+        listOf("заблок", "блокув", "блокир", "lock", "екран вимкн", "экран выключ", "screen off", "screenoff"),
+        listOf("символ", "symbol", "знак", "пунктуац", "punctu", "розділов", "препинан"),
+        listOf("гучн", "громк", "volum", "звук", "sound"),
+        listOf("голос", "voice", "синтез", "tts", "мовлен", "речь", "реч", "speech"),
+        listOf("швидк", "скорост", "speed", "rate", "темп"),
+        listOf("жест", "gestur", "свайп", "swipe"),
+        listOf("клавіат", "клавиат", "keyboard"),
+        listOf("мов", "язык", "languag", "lang"),
+        listOf("годин", "часы", "время", "clock", "time"),
+        listOf("батаре", "акумулят", "аккумулят", "battery", "заряд"),
+        listOf("вібрац", "вибрац", "vibrat", "вібро", "вибро"),
+        listOf("резерв", "backup", "копі", "копи", "відновл", "восстанов", "restore"),
+        listOf("переклад", "перевод", "translat"),
+        listOf("розпізн", "распозн", "ocr", "recogn"),
+        listOf("налашт", "настро", "setting"),
+        listOf("пошук", "поиск", "search", "знайт", "найти"),
+        listOf("посилан", "ссылк", "link"),
+        listOf("журнал", "діагност", "диагност", "diary", "log", "щоденн"),
+        listOf("дзвін", "звонк", "call", "дзвінк"),
+        listOf("смайл", "емодз", "эмодз", "emoji"),
+        listOf("велик", "заглавн", "capital"),
+        listOf("штучн", "искусствен", "gemini", "ai ", "шi"),
+        listOf("фокус", "focus", "курсор", "cursor"),
+        listOf("зображ", "изображ", "image", "фото", "картин"),
+      )
+
+    private val ENDINGS =
+      Regex("(ання|ення|іння|ання|ями|ами|ові|еві|ого|ому|ими|ими|ій|ий|ої|ою|ою|ів|ям|ам|ах|ях|ия|ие|ий|ой|ая|ое|ые|ую|ть|ти|ться|ся|ла|ло|ли|а|я|у|ю|і|и|е|о|ь|s|es|ing|ed)$")
+
+    /** The word without its ending (at least 4 letters stay). */
+    fun stem(w: String): String {
+      if (w.length <= 4) return w
+      val cut = ENDINGS.replace(w, "")
+      return if (cut.length >= 4) cut else w.substring(0, 4)
+    }
+
+    /** All the forms one query word may take in the settings. */
+    fun forms(word: String): Set<String> {
+      val st = stem(word.replace('ё', 'е'))
+      val out = linkedSetOf(st)
+      for (g in SYNONYMS) if (g.any { st.startsWith(it.trim()) || it.trim().startsWith(st) }) out.addAll(g.map { it.trim() })
+      return out
+    }
+
+    /** Version 164: the opened screen expands the section of the found item and scrolls to it. */
+    @JvmStatic
+    fun jump(fragment: androidx.preference.PreferenceFragmentCompat) {
+      val want = jumpTitle ?: return
+      jumpTitle = null
+      val screen = fragment.preferenceScreen ?: return
+      val found = findByTitle(screen, want) ?: return
+      var parent = found.parent
+      while (parent != null) {
+        if (parent is com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory) parent.setCollapsed(false)
+        parent = parent.parent
+      }
+      fragment.view?.post {
+        try {
+          fragment.scrollToPreference(found)
+        } catch (e: RuntimeException) {
+          // the list is not ready
+        }
+      }
+    }
+
+    private fun findByTitle(group: PreferenceGroup, title: String): Preference? {
+      for (i in 0 until group.preferenceCount) {
+        val p = group.getPreference(i)
+        if (p.title?.toString() == title) return p
+        if (p is PreferenceGroup) findByTitle(p, title)?.let { return it }
+      }
+      return null
+    }
+  }
+
   private class Entry(val title: String, val summary: String, val section: String, val screen: String, val opens: String?, val action: Boolean = false)
 
   private var query = ""
@@ -175,12 +259,19 @@ class NikaSettingsSearchFragment : TalkbackBaseFragment(R.xml.nika_search_prefer
     group.addPreference(what)
     if (query.isEmpty()) return
     val all = index ?: build().also { index = it }
-    val words = query.lowercase(Locale.getDefault()).split(Regex("\\s+")).filter { it.isNotEmpty() }
+    // Version 164: other forms and other languages of every word; the items with the words in their name come first.
+    val words = query.lowercase(Locale.getDefault()).replace('ё', 'е').split(Regex("[\\s,.;]+")).filter { it.isNotEmpty() }
+    val wordForms = words.map { forms(it) }
+    fun has(hay: String, f: Set<String>) = f.any { hay.contains(it) }
     val found =
-      all.filter { e ->
-        val hay = (e.title + " " + e.summary + " " + e.section).lowercase(Locale.getDefault())
-        words.all { hay.contains(it) }
-      }.distinctBy { it.title + "|" + it.section }
+      all.mapNotNull { e ->
+        val title = e.title.lowercase(Locale.getDefault()).replace('ё', 'е')
+        val hay = (title + " " + e.summary + " " + e.section).lowercase(Locale.getDefault()).replace('ё', 'е')
+        if (!wordForms.all { has(hay, it) }) return@mapNotNull null
+        val inTitle = wordForms.count { has(title, it) }
+        val exact = if (title.contains(query.lowercase(Locale.getDefault()))) 100 else 0
+        Pair(e, exact + inTitle * 10 - (if (e.action) 5 else 0))
+      }.sortedByDescending { it.second }.map { it.first }.distinctBy { it.title + "|" + it.section }
     val count = Preference(ctx)
     count.title = getString(R.string.nika_search_count, found.size)
     count.isPersistent = false
@@ -198,6 +289,8 @@ class NikaSettingsSearchFragment : TalkbackBaseFragment(R.xml.nika_search_prefer
           android.widget.Toast.makeText(ctx, hint, android.widget.Toast.LENGTH_LONG).show()
           if (e.opens != null) open(e.opens)
         } else {
+          // Version 164: an item that opens its own screen opens it; any other opens its screen at the item.
+          if (e.opens == null) jumpTitle = e.title
           open(e.opens ?: e.screen)
         }
         true

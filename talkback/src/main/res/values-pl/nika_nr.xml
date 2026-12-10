@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nika_act_readnotifs">Czytaj powiadomienia</string>
-    <string name="nika_nr_menu_summary">Czyta wszystkie powiadomienia z paska od wszystkich aplikacji</string>
+    <string name="nika_nr_menu_summary">Czytanie nowych powiadomień (także na zablokowanym ekranie), czytanie wszystkich powiadomień, filtry, wybrane godziny</string>
     <string name="nika_nr_title">Czytanie powiadomień</string>
     <string name="nika_nr_access">Dostęp do powiadomień</string>
     <string name="nika_nr_access_on">Dozwolony</string>

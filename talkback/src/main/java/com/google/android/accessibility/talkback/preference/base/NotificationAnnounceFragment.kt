@@ -59,6 +59,12 @@ class NotificationAnnounceFragment : TalkbackBaseFragment(R.xml.notification_ann
     history.isPersistent = false
     history.fragment = NotificationHistoryFragment::class.java.name
     screen.addPreference(history)
+    // Version 164: the other half of the notification settings, one tap away.
+    val all = Preference(ctx)
+    all.title = getString(R.string.nika_v164_all_head)
+    all.isPersistent = false
+    all.fragment = ReadNotifsFragment::class.java.name
+    screen.addPreference(all)
     refresh()
   }
 

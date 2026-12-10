@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nika_act_readnotifs">Чытаць апавяшчэнні</string>
-    <string name="nika_nr_menu_summary">Чытае ўсе апавяшчэнні шторкі ад усіх праграм</string>
+    <string name="nika_nr_menu_summary">Агучванне новых апавяшчэнняў (і на заблакаваным экране), чытанне ўсіх апавяшчэнняў, фільтры, абраныя гадзіны</string>
     <string name="nika_nr_title">Чытанне апавяшчэнняў</string>
     <string name="nika_nr_access">Доступ да апавяшчэнняў</string>
     <string name="nika_nr_access_on">Дазволена</string>

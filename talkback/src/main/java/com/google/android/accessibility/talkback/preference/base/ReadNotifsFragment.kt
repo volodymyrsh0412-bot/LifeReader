@@ -45,6 +45,20 @@ class ReadNotifsFragment : TalkbackBaseFragment(R.xml.read_notifs_preferences) {
     val ctx = context ?: return
     val group: PreferenceGroup = preferenceScreen ?: return
     group.removeAll()
+    // Version 164: all about notifications in one place: the speech of new notifications (also with the screen off)
+    // is here too, not only in «Деталізація».
+    header(group, R.string.nika_v164_new_head)
+    switch(group, getString(R.string.pref_speak_notifications_key), resources.getBoolean(R.bool.pref_speak_notifications_default),
+      R.string.title_pref_speak_notifications)
+    switch(group, getString(R.string.pref_screenoff_key), resources.getBoolean(R.bool.pref_screenoff_default),
+      R.string.title_pref_speak_screenoff)
+    val how = Preference(ctx)
+    how.title = getString(R.string.nika_v164_new_how)
+    how.summary = getString(R.string.nika_v164_new_how_summary)
+    how.isPersistent = false
+    how.fragment = NotificationAnnounceFragment::class.java.name
+    group.addPreference(how)
+    header(group, R.string.nika_v164_all_head)
     val access = Preference(ctx)
     access.title = getString(R.string.nika_nr_access)
     access.summary =

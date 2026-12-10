@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nika_act_readnotifs">Читати сповіщення</string>
-    <string name="nika_nr_menu_summary">Читає всі сповіщення шторки від усіх додатків</string>
+    <string name="nika_nr_menu_summary">Озвучування нових сповіщень (і на заблокованому екрані), читання всіх сповіщень, фільтри, обрані години</string>
     <string name="nika_nr_title">Читання сповіщень</string>
     <string name="nika_nr_access">Доступ до сповіщень</string>
     <string name="nika_nr_access_on">Дозволено</string>

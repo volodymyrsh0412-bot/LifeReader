@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v164_new_head">Нові сповіщення (і на заблокованому екрані)</string>
+    <string name="nika_v164_new_how">Що й як читати в нових сповіщеннях</string>
+    <string name="nika_v164_new_how_summary">Заголовок, текст, програма, час, шаблон, програми без озвучення, журнал</string>
+    <string name="nika_v164_all_head">Читання всіх сповіщень зі шторки</string>
+    <string name="nika_v164_punct_none">Жодних</string>
+</resources>

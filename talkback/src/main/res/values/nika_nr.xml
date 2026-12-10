@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nika_act_readnotifs">Read notifications</string>
-    <string name="nika_nr_menu_summary">Reads all notifications of the shade, from all apps</string>
+    <string name="nika_nr_menu_summary">Speech of new notifications (also on the locked screen), reading all notifications, filters, chosen hours</string>
     <string name="nika_nr_title">Notification reading</string>
     <string name="nika_nr_access">Notification access</string>
     <string name="nika_nr_access_on">Allowed</string>

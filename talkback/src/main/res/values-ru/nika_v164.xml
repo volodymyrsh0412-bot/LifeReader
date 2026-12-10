@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v164_new_head">Новые уведомления (и на заблокированном экране)</string>
+    <string name="nika_v164_new_how">Что и как читать в новых уведомлениях</string>
+    <string name="nika_v164_new_how_summary">Заголовок, текст, приложение, время, шаблон, приложения без озвучивания, журнал</string>
+    <string name="nika_v164_all_head">Чтение всех уведомлений шторки</string>
+    <string name="nika_v164_punct_none">Никаких</string>
+</resources>

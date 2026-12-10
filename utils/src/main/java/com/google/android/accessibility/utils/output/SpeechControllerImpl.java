@@ -1277,7 +1277,39 @@ public class SpeechControllerImpl implements SpeechController {
     speak(pendingItem, queueMode, startAction, rangeStartCallback, completedAction);
   }
 
+  /** Nika (version 164): symbols "None": the symbols are taken out before the speech engine reads them. */
+  private static final String NIKA_SYMBOLS =
+      "<>=+*#@%&^~|\\/_`\"[]{}()\u00ab\u00bb\u201c\u201d\u201e\u00a7\u2022\u00b7\u00b0\u2116$\u20ac\u20b4";
+
+  private void nikaStripSymbols(FeedbackItem item) {
+    for (FeedbackFragment fragment : item.getFragments()) {
+      CharSequence text = fragment.getText();
+      if (text == null || text.toString().trim().length() <= 2) {
+        continue; // a letter or a symbol by itself is still said
+      }
+      boolean words = false;
+      for (int i = 0; i < text.length() && !words; i++) {
+        words = Character.isLetterOrDigit(text.charAt(i));
+      }
+      if (!words) {
+        continue; // only symbols: they are what there is to say
+      }
+      SpannableStringBuilder b = new SpannableStringBuilder(text);
+      boolean changed = false;
+      for (int i = 0; i < b.length(); i++) {
+        if (NIKA_SYMBOLS.indexOf(b.charAt(i)) >= 0) {
+          b.replace(i, i + 1, " ");
+          changed = true;
+        }
+      }
+      if (changed) {
+        fragment.setText(b);
+      }
+    }
+  }
+
   private void makeSpeakablePunctuation(FeedbackItem item) {
+    if (punctuationVerbosity >= 3) { nikaStripSymbols(item); return; }
     if (!mUsePunctuation) {
       return;
     }
