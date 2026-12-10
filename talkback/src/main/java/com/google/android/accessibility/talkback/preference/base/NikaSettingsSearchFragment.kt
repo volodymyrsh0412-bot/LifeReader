@@ -95,7 +95,12 @@ class NikaSettingsSearchFragment : TalkbackBaseFragment(R.xml.nika_search_prefer
       val found = findByTitle(screen, want) ?: return
       var parent = found.parent
       while (parent != null) {
-        if (parent is com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory) parent.setCollapsed(false)
+        // Version 165: by name, as the compiled category of this app may not show the method at build time.
+        try {
+          parent.javaClass.getMethod("setCollapsed", java.lang.Boolean.TYPE).invoke(parent, false)
+        } catch (e: Exception) {
+          // not a collapsible category
+        }
         parent = parent.parent
       }
       fragment.view?.post {
