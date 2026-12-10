@@ -705,6 +705,9 @@ object NikaScreenTargets {
   private fun buttonRow(n: AccessibilityNodeInfo): Boolean {
     val label = ((n.contentDescription ?: n.text)?.toString() ?: "").trim().lowercase()
     if (ROW_LABELS.any { label.startsWith(it) }) return true
+    // Version 161: in YouTube ReVanced the row itself has no label (Android reads the labels of its buttons for it),
+    // so the label of its first button inside is checked.
+    if (label.isEmpty() && ROW_LABELS.any { firstLabel(n, 0).startsWith(it) }) return true
     if (n.isClickable || n.isLongClickable) return false
     var clickable = 0
     for (i in 0 until minOf(n.childCount, 8)) {
@@ -714,6 +717,19 @@ object NikaScreenTargets {
     return clickable >= 2 && n.text.isNullOrEmpty() && clickable == minOf(n.childCount, 8)
   }
   private const val SMALL_PART = 0.3
+
+  /** Version 161: the first label inside a view (its children, up to three levels down), lower case. */
+  private fun firstLabel(n: AccessibilityNodeInfo, depth: Int): String {
+    if (depth > 3) return ""
+    for (i in 0 until minOf(n.childCount, 8)) {
+      val ch = n.getChild(i) ?: continue
+      val own = ((ch.contentDescription ?: ch.text)?.toString() ?: "").trim().lowercase()
+      if (own.isNotEmpty()) return own
+      val deeper = firstLabel(ch, depth + 1)
+      if (deeper.isNotEmpty()) return deeper
+    }
+    return ""
+  }
 
   /**
    * Version 148: the reading controls that the swipes up and down keep, when "Vertical navigation always" is on: the text
