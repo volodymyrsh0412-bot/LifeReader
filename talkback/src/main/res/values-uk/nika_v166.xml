@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_smart_voice_edit">Розумне голосове редагування</string>
+    <string name="nika_sve_empty">Поле порожнє: нема чого редагувати.</string>
+    <string name="nika_sve_no_ai">Для розумного голосового редагування потрібен сервіс ШІ з ключем: Інші налаштування → Розумне голосове введення.</string>
+    <string name="nika_sve_same">Нічого не змінено.</string>
+    <string name="nika_sve_changed" formatted="true">Змінено. Було: %1$s. Стало: %2$s</string>
+    <string name="nika_sve_added" formatted="true">Додано: %1$s</string>
+    <string name="nika_sve_removed" formatted="true">Видалено: %1$s</string>
+    <string name="nika_act_clear_field">Очистити поле введення</string>
+    <string name="nika_clear_done">Поле очищено.</string>
+    <string name="nika_clear_empty">Поле вже порожнє.</string>
+</resources>

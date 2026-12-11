@@ -52,6 +52,8 @@ import org.json.JSONObject
  */
 object NikaSmartVoice {
   const val ACTION = "nika_smart_voice"
+  /** Version 166: "Smart voice editing": what is said is always a command about the text of the field. */
+  const val EDIT_ACTION = "nika_smart_voice_edit"
 
   const val PREF_PROVIDER = "nika_smv_provider"
   const val PREF_KEY = "nika_smv_key"
@@ -98,7 +100,34 @@ object NikaSmartVoice {
   private var listening = false
   private var started = false
 
-  @JvmStatic fun isAction(value: String?): Boolean = value == ACTION
+  @JvmStatic fun isAction(value: String?): Boolean = value == ACTION || value == EDIT_ACTION
+
+  /** Version 166: true while the listening was started by "Smart voice editing". */
+  private var editMode = false
+
+  @JvmStatic
+  fun performValue(service: TalkBackService, value: String): Boolean {
+    if (value != EDIT_ACTION) {
+      if (!listening) editMode = false
+      return perform(service)
+    }
+    if (!listening) {
+      if (editField(service) == null) {
+        say(service, service.getString(R.string.nika_dict_nofield))
+        return true
+      }
+      if (currentText(service).isBlank()) {
+        say(service, service.getString(R.string.nika_sve_empty))
+        return true
+      }
+      if (provider(service).isEmpty()) {
+        say(service, service.getString(R.string.nika_sve_no_ai))
+        return true
+      }
+      editMode = true
+    }
+    return perform(service)
+  }
 
   private fun prefs(context: Context): SharedPreferences = SharedPreferencesUtils.getSharedPreferences(context)
 
@@ -303,6 +332,12 @@ object NikaSmartVoice {
       return
     }
     val provider = provider(service)
+    val edit = editMode
+    editMode = false
+    if (edit) {
+      send = false
+      text = heard.trim()
+    }
     if (provider.isEmpty()) {
       NikaDiag.log("smartvoice", "no AI service: the text goes in as heard")
       finish(service, NikaDictWords.apply(service, text), send, false)
@@ -313,11 +348,13 @@ object NikaSmartVoice {
     // Version 142: the AI also gets the text that is already in the field, so the person can dictate or give a command
     // about the text ("fix the mistakes", "make it shorter"); then the answer is the whole new text of the field.
     val current = currentText(service)
-    val whole = current.isNotBlank() || provider == "server"
+    val whole = current.isNotBlank() || provider == "server" || edit
+    if (edit) NikaDiag.log("smartvoice", "editing: the command " + source)
     worker.execute {
       val result =
         try {
-          correct(service, provider, source, current)
+          if (edit && provider != "server") sendPrompt(service, provider, keyOf(service, provider), editOnlyPrompt(service, current, source))
+          else correct(service, provider, source, current)
         } catch (e: Exception) {
           NikaDiag.log("smartvoice", provider + " failed: " + e)
           null
@@ -325,7 +362,11 @@ object NikaSmartVoice {
       handler.post {
         if (result.isNullOrBlank()) {
           say(service, service.getString(R.string.nika_smv_ai_fail))
-          handler.postDelayed({ finish(service, NikaDictWords.apply(service, source), send, false) }, 1500L)
+          if (!edit) handler.postDelayed({ finish(service, NikaDictWords.apply(service, source), send, false) }, 1500L)
+        } else if (edit) {
+          NikaDiag.log("smartvoice", provider + " edited: " + result)
+          if (result.trim() == current.trim()) say(service, service.getString(R.string.nika_sve_same))
+          else if (replaceField(service, result)) say(service, changes(service, current, result))
         } else {
           NikaDiag.log("smartvoice", provider + " answered: " + result)
           finish(service, result, send, whole)
@@ -378,6 +419,35 @@ object NikaSmartVoice {
       "language unless asked to translate. Reply with the complete new text of the field only, without quotes, tags " +
       "or comments. The language of the phone is " + service.resources.configuration.locales.get(0).language + ".\n\n" +
       "<field>" + current + "</field>\n<said>" + said + "</said>"
+
+  /** Version 166: the command is always about the text (never dictation). */
+  private fun editOnlyPrompt(service: Context, current: String, said: String): String =
+    "You edit the text of a text field by a voice command. The current text of the field is between <field> and " +
+      "</field>; the command of the person (recognized by a speech recognizer) is between <command> and </command>.\n" +
+      "Apply the command to the text: fix, rewrite, shorten, make politer, translate, delete, replace, insert or move " +
+      "a part, change the punctuation and the like. The command is never text to add unless it says to add or insert " +
+      "something. Change only what the command asks; keep everything else exactly as it is. If the command cannot be " +
+      "applied, return the text unchanged. Reply with the complete new text of the field only, without quotes, tags or " +
+      "comments. The language of the phone is " + service.resources.configuration.locales.get(0).language + ".\n\n" +
+      "<field>" + current + "</field>\n<command>" + said + "</command>"
+
+  /** Version 166: what changed, by words: "Was ... Now ...", or only what was added or removed. */
+  private fun changes(service: TalkBackService, old: String, new: String): String {
+    val a = old.trim().split(Regex("\\s+"))
+    val b = new.trim().split(Regex("\\s+"))
+    var p = 0
+    while (p < a.size && p < b.size && a[p] == b[p]) p++
+    var s = 0
+    while (s < a.size - p && s < b.size - p && a[a.size - 1 - s] == b[b.size - 1 - s]) s++
+    val removed = a.subList(p, a.size - s).joinToString(" ").take(200)
+    val added = b.subList(p, b.size - s).joinToString(" ").take(200)
+    return when {
+      removed.isEmpty() && added.isEmpty() -> service.getString(R.string.nika_sve_same)
+      removed.isEmpty() -> service.getString(R.string.nika_sve_added, added)
+      added.isEmpty() -> service.getString(R.string.nika_sve_removed, removed)
+      else -> service.getString(R.string.nika_sve_changed, removed, added)
+    }
+  }
 
   private fun prompt(service: Context, text: String): String =
     "The text below was dictated by voice and recognized by a speech recognizer. Correct it: put the punctuation and " +

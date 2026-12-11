@@ -47,6 +47,10 @@ import android.provider.Settings
  * (the setting "Engine before the first unlock"; only the engines that work before the unlock are listed). Right
  * after the unlock it comes back to the chosen engine. The chosen engine is now asked from the engine wrapper itself
  * (it knows the voice profiles too).
+ *
+ * Version 166: when the screen is off and the chosen engine stays silent (Samsung puts an engine such as FonTTS to sleep
+ * in the background), the text that nobody spoke in 3 seconds is said with Google or Samsung speech; when the screen
+ * goes on, that other engine is closed and the chosen one speaks again.
  */
 object NikaTtsWatch {
   const val PREF_LOCKED = "nika_locked_tts"
@@ -70,6 +74,16 @@ object NikaTtsWatch {
   private var backMs = 30000L
   private var lastReturn = 0L
 
+  // Version 166: the texts given while the screen is off, and the other engine that says them if nobody did.
+  private const val OFF_WAIT_MS = 3000L
+  private class Off(val t: Long, val text: String)
+  private val offQueue = ArrayList<Off>()
+  private val offCheck = Runnable { offCheck() }
+  private var fb: android.speech.tts.TextToSpeech? = null
+  private var fbEngine: String? = null
+  private var fbReady = false
+  private val fbWaiting = ArrayList<String>()
+
   @JvmStatic
   fun onSpeak(context: Context, speechController: Any, text: CharSequence?) {
     try {
@@ -79,6 +93,14 @@ object NikaTtsWatch {
       val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
       if (am != null && (am.mode == AudioManager.MODE_IN_CALL || am.mode == AudioManager.MODE_IN_COMMUNICATION)) return
       val now = SystemClock.uptimeMillis()
+      if (!interactive(context)) {
+        synchronized(offQueue) {
+          offQueue.add(Off(now, text.toString()))
+          while (offQueue.size > 30) offQueue.removeAt(0)
+        }
+        main.removeCallbacks(offCheck)
+        main.postDelayed(offCheck, OFF_WAIT_MS + 300L)
+      }
       if (pending == 0L || pending < lastPlay) {
         pending = now
         main.removeCallbacks(check)
@@ -113,6 +135,31 @@ object NikaTtsWatch {
     } catch (e: Throwable) {
       NikaDiag.log("tts", "the guard cannot watch the sound: " + e)
     }
+    try {
+      val so =
+        object : BroadcastReceiver() {
+          override fun onReceive(ctx: Context?, intent: Intent?) {
+            synchronized(offQueue) { offQueue.clear() }
+            main.removeCallbacks(offCheck)
+            if (fb != null) {
+              NikaDiag.log("tts", "the screen is on: the other engine is closed, the chosen one speaks again")
+              try {
+                fb?.stop()
+                fb?.shutdown()
+              } catch (e: Throwable) {
+                // skip
+              }
+              fb = null
+              fbEngine = null
+              fbReady = false
+            }
+          }
+        }
+      val sf = IntentFilter(Intent.ACTION_SCREEN_ON)
+      if (android.os.Build.VERSION.SDK_INT >= 33) c.registerReceiver(so, sf, Context.RECEIVER_EXPORTED) else c.registerReceiver(so, sf)
+    } catch (e: Throwable) {
+      NikaDiag.log("tts", "the screen is not watched: " + e)
+    }
     main.postDelayed(mem, 5000L)
     main.postDelayed(back, if (locked(c)) 1500L else 30000L)
     try {
@@ -130,6 +177,116 @@ object NikaTtsWatch {
       if (android.os.Build.VERSION.SDK_INT >= 33) c.registerReceiver(r, f, Context.RECEIVER_EXPORTED) else c.registerReceiver(r, f)
     } catch (e: Throwable) {
       NikaDiag.log("tts", "the unlock is not watched: " + e)
+    }
+  }
+
+  private fun interactive(c: Context): Boolean =
+    try {
+      (c.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
+    } catch (e: Throwable) {
+      true
+    }
+
+  /** Version 166: the texts nobody spoke in 3 seconds while the screen is off go to the other engine. */
+  private fun offCheck() {
+    val c = app ?: return
+    if (interactive(c)) {
+      synchronized(offQueue) { offQueue.clear() }
+      return
+    }
+    val now = SystemClock.uptimeMillis()
+    val say = ArrayList<String>()
+    var later = false
+    synchronized(offQueue) {
+      val iter = offQueue.iterator()
+      while (iter.hasNext()) {
+        val o = iter.next()
+        if (lastPlay >= o.t) {
+          iter.remove()
+        } else if (now - o.t >= OFF_WAIT_MS) {
+          say.add(o.text)
+          iter.remove()
+        } else {
+          later = true
+        }
+      }
+    }
+    if (later) main.postDelayed(offCheck, 500L)
+    if (say.isNotEmpty()) fallback(c, say.joinToString(". "))
+  }
+
+  private fun fallback(c: Context, text: String) {
+    try {
+      val engines = engines(c)
+      val fo = wrapper()
+      val cur = if (fo != null) current(fo, engines) else null
+      val pick = listOf(GOOGLE, "com.samsung.SMT").firstOrNull { engines.contains(it) && it != cur }
+      if (pick == null) {
+        NikaDiag.log("tts", "the screen is off and the engine is silent; there is no other engine to speak with")
+        return
+      }
+      val t = fb
+      if (t != null && fbEngine == pick && fbReady) {
+        speakFb(t, text)
+        return
+      }
+      synchronized(fbWaiting) { fbWaiting.add(text) }
+      if (t != null && fbEngine == pick) return
+      try {
+        t?.shutdown()
+      } catch (e: Throwable) {
+        // skip
+      }
+      fbReady = false
+      fbEngine = pick
+      NikaDiag.log("tts", "the screen is off and " + (cur ?: "the engine") + " is silent: speaking with " + pick)
+      fb =
+        android.speech.tts.TextToSpeech(
+          c,
+          { status ->
+            main.post {
+              fbReady = status == android.speech.tts.TextToSpeech.SUCCESS
+              val e = fb
+              if (!fbReady || e == null) {
+                NikaDiag.log("tts", pick + " did not start: " + status)
+                return@post
+              }
+              try {
+                e.setAudioAttributes(
+                  AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+                )
+              } catch (x: Throwable) {
+                // skip
+              }
+              val list = synchronized(fbWaiting) { ArrayList(fbWaiting).also { fbWaiting.clear() } }
+              for (s in list) speakFb(e, s)
+            }
+          },
+          pick,
+        )
+    } catch (e: Throwable) {
+      NikaDiag.log("tts", "the other engine failed: " + e)
+    }
+  }
+
+  private fun speakFb(t: android.speech.tts.TextToSpeech, text: String) {
+    try {
+      val l =
+        when {
+          text.any { it in "іїєґІЇЄҐ" } -> java.util.Locale("uk", "UA")
+          text.any { it in "ыэъёЫЭЪЁ" } -> java.util.Locale("ru", "RU")
+          text.any { it in '\u0400'..'\u04FF' } -> java.util.Locale("uk", "UA")
+          text.any { it in 'a'..'z' || it in 'A'..'Z' } -> java.util.Locale.US
+          else -> null
+        }
+      if (l != null) t.language = l
+      t.speak(text, android.speech.tts.TextToSpeech.QUEUE_ADD, null, "nika-off-" + SystemClock.uptimeMillis())
+      NikaDiag.log("tts", "said with the other engine: " + text.take(80))
+    } catch (e: Throwable) {
+      NikaDiag.log("tts", "the other engine did not speak: " + e)
     }
   }
 

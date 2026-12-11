@@ -150,7 +150,7 @@
   <string name="template_setting_limit"><xliff:g id="limit" example="Minimum">%1$s</xliff:g>, <xliff:g id="value" example="0.15 seconds">%2$s</xliff:g></string>
   <string name="title_append_last_spoken_phrase">Додати останню озвучену фразу до буфера обміну</string>
   <string name="title_clear_selection">Скасувати виділення</string>
-  <string name="title_edittext_clear">Очистити текст</string>
+  <string name="title_edittext_clear">Очистити поле введення</string>
   <string name="title_pref_add_voice_profile">Додати голосовий профіль</string>
   <string name="title_pref_announce_ringer_mode">Режим дзвінка</string>
   <string name="title_pref_announce_time">Час</string>

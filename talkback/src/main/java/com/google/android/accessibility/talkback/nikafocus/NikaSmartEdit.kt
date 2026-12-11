@@ -41,6 +41,8 @@ import com.google.android.accessibility.utils.output.SpeechController
 object NikaSmartEdit {
   const val ACTION = "nika_smart_edit"
   const val CLIP_PASTE = "nika_clip_paste"
+  /** Version 166: "Clear the text field" for gestures, keys and macros (the menu "Editing" has it too). */
+  const val CLEAR_FIELD = "nika_clear_field"
 
   /** Placeholders that some apps give as the text of an empty field. */
   @JvmField
@@ -55,16 +57,34 @@ object NikaSmartEdit {
   private var sentences = false
   private var field: AccessibilityNodeInfo? = null
 
-  @JvmStatic fun isAction(value: String?): Boolean = value == ACTION || value == CLIP_PASTE
+  @JvmStatic fun isAction(value: String?): Boolean = value == ACTION || value == CLIP_PASTE || value == CLEAR_FIELD
 
   @JvmStatic
   fun perform(service: TalkBackService, value: String): Boolean {
     try {
-      if (value == CLIP_PASTE) pasteFromHistory(service, null) else start(service)
+      if (value == CLEAR_FIELD) clearField(service)
+      else if (value == CLIP_PASTE) pasteFromHistory(service, null) else start(service)
     } catch (e: RuntimeException) {
       NikaDiag.log("smartedit", "failed: " + e)
     }
     return true
+  }
+
+  private fun clearField(service: TalkBackService) {
+    val node = editField(service)
+    if (node == null) {
+      say(service, service.getString(R.string.nika_dict_nofield))
+      return
+    }
+    if (realText(node).isEmpty()) {
+      say(service, service.getString(R.string.nika_clear_empty))
+      return
+    }
+    val args = android.os.Bundle()
+    args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, "")
+    val ok = node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+    NikaDiag.log("smartedit", "clear the field: " + ok)
+    say(service, service.getString(if (ok) R.string.nika_clear_done else R.string.nika_dict_fail))
   }
 
   private fun say(service: TalkBackService, text: String) {

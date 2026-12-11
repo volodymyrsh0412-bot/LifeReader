@@ -698,7 +698,7 @@
   <string name="shortcut_media_rewind">Przewiń do tyłu</string>
   <string name="shortcut_media_fast_forward">Przewiń do przodu</string>
   <string name="title_append_last_spoken_phrase">Dodaj ostatnią wypowiedź do schowka</string>
-  <string name="title_edittext_clear">Wyczyść tekst</string>
+  <string name="title_edittext_clear">Wyczyść pole tekstowe</string>
   <string name="cannot_clear_feedback">Nie można wyczyścić tekstu</string>
   <string name="summary_append_last_spoken_phrase">Dodaj ostatnią wypowiedź Niki w nowym wierszu do skopiowanego tekstu, aby kopiować kilka wypowiedzi razem</string>
   <string name="summary_media_controls">Steruj odtwarzaniem multimediów</string>

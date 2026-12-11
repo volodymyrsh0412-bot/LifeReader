@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_smart_voice_edit">Inteligentna edycja głosowa</string>
+    <string name="nika_sve_empty">Pole jest puste: nie ma czego edytować.</string>
+    <string name="nika_sve_no_ai">Inteligentna edycja głosowa wymaga usługi AI z kluczem: Inne ustawienia → Inteligentne pisanie głosowe.</string>
+    <string name="nika_sve_same">Nic nie zmieniono.</string>
+    <string name="nika_sve_changed" formatted="true">Zmieniono. Było: %1$s. Jest: %2$s</string>
+    <string name="nika_sve_added" formatted="true">Dodano: %1$s</string>
+    <string name="nika_sve_removed" formatted="true">Usunięto: %1$s</string>
+    <string name="nika_act_clear_field">Wyczyść pole tekstowe</string>
+    <string name="nika_clear_done">Pole wyczyszczone.</string>
+    <string name="nika_clear_empty">Pole jest już puste.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_smart_voice_edit">Smart voice editing</string>
+    <string name="nika_sve_empty">The field is empty: there is nothing to edit.</string>
+    <string name="nika_sve_no_ai">Smart voice editing needs an AI service with a key: Other settings, Smart voice typing.</string>
+    <string name="nika_sve_same">Nothing was changed.</string>
+    <string name="nika_sve_changed" formatted="true">Changed. Was: %1$s. Now: %2$s</string>
+    <string name="nika_sve_added" formatted="true">Added: %1$s</string>
+    <string name="nika_sve_removed" formatted="true">Removed: %1$s</string>
+    <string name="nika_act_clear_field">Clear the text field</string>
+    <string name="nika_clear_done">The field is cleared.</string>
+    <string name="nika_clear_empty">The field is already empty.</string>
+</resources>

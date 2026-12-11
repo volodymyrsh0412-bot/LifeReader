@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_act_smart_voice_edit">Разумнае галасавое рэдагаванне</string>
+    <string name="nika_sve_empty">Поле пустое: няма чаго рэдагаваць.</string>
+    <string name="nika_sve_no_ai">Для разумнага галасавога рэдагавання патрэбны сэрвіс ШІ з ключом: Іншыя налады → Разумны галасавы ўвод.</string>
+    <string name="nika_sve_same">Нічога не зменена.</string>
+    <string name="nika_sve_changed" formatted="true">Зменена. Было: %1$s. Стала: %2$s</string>
+    <string name="nika_sve_added" formatted="true">Дададзена: %1$s</string>
+    <string name="nika_sve_removed" formatted="true">Выдалена: %1$s</string>
+    <string name="nika_act_clear_field">Ачысціць поле ўводу</string>
+    <string name="nika_clear_done">Поле ачышчана.</string>
+    <string name="nika_clear_empty">Поле ўжо пустое.</string>
+</resources>

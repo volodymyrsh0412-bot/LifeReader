@@ -91,7 +91,7 @@
   <string name="template_media_volume_change_decrease">Громкость медиа уменьшена до <xliff:g id="percent">%1$d</xliff:g> процентов.</string>
   <string name="template_media_volume_change_increase">Громкость медиа увеличена до <xliff:g id="percent">%1$d</xliff:g> процентов.</string>
   <string name="title_append_last_spoken_phrase">Добавить последнюю произнесённую фразу в буфер обмена</string>
-  <string name="title_edittext_clear">Очистить текст</string>
+  <string name="title_edittext_clear">Очистить поле ввода</string>
   <string name="title_pref_actions_sound_timing">Звук доступности действий</string>
   <string name="title_pref_ai_service">Другой сервис ИИ</string>
   <string name="title_pref_direct_click">Прямое касание-клик</string>
