@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v169_model_default">Обычная модель сервиса</string>
+    <string name="nika_v169_model_own">Своё название…</string>
+    <string name="nika_v169_model_hint" formatted="true">Название модели, например: %1$s</string>
+</resources>

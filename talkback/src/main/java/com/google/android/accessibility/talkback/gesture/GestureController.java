@@ -281,6 +281,11 @@ public class GestureController {
     }
 
     maybeInterruptAllFeedback(action);
+    // Version 169: "All apps" opens the list of Nika Launcher when it is the home app.
+    if (action.equals(service.getString(R.string.shortcut_value_all_apps))
+        && com.google.android.accessibility.talkback.nikafocus.NikaLauncherApps.open(service)) {
+      return;
+    }
     if (com.google.android.accessibility.talkback.nikafocus.NikaScreenTargets.verticalInstead(service, action)) {
       return;
     }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v169_model_default">Zwykły model usługi</string>
+    <string name="nika_v169_model_own">Własna nazwa…</string>
+    <string name="nika_v169_model_hint" formatted="true">Nazwa modelu, na przykład: %1$s</string>
+</resources>

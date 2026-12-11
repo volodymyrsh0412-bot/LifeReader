@@ -95,7 +95,10 @@ class SmartVoiceFragment : TalkbackBaseFragment(R.xml.smart_voice_preferences) {
       )
     }
     if (chosen != "server") {
-      textItem(group, NikaSmartVoice.PREF_MODEL, getString(R.string.nika_smv_model), R.string.nika_smv_model_help, "", false)
+      // Version 169: a list of models of the chosen service, and "Own name…".
+      val models = MODEL_CHOICES[chosen]
+      if (models != null) modelItem(group, models)
+      else textItem(group, NikaSmartVoice.PREF_MODEL, getString(R.string.nika_smv_model), R.string.nika_smv_model_help, "", false)
     }
     textItem(group, NikaSmartVoice.PREF_FILTER, getString(R.string.nika_smv_filter), R.string.nika_smv_filter_help, "", false)
     textItem(group, NikaSmartVoice.PREF_SEND, getString(R.string.nika_smv_send), R.string.nika_smv_send_help, NikaSmartVoice.DEFAULT_SEND, false)
@@ -176,5 +179,79 @@ class SmartVoiceFragment : TalkbackBaseFragment(R.xml.smart_voice_preferences) {
       true
     }
     group.addPreference(p)
+  }
+
+  /** Version 169: the model: the usual one of the service, one from the list, or an own name. */
+  private fun modelItem(group: PreferenceGroup, models: List<String>) {
+    val ctx = group.context
+    val prefs = SharedPreferencesUtils.getSharedPreferences(ctx)
+    val cur = prefs.getString(NikaSmartVoice.PREF_MODEL, "")?.trim().orEmpty()
+    val p = Preference(ctx)
+    p.title = getString(R.string.nika_smv_model)
+    p.summary = if (cur.isEmpty()) getString(R.string.nika_v169_model_default) else cur
+    p.isPersistent = false
+    p.isIconSpaceReserved = false
+    p.setOnPreferenceClickListener {
+      val act = activity
+      if (act != null) {
+        val names = ArrayList<String>()
+        names.add(getString(R.string.nika_v169_model_default))
+        names.addAll(models)
+        names.add(getString(R.string.nika_v169_model_own))
+        val checked =
+          when {
+            cur.isEmpty() -> 0
+            models.contains(cur) -> models.indexOf(cur) + 1
+            else -> names.size - 1
+          }
+        AlertDialog.Builder(act)
+          .setTitle(R.string.nika_smv_model)
+          .setSingleChoiceItems(names.toTypedArray(), checked) { d, w ->
+            d.dismiss()
+            when {
+              w == 0 -> {
+                prefs.edit().remove(NikaSmartVoice.PREF_MODEL).apply()
+                rebuild()
+              }
+              w <= models.size -> {
+                prefs.edit().putString(NikaSmartVoice.PREF_MODEL, models[w - 1]).apply()
+                rebuild()
+              }
+              else -> {
+                val edit = EditText(act)
+                edit.setText(cur)
+                edit.inputType = InputType.TYPE_CLASS_TEXT
+                edit.hint = getString(R.string.nika_v169_model_hint, models.firstOrNull() ?: "")
+                edit.contentDescription = edit.hint
+                AlertDialog.Builder(act)
+                  .setTitle(R.string.nika_v169_model_own)
+                  .setView(edit)
+                  .setPositiveButton(android.R.string.ok) { _, _ ->
+                    val v = edit.text.toString().trim()
+                    if (v.isEmpty()) prefs.edit().remove(NikaSmartVoice.PREF_MODEL).apply()
+                    else prefs.edit().putString(NikaSmartVoice.PREF_MODEL, v).apply()
+                    rebuild()
+                  }
+                  .setNegativeButton(android.R.string.cancel, null)
+                  .show()
+              }
+            }
+          }
+          .setNegativeButton(android.R.string.cancel, null)
+          .show()
+      }
+      true
+    }
+    group.addPreference(p)
+  }
+
+  private companion object {
+    /** The models of the services (the usual model of the service is the first item of the list, "empty"). */
+    val MODEL_CHOICES: Map<String, List<String>> =
+      mapOf(
+        "gemini" to listOf("gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"),
+        "openai" to listOf("gpt-5.6-luna", "gpt-5.4-mini", "gpt-5.4-nano", "gpt-5-mini"),
+        "claude" to listOf("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"),
+      )
   }
 }
