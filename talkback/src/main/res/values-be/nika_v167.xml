@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v167_when_title">Калі чытаць апавяшчэнні</string>
+    <string-array name="nika_v167_when_entries">
+        <item>Заўсёды: пры ўключаным і выключаным экране</item>
+        <item>Толькі калі экран уключаны</item>
+        <item>Толькі калі экран выключаны</item>
+        <item>Ніколі</item>
+    </string-array>
+</resources>

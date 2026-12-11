@@ -160,6 +160,57 @@ object NikaExtras {
     clipIndex = -1
   }
 
+  // Version 167: Android 10+ does not tell a background app what is copied in other apps. When the phone says
+  // "Text copied", Nika takes the selected text of the field (or the last selection it saw) into the history.
+  private var lastSel: String? = null
+  private var lastSelAt = 0L
+  private val COPIED = Regex("скопійовано|скопировано|скапіравана|copied|skopiowano", RegexOption.IGNORE_CASE)
+
+  @JvmStatic
+  fun onCopyEvent(service: TalkBackService, event: AccessibilityEvent?) {
+    if (event == null) return
+    try {
+      when (event.eventType) {
+        AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED -> {
+          if (event.isPassword) return
+          val text = event.text?.joinToString("") ?: return
+          val a = event.fromIndex
+          val b = event.toIndex
+          if (a in 0 until b && b <= text.length) {
+            lastSel = text.substring(a, b)
+            lastSelAt = SystemClock.uptimeMillis()
+          }
+        }
+        AccessibilityEvent.TYPE_ANNOUNCEMENT, AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED -> {
+          val said = event.text?.joinToString(" ") ?: return
+          if (said.length > 60 || !COPIED.containsMatchIn(said)) return
+          val now = SystemClock.uptimeMillis()
+          if (now < selfSetUntil + 1500L) return // Nika copied it herself: it is in the history already
+          var got: CharSequence? = null
+          try {
+            val cm = service.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            got = cm?.primaryClip?.getItemAt(0)?.coerceToText(service)
+          } catch (e: RuntimeException) {
+            // Android does not let read it
+          }
+          if (got.isNullOrBlank()) {
+            val input = service.rootInActiveWindow?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+            if (input != null && !input.isPassword) got = selectedPart(input)
+          }
+          if (got.isNullOrBlank() && now - lastSelAt < 60_000L) got = lastSel
+          if (got.isNullOrBlank()) {
+            NikaDiag.log("clip", "the phone said copied, but the text was not found")
+            return
+          }
+          remember(service, got)
+          NikaDiag.log("clip", "the phone said copied: into the history, length=" + got.length)
+        }
+      }
+    } catch (e: RuntimeException) {
+      // never break the screen reader
+    }
+  }
+
   private fun setClip(context: Context, text: String) {
     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     selfSetUntil = SystemClock.uptimeMillis() + 1500L

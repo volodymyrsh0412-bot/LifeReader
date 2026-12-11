@@ -474,6 +474,19 @@ public class AccessibilityEventProcessor implements DisplayStateChangedListener 
             || (BuildVersionUtils.isAtLeastR() && ringerModeAndScreenMonitor.isDefaultDisplayOn());
     // AoD mode: isInteractive() is false, but isDefaultDisplayOn() is true
 
+    // Version 167: when to read notifications; the reason of a skipped notification goes to the diary.
+    if (AccessibilityEventUtils.isNotificationEvent(event)) {
+      String nikaWhy =
+          com.google.android.accessibility.talkback.notifications.NikaNotifWhen.dropReason(
+              service, isScreenInteractive || isPhoneRinging);
+      if (nikaWhy != null) {
+        com.google.android.accessibility.utils.NikaDiag.log("notif", "not read: " + nikaWhy + ", " + event.getPackageName());
+        return true;
+      }
+      if (!isScreenInteractive && !isPhoneRinging) {
+        com.google.android.accessibility.utils.NikaDiag.log("notif", "the screen is off, read: " + event.getPackageName());
+      }
+    }
     if (!isScreenInteractive && !isPhoneRinging) {
       boolean isNotification = AccessibilityEventUtils.isNotificationEvent(event);
       if (!speakWhenScreenOff) {

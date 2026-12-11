@@ -179,6 +179,9 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
     for (NavigationGestureActions.Category category : NavigationGestureActions.CATEGORIES) {
       addActionItemsToList(builder, createNavigationCategory(category));
     }
+    addActionItemsToList(builder, createNikaMovedCategory(R.string.nika_v168_cat_nav, com.google.android.accessibility.talkback.macros.NikaCatMove.NAV));
+    addActionItemsToList(builder, createNikaMovedCategory(R.string.nika_v168_cat_edit, com.google.android.accessibility.talkback.macros.NikaCatMove.EDIT));
+    addActionItemsToList(builder, createNikaMovedCategory(R.string.nika_v168_cat_voice, com.google.android.accessibility.talkback.macros.NikaCatMove.VOICE));
     addActionItemsToList(builder, createNikaClockCategory());
     addActionItemsToList(builder, createNikaMacroCategory());
     addActionItemsToList(builder, createNikaVoiceCmdCategory());
@@ -282,6 +285,19 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
     return builder.build();
   }
 
+  // Version 168: the actions of the list FIXED that are not macros, in their own categories.
+  private ImmutableList<ActionItem> createNikaMovedCategory(int titleRes, int kind) {
+    ImmutableList.Builder<ActionItem> builder = createActionListBuilder(titleRes, 0, 0);
+    Resources resources = getContext().getResources();
+    for (com.google.android.accessibility.talkback.macros.NikaMacroActions.Fixed fixed : com.google.android.accessibility.talkback.macros.NikaMacroActions.FIXED) {
+      if (com.google.android.accessibility.talkback.macros.NikaCatMove.kind(fixed.getValue()) != kind) {
+        continue;
+      }
+      builder.add(new ActionItem(resources.getString(fixed.getLabelRes()), fixed.getValue(), TYPE_ACTION_ITEM));
+    }
+    return builder.build();
+  }
+
   private ImmutableList<ActionItem> createNikaClockCategory() {
     ImmutableList.Builder<ActionItem> builder =
         createActionListBuilder(R.string.nika_clock_category, 0, 0);
@@ -325,6 +341,9 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
         createActionListBuilder(R.string.nika_mac_category, 0, 0);
     Resources resources = getContext().getResources();
     for (com.google.android.accessibility.talkback.macros.NikaMacroActions.Fixed fixed : com.google.android.accessibility.talkback.macros.NikaMacroActions.FIXED) {
+      if (com.google.android.accessibility.talkback.macros.NikaCatMove.isMoved(fixed.getValue())) {
+        continue;
+      }
       builder.add(
           new ActionItem(
               resources.getString(fixed.getLabelRes()), fixed.getValue(), TYPE_ACTION_ITEM));

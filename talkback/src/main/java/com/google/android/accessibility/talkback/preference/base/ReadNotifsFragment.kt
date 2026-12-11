@@ -50,8 +50,7 @@ class ReadNotifsFragment : TalkbackBaseFragment(R.xml.read_notifs_preferences) {
     header(group, R.string.nika_v164_new_head)
     switch(group, getString(R.string.pref_speak_notifications_key), resources.getBoolean(R.bool.pref_speak_notifications_default),
       R.string.title_pref_speak_notifications)
-    switch(group, getString(R.string.pref_screenoff_key), resources.getBoolean(R.bool.pref_screenoff_default),
-      R.string.title_pref_speak_screenoff)
+    whenRow(group)
     val how = Preference(ctx)
     how.title = getString(R.string.nika_v164_new_how)
     how.summary = getString(R.string.nika_v164_new_how_summary)
@@ -160,6 +159,36 @@ class ReadNotifsFragment : TalkbackBaseFragment(R.xml.read_notifs_preferences) {
           .setView(edit)
           .setPositiveButton(android.R.string.ok) { _, _ ->
             prefs.edit().putString(key, edit.text.toString()).apply()
+            rebuild()
+          }
+          .setNegativeButton(android.R.string.cancel, null)
+          .show()
+      }
+      true
+    }
+    group.addPreference(p)
+  }
+
+  /** Version 167: when to read notifications (always / screen on / screen off / never). */
+  private fun whenRow(group: PreferenceGroup) {
+    val ctx = group.context
+    val prefs = SharedPreferencesUtils.getSharedPreferences(ctx)
+    val names = resources.getStringArray(R.array.nika_v167_when_entries)
+    val values = resources.getStringArray(R.array.nika_v167_when_values)
+    val p = Preference(ctx)
+    p.setTitle(R.string.nika_v167_when_title)
+    p.isPersistent = false
+    p.isIconSpaceReserved = false
+    val now = values.indexOf(com.google.android.accessibility.talkback.notifications.NikaNotifWhen.mode(prefs))
+    p.summary = if (now >= 0) names[now] else ""
+    p.setOnPreferenceClickListener {
+      val act = activity
+      if (act != null) {
+        AlertDialog.Builder(act)
+          .setTitle(R.string.nika_v167_when_title)
+          .setSingleChoiceItems(names, now) { d, w ->
+            prefs.edit().putString(com.google.android.accessibility.talkback.notifications.NikaNotifWhen.PREF, values[w]).apply()
+            d.dismiss()
             rebuild()
           }
           .setNegativeButton(android.R.string.cancel, null)

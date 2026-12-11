@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v168_cat_nav">Vertical navigation</string>
+    <string name="nika_v168_cat_edit">Text editing</string>
+    <string name="nika_v168_cat_voice">Voice and AI</string>
+</resources>

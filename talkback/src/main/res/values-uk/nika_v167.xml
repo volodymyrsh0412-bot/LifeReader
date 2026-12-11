@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v167_when_title">Коли читати сповіщення</string>
+    <string-array name="nika_v167_when_entries">
+        <item>Завжди: при увімкненому і вимкненому екрані</item>
+        <item>Лише коли екран увімкнений</item>
+        <item>Лише коли екран вимкнений</item>
+        <item>Ніколи</item>
+    </string-array>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v168_cat_nav">Вертикальная навигация</string>
+    <string name="nika_v168_cat_edit">Редактирование текста</string>
+    <string name="nika_v168_cat_voice">Голос и ИИ</string>
+</resources>

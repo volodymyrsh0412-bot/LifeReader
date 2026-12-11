@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v167_when_title">When to read notifications</string>
+    <string-array name="nika_v167_when_entries">
+        <item>Always: screen on and off</item>
+        <item>Only when the screen is on</item>
+        <item>Only when the screen is off</item>
+        <item>Never</item>
+    </string-array>
+    <string-array name="nika_v167_when_values" translatable="false">
+        <item>always</item>
+        <item>on</item>
+        <item>off</item>
+        <item>never</item>
+    </string-array>
+</resources>

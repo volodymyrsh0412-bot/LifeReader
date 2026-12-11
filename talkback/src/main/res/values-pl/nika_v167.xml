@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v167_when_title">Kiedy czytać powiadomienia</string>
+    <string-array name="nika_v167_when_entries">
+        <item>Zawsze: przy włączonym i wyłączonym ekranie</item>
+        <item>Tylko gdy ekran jest włączony</item>
+        <item>Tylko gdy ekran jest wyłączony</item>
+        <item>Nigdy</item>
+    </string-array>
+</resources>

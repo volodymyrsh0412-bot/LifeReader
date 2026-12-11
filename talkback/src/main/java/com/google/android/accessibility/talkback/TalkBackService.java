@@ -1171,6 +1171,7 @@ public class TalkBackService extends AccessibilityServiceCompat
   @Override
   public void onAccessibilityEvent(AccessibilityEvent event) {
     com.google.android.accessibility.talkback.nikafocus.NikaSelectionSpeak.onEvent(this, event);
+    if (com.google.android.accessibility.talkback.macros.NikaUnlock.ready(this)) { com.google.android.accessibility.talkback.nikafocus.NikaExtras.onCopyEvent(this, event); }
     com.google.android.accessibility.talkback.nikafocus.NikaStickyHeader.onEvent(event);
     com.google.android.accessibility.utils.NikaDiag.event(this, event);
     com.google.android.accessibility.talkback.nikafocus.NikaV129Actions.onEvent(this, event);
@@ -3645,12 +3646,7 @@ public class TalkBackService extends AccessibilityServiceCompat
             prefs, res, R.string.pref_log_overlay_key, R.bool.pref_log_overlay_default);
     diagnosticOverlayController.setLogOverlayEnabled(logOverlayEnabled);
 
-    accessibilityEventProcessor.setSpeakWhenScreenOff(
-        VerbosityPreferences.getPreferenceValueBool(
-            prefs,
-            res,
-            res.getString(R.string.pref_screenoff_key),
-            res.getBoolean(R.bool.pref_screenoff_default)));
+    accessibilityEventProcessor.setSpeakWhenScreenOff(com.google.android.accessibility.talkback.notifications.NikaNotifWhen.speakWhenOff(prefs));
 
     accessibilityEventProcessor.setDumpEventMask(
         prefs.getInt(res.getString(R.string.pref_dump_event_mask_key), 0));
