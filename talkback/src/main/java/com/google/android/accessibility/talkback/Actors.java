@@ -370,10 +370,10 @@ class Actors {
           }
         }
         case SAVE_LAST -> speaker.saveLastUtterance();
-        case COPY_SAVED -> speaker.copySavedUtteranceToClipboard(eventId);
-        case COPY_LAST -> speaker.copyLastUtteranceToClipboard(eventId);
-        case APPEND_SAVED -> speaker.appendSavedUtteranceToClipboard(eventId);
-        case APPEND_LAST -> speaker.appendLastUtteranceToClipboard(eventId);
+        case COPY_SAVED -> { if (speaker.copySavedUtteranceToClipboard(eventId)) { com.google.android.accessibility.talkback.nikafocus.NikaExtras.rememberCopied(context, speaker.getNikaTextCopied()); } }
+        case COPY_LAST -> { if (speaker.copyLastUtteranceToClipboard(eventId)) { com.google.android.accessibility.talkback.nikafocus.NikaExtras.rememberCopied(context, speaker.getNikaTextCopied()); } }
+        case APPEND_SAVED -> { if (speaker.appendSavedUtteranceToClipboard(eventId)) { com.google.android.accessibility.talkback.nikafocus.NikaExtras.rememberCopied(context, speaker.getNikaTextCopied()); } }
+        case APPEND_LAST -> { if (speaker.appendLastUtteranceToClipboard(eventId)) { com.google.android.accessibility.talkback.nikafocus.NikaExtras.rememberCopied(context, speaker.getNikaTextCopied()); } }
         case REPEAT_SAVED -> speaker.repeatSavedUtterance();
         case REPEAT_LAST -> unused = speaker.repeatLastUtterance();
         case SPELL_SAVED -> speaker.spellSavedUtterance();

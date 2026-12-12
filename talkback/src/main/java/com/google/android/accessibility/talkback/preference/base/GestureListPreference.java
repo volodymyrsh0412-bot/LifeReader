@@ -194,9 +194,25 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
     addActionItemsToList(builder, createMenuControl());
     addActionItemsToList(builder, createTextEditing());
     addActionItemsToList(builder, createSpecialFeatures());
+    addActionItemsToList(builder, createNikaOpenAppCategory());
     items = builder.build();
   }
 
+  // Version 170: every app with an icon, to open it with a gesture or a key.
+  private ImmutableList<ActionItem> createNikaOpenAppCategory() {
+    ImmutableList.Builder<ActionItem> builder =
+        createActionListBuilder(R.string.nika_v170_cat_apps, 0, 0);
+    Resources resources = getContext().getResources();
+    for (com.google.android.accessibility.talkback.macros.NikaOpenApps.App app :
+        com.google.android.accessibility.talkback.macros.NikaOpenApps.apps(getContext())) {
+      builder.add(
+          new ActionItem(
+              resources.getString(R.string.nika_v170_open, app.getLabel()),
+              com.google.android.accessibility.talkback.macros.NikaOpenApps.valueOf(app.getPkg()),
+              TYPE_ACTION_ITEM));
+    }
+    return builder.build();
+  }
   private static void addActionItemsToList(
       ImmutableList.Builder<ActionItem> builder, ImmutableList<ActionItem> items) {
     // Skips if only has title without any items.

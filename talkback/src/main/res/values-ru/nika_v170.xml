@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v170_cat_apps">Открыть приложение</string>
+    <string name="nika_v170_open" formatted="true">Открыть: %1$s</string>
+    <string name="nika_v170_no_app">Приложение не найдено</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v170_cat_apps">Open an app</string>
+    <string name="nika_v170_open" formatted="true">Open: %1$s</string>
+    <string name="nika_v170_no_app">The app is not found</string>
+</resources>

@@ -183,7 +183,11 @@ public class SpeechControllerImpl implements SpeechController {
   private @Nullable FeedbackItem savedUtterance;
 
   /** Backtalk: the text Backtalk last put on the clipboard, which appending adds to. */
-  private @Nullable CharSequence textCopied;
+  private @Nullable CharSequence textCopied;
+  /** Nika 170: the text this controller last put on the clipboard. */
+  public @Nullable CharSequence getNikaTextCopied() {
+    return textCopied;
+  }
 
   private final Context mContext;
 

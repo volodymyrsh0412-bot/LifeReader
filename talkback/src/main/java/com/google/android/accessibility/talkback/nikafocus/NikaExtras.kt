@@ -144,6 +144,19 @@ object NikaExtras {
   /** Version 144: the history of the clipboard, the newest first (for the smart editing). */
   @JvmStatic fun clipHistory(context: Context): List<String> = history(context)
 
+  /**
+   * Version 170: what Nika itself copied (the last or the saved spoken phrase) goes to the history at once,
+   * because from Android 10 the watcher of the clipboard cannot read it in the background.
+   */
+  @JvmStatic fun rememberCopied(context: Context, text: CharSequence?) {
+    try {
+      remember(context, text)
+      NikaDiag.log("clip", "Nika copied a phrase, length=" + (text?.length ?: -1))
+    } catch (e: RuntimeException) {
+      NikaDiag.log("clip", "the copied phrase is not in the history: " + e)
+    }
+  }
+
   private fun saveHistory(context: Context, list: List<String>) {
     val array = JSONArray()
     for (item in list.take(30)) array.put(item)
