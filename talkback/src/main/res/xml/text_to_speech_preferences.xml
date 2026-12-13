@@ -100,4 +100,14 @@
     <ListPreference android:key="nika_step_vol_media" android:defaultValue="0" android:entries="@array/nika_v171_vol_entries" android:entryValues="@array/nika_v171_vol_values" android:summary="%s" android:title="@string/nika_v171_step_vol_media_title" />
     <ListPreference android:key="nika_repeat_slower" android:defaultValue="15" android:entries="@array/nika_v171_slow_entries" android:entryValues="@array/nika_v171_slow_values" android:summary="%s" android:title="@string/nika_v171_slower_title" />
   </PreferenceCategory>
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="false"
+      android:key="nika_v175_call_mute"
+      android:summary="@string/nika_v175_call_mute_summary"
+      android:title="@string/nika_v175_call_mute_title" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="false"
+      android:key="nika_v175_call_ear_only"
+      android:summary="@string/nika_v175_call_ear_summary"
+      android:title="@string/nika_v175_call_ear_title" />
 </PreferenceScreen>

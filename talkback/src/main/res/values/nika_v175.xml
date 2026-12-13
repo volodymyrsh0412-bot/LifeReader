@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v175_call_mute_title">Stay silent during messenger calls</string>
+    <string name="nika_v175_call_mute_summary">While a WhatsApp, Viber, Telegram or other call is going on, Nika says nothing by itself (no notifications, clock or names). What you touch or press is still read. The name of the caller is said before you answer, not after.</string>
+    <string name="nika_v175_call_ear_title">Only when the sound goes to the earpiece</string>
+    <string name="nika_v175_call_ear_summary">Nika is silent only if the call sound goes to the earpiece (to the ear). With the speaker, headphones or a Bluetooth headset Nika speaks as usual. Works together with the previous switch.</string>
+</resources>

@@ -179,7 +179,8 @@ object NikaCallAnnounce {
                 }
                 override fun onDone(utteranceId: String?) {
                   left -= 1
-                  if (left > 0) handler.postDelayed({ speakNow(context) }, GAP_MS)
+                  // Version 175: the call was answered, the name is not said into the ear again.
+                  if (left > 0 && !com.google.android.accessibility.utils.NikaCallMute.active(context)) handler.postDelayed({ speakNow(context) }, GAP_MS)
                   else handler.postDelayed({ restore(context) }, 1200L)
                 }
               }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v175_call_mute_title">Milcz podczas rozmowy w komunikatorze</string>
+    <string name="nika_v175_call_mute_summary">Gdy trwa rozmowa w WhatsApp, Viber, Telegram lub innym komunikatorze, Nika sama nic nie mówi: ani powiadomień, ani zegara, ani imienia. To, czego dotykasz lub co naciskasz, czyta jak zwykle. Imię dzwoniącego mówi przed odebraniem, a nie po.</string>
+    <string name="nika_v175_call_ear_title">Tylko gdy dźwięk idzie do słuchawki</string>
+    <string name="nika_v175_call_ear_summary">Nika milczy tylko wtedy, gdy dźwięk rozmowy idzie do słuchawki (przy uchu). Przy głośniku, słuchawkach lub zestawie Bluetooth Nika mówi jak zwykle. Działa razem z poprzednim przełącznikiem.</string>
+</resources>

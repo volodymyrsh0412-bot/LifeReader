@@ -48,5 +48,5 @@ object NikaSilence {
 
   /** Quiet on request lets through only the answers to the gestures, keys and typing of the person. */
   @JvmStatic
-  fun isOn(): Boolean = hold || dictating || (quietNow() && !RecentUserInput.isRecent())
+  fun isOn(): Boolean = hold || dictating || (quietNow() && !RecentUserInput.isRecent()) || NikaCallMute.isOn()
 }
