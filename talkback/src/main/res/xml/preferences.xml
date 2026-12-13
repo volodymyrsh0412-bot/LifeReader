@@ -107,11 +107,6 @@
       android:key="@string/pref_category_apps_key"
       android:title="@string/title_pref_category_apps">
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:fragment="com.google.android.accessibility.talkback.preference.base.MyMenusFragment"
-        android:key="pref_nika_my_menus"
-        android:summary="@string/nika_mm_summary"
-        android:title="@string/nika_mm_title" />
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:fragment="com.google.android.accessibility.talkback.preference.base.NikaMoreFragment"
         android:key="pref_nika_more"
         android:summary="@string/nika_more_summary"
@@ -126,6 +121,11 @@
         android:key="pref_nika_macros"
         android:summary="@string/nika_mac_summary"
         android:title="@string/nika_mac_title" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+        android:fragment="com.google.android.accessibility.talkback.preference.base.MyMenusFragment"
+        android:key="pref_nika_my_menus"
+        android:summary="@string/nika_mm_summary"
+        android:title="@string/nika_mm_title" />
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:key="@string/pref_scripts_key"
         android:title="@string/title_pref_scripts"
