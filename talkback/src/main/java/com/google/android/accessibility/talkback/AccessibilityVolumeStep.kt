@@ -52,7 +52,7 @@ object AccessibilityVolumeStep {
       return false
     }
     return try {
-      audioManager.setStreamVolume(stream, if (decrease) current - 1 else current + 1, flags)
+      audioManager.setStreamVolume(stream, com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.nextVolume(stream, current, decrease, min, max), flags)
       true
     } catch (e: SecurityException) {
       LogUtils.e(TAG, "Couldn't set the accessibility volume: %s", e)

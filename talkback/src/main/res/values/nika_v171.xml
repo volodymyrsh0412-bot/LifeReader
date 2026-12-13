@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v171_act_repeat_slow">Repeat the last phrase slower</string>
+    <string name="nika_v171_act_light">Light level</string>
+    <string name="nika_v171_light_dark">dark</string>
+    <string name="nika_v171_light_very_weak">very weak</string>
+    <string name="nika_v171_light_weak">weak</string>
+    <string name="nika_v171_light_normal">normal</string>
+    <string name="nika_v171_light_bright">bright</string>
+    <string name="nika_v171_light_very_bright">very bright</string>
+    <string name="nika_v171_light_none">The phone has no light sensor</string>
+    <string name="nika_v171_light_noanswer">The light sensor does not answer</string>
+    <string name="nika_v171_repeat_none">Nothing to repeat</string>
+    <string name="nika_v171_steps_cat">Steps of adjustment</string>
+    <string name="nika_v171_step_rate_title">Step of the speech rate (in per cent)</string>
+    <string name="nika_v171_step_pitch_title">Step of the voice pitch (in per cent)</string>
+    <string name="nika_v171_step_vol_speech_title">Step of the speech volume (in per cent)</string>
+    <string name="nika_v171_step_vol_media_title">Step of the media volume (in per cent)</string>
+    <string name="nika_v171_slower_title">Repeat slower by (in per cent)</string>
+    <string name="nika_v171_light_now" formatted="true">%1$d%%, %2$s</string>
+    <string-array name="nika_v171_step_entries"><item>1</item><item>2</item><item>5</item><item>10</item><item>15</item><item>20</item><item>25</item></string-array>
+    <string-array name="nika_v171_vol_entries"><item>as the system (one level)</item><item>5</item><item>10</item><item>15</item><item>20</item><item>25</item></string-array>
+    <string-array name="nika_v171_slow_entries"><item>10</item><item>15</item><item>25</item><item>40</item></string-array>
+    <string-array name="nika_v171_step_values" translatable="false"><item>1</item><item>2</item><item>5</item><item>10</item><item>15</item><item>20</item><item>25</item></string-array>
+    <string-array name="nika_v171_vol_values" translatable="false"><item>0</item><item>5</item><item>10</item><item>15</item><item>20</item><item>25</item></string-array>
+    <string-array name="nika_v171_slow_values" translatable="false"><item>10</item><item>15</item><item>25</item><item>40</item></string-array>
+</resources>

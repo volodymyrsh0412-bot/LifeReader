@@ -53,7 +53,7 @@ public class SpeechRateAndPitchActor {
 
   public SpeechRateAndPitchActor(Context context) {
     this.context = context;
-    prefs = SharedPreferencesUtils.getSharedPreferences(context);
+    prefs = SharedPreferencesUtils.getSharedPreferences(context); com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.init(context);
     speechRatePercent = (int) (getCurrentOrDefaultSpeechRate(/* isCurrent= */ true) * 100);
     speechPitch = getCurrentOrDefaultSpeechPitch(/* isCurrent= */ true);
   }
@@ -104,10 +104,10 @@ public class SpeechRateAndPitchActor {
     float currentRate = getCurrentOrDefaultSpeechRate(/* isCurrent= */ true);
     float newRate =
         isIncrease
-            ? Math.min(currentRate * RATE_STEP, RATE_MAXIMUM)
-            : Math.max(currentRate / RATE_STEP, RATE_MINIMUM);
+            ? Math.min(currentRate * com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.rateStep(context), RATE_MAXIMUM)
+            : Math.max(currentRate / com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.rateStep(context), RATE_MINIMUM);
 
-    newRate = forceRateToDefaultWhenClose(newRate);
+    if (com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.rateStep(context) >= 1.095f) { newRate = forceRateToDefaultWhenClose(newRate); }
 
     speechRatePercent = (int) (newRate * 100);
     applySpeechRateToPrefs(newRate, speechRatePercent);
@@ -159,8 +159,8 @@ public class SpeechRateAndPitchActor {
     float currentPitch = getCurrentOrDefaultSpeechPitch(/* isCurrent= */ true);
     float newPitch =
         isIncrease
-            ? Math.min(currentPitch + PITCH_STEP, PITCH_MAXIMUM)
-            : Math.max(currentPitch - PITCH_STEP, PITCH_MINIMUM);
+            ? Math.min(currentPitch + com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.pitchStep(context), PITCH_MAXIMUM)
+            : Math.max(currentPitch - com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.pitchStep(context), PITCH_MINIMUM);
 
     if (currentPitch == newPitch) {
       // Return false to indicate that the pitch didn't change. This is because it reached either

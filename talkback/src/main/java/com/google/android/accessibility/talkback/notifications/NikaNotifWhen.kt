@@ -52,11 +52,26 @@ object NikaNotifWhen {
   }
 
   /** Why a notification is not read now (for the diary), or null when it is read. */
+  /** Version 173: do not read the notifications during a call (a phone call or a call in a messenger). */
+  const val PREF_NO_CALLS = "nika_notif_no_calls"
+
+  private fun inCall(context: Context): Boolean =
+    try {
+      val am = context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+      val m = am.mode
+      m == android.media.AudioManager.MODE_IN_CALL || m == android.media.AudioManager.MODE_IN_COMMUNICATION ||
+        m == android.media.AudioManager.MODE_RINGTONE
+    } catch (e: RuntimeException) {
+      false
+    }
+
   @JvmStatic
   fun dropReason(context: Context, screenOn: Boolean): String? {
     val m = mode(context)
+    val noCalls = SharedPreferencesUtils.getSharedPreferences(context).getBoolean(PREF_NO_CALLS, false)
     return when {
       m == NEVER -> "the setting: never"
+      noCalls && inCall(context) -> "a call is going on, the setting: not during calls"
       screenOn && m == SCREEN_OFF -> "the screen is on, the setting: only when the screen is off"
       !screenOn && m == SCREEN_ON -> "the screen is off, the setting: only when the screen is on"
       else -> null

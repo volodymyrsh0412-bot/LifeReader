@@ -93,4 +93,11 @@
       android:summary="%s"
       android:title="@string/nika_ca_lang_title" />
   <com.google.android.accessibility.talkback.preference.base.NikaLockedTtsPreference android:key="nika_locked_tts" android:defaultValue="" android:title="@string/nika_locked_tts_title" android:summary="%s" />
+  <PreferenceCategory android:key="nika_steps_cat" android:title="@string/nika_v171_steps_cat">
+    <ListPreference android:key="nika_step_rate" android:defaultValue="10" android:entries="@array/nika_v171_step_entries" android:entryValues="@array/nika_v171_step_values" android:summary="%s" android:title="@string/nika_v171_step_rate_title" />
+    <ListPreference android:key="nika_step_pitch" android:defaultValue="10" android:entries="@array/nika_v171_step_entries" android:entryValues="@array/nika_v171_step_values" android:summary="%s" android:title="@string/nika_v171_step_pitch_title" />
+    <ListPreference android:key="nika_step_vol_speech" android:defaultValue="0" android:entries="@array/nika_v171_vol_entries" android:entryValues="@array/nika_v171_vol_values" android:summary="%s" android:title="@string/nika_v171_step_vol_speech_title" />
+    <ListPreference android:key="nika_step_vol_media" android:defaultValue="0" android:entries="@array/nika_v171_vol_entries" android:entryValues="@array/nika_v171_vol_values" android:summary="%s" android:title="@string/nika_v171_step_vol_media_title" />
+    <ListPreference android:key="nika_repeat_slower" android:defaultValue="15" android:entries="@array/nika_v171_slow_entries" android:entryValues="@array/nika_v171_slow_values" android:summary="%s" android:title="@string/nika_v171_slower_title" />
+  </PreferenceCategory>
 </PreferenceScreen>

@@ -40,6 +40,7 @@ public class VolumeAdjustor {
   private final Context context;
 
   public VolumeAdjustor(Context context) {
+    com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.init(context);
     this.context = context;
     if (FormFactorUtils.isAndroidWear()) {
       resetVolume();
@@ -65,10 +66,7 @@ public class VolumeAdjustor {
       case STREAM_TYPE_ACCESSIBILITY -> AccessibilityVolumeStep.step(audioManager, decrease, 0);
       case STREAM_TYPE_MEDIA -> {
         int before = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
-        audioManager.adjustStreamVolume(
-            AudioManager.STREAM_MUSIC,
-            decrease ? AudioManager.ADJUST_LOWER : AudioManager.ADJUST_RAISE,
-            0);
+        if (com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.customMedia()) {           audioManager.setStreamVolume(               AudioManager.STREAM_MUSIC,               com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.nextVolume(                   AudioManager.STREAM_MUSIC, before, decrease, 0, audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)),               0);         } else {           audioManager.adjustStreamVolume(               AudioManager.STREAM_MUSIC,               decrease ? AudioManager.ADJUST_LOWER : AudioManager.ADJUST_RAISE,               0);         }
         yield audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) != before;
       }
       default -> false; // Not supported

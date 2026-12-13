@@ -12,6 +12,12 @@
       android:entries="@array/nika_v167_when_entries"
       android:entryValues="@array/nika_v167_when_values"
       android:dependency="@string/pref_speak_notifications_key" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:key="nika_notif_no_calls"
+      android:defaultValue="false"
+      android:title="@string/nika_v173_no_calls_title"
+      android:summary="@string/nika_v173_no_calls_summary"
+      android:dependency="@string/pref_speak_notifications_key" />
   <PreferenceCategory
       android:key="nika_notif_cat_what"
       android:title="@string/nika_notif_cat_what"

@@ -114,7 +114,7 @@ object NikaV129Actions {
   private fun speechVolume(service: TalkBackService, up: Boolean) {
     val am = service.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     val stream = AudioManager.STREAM_ACCESSIBILITY
-    am.adjustStreamVolume(stream, if (up) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER, 0)
+    com.google.android.accessibility.talkback.AccessibilityVolumeStep.step(am, !up, 0)
     val max = am.getStreamMaxVolume(stream)
     val now = am.getStreamVolume(stream)
     val percent = if (max > 0) Math.round(now * 100f / max) else 0

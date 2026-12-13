@@ -66,8 +66,11 @@ object NikaUnlabeled {
       asButtonOn = prefs.getBoolean(PREF_BUTTON, true)
       val mm = (prefs.getString(PREF_SIZE, "8") ?: "8").toIntOrNull() ?: 8
       val dm = ctx.resources.displayMetrics
-      minWidthPx = (mm * dm.xdpi / 25.4f).toInt()
-      minHeightPx = (mm * dm.ydpi / 25.4f).toInt()
+      // Version 172: some phones (Samsung) report a wrong physical dpi; then the logical dpi is used.
+      val logical = dm.densityDpi.toFloat()
+      fun sane(v: Float) = if (v <= 0f || v > logical * 1.5f || v < logical / 1.5f) logical else v
+      minWidthPx = (mm * sane(dm.xdpi) / 25.4f).toInt()
+      minHeightPx = (mm * sane(dm.ydpi) / 25.4f).toInt()
     } catch (e: RuntimeException) {
       enabled = false
     }
@@ -130,10 +133,11 @@ object NikaUnlabeled {
     if (!enabled || !asButtonOn || node == null) return false
     return try {
       val cn = node.className?.toString()
+      // Version 173: a plain View without a label that can be pressed or focused is a button whatever its size
+      // (rows like LinearLayout are left alone: their text is in the children).
       (cn == "android.view.View" || cn == "android.view.ViewGroup") &&
         !hasLabel(node) &&
-        (node.isFocusable || node.isClickable) &&
-        bigEnough(node)
+        (node.isClickable || node.isLongClickable || node.isFocusable)
     } catch (e: RuntimeException) {
       false
     }

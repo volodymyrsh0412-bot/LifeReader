@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_v173_no_calls_title">Don\'t read notifications during calls</string>
+  <string name="nika_v173_no_calls_summary">Phone calls and calls in messengers (Viber, Telegram, WhatsApp)</string>
+</resources>

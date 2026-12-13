@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v171_act_repeat_slow">Powtórz ostatnią frazę wolniej</string>
+    <string name="nika_v171_act_light">Poziom oświetlenia</string>
+    <string name="nika_v171_light_dark">ciemno</string>
+    <string name="nika_v171_light_very_weak">bardzo słabe</string>
+    <string name="nika_v171_light_weak">słabe</string>
+    <string name="nika_v171_light_normal">normalne</string>
+    <string name="nika_v171_light_bright">jasne</string>
+    <string name="nika_v171_light_very_bright">bardzo jasne</string>
+    <string name="nika_v171_light_none">Telefon nie ma czujnika światła</string>
+    <string name="nika_v171_light_noanswer">Czujnik światła nie odpowiada</string>
+    <string name="nika_v171_repeat_none">Nie ma czego powtórzyć</string>
+    <string name="nika_v171_steps_cat">Kroki regulacji</string>
+    <string name="nika_v171_step_rate_title">Krok zmiany szybkości mowy (w procentach)</string>
+    <string name="nika_v171_step_pitch_title">Krok zmiany wysokości głosu (w procentach)</string>
+    <string name="nika_v171_step_vol_speech_title">Krok zmiany głośności mowy (w procentach)</string>
+    <string name="nika_v171_step_vol_media_title">Krok zmiany głośności multimediów (w procentach)</string>
+    <string name="nika_v171_slower_title">Powtórz wolniej o (w procentach)</string>
+    <string name="nika_v171_light_now" formatted="true">%1$d%%, %2$s</string>
+    <string-array name="nika_v171_step_entries"><item>1</item><item>2</item><item>5</item><item>10</item><item>15</item><item>20</item><item>25</item></string-array>
+    <string-array name="nika_v171_vol_entries"><item>jak w systemie (jedna podziałka)</item><item>5</item><item>10</item><item>15</item><item>20</item><item>25</item></string-array>
+    <string-array name="nika_v171_slow_entries"><item>10</item><item>15</item><item>25</item><item>40</item></string-array>
+</resources>

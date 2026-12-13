@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_v171_act_repeat_slow">Повторити останню фразу повільніше</string>
+    <string name="nika_v171_act_light">Рівень освітлення</string>
+    <string name="nika_v171_light_dark">темно</string>
+    <string name="nika_v171_light_very_weak">дуже слабке</string>
+    <string name="nika_v171_light_weak">слабке</string>
+    <string name="nika_v171_light_normal">нормальне</string>
+    <string name="nika_v171_light_bright">яскраве</string>
+    <string name="nika_v171_light_very_bright">дуже яскраве</string>
+    <string name="nika_v171_light_none">У телефоні немає датчика освітлення</string>
+    <string name="nika_v171_light_noanswer">Датчик освітлення не відповідає</string>
+    <string name="nika_v171_repeat_none">Немає що повторити</string>
+    <string name="nika_v171_steps_cat">Кроки регулювання</string>
+    <string name="nika_v171_step_rate_title">Крок зміни швидкості мовлення (у відсотках)</string>
+    <string name="nika_v171_step_pitch_title">Крок зміни висоти голосу (у відсотках)</string>
+    <string name="nika_v171_step_vol_speech_title">Крок зміни гучності мовлення (у відсотках)</string>
+    <string name="nika_v171_step_vol_media_title">Крок зміни гучності медіа (у відсотках)</string>
+    <string name="nika_v171_slower_title">Повторити повільніше на (у відсотках)</string>
+    <string name="nika_v171_light_now" formatted="true">%1$d%%, %2$s</string>
+    <string-array name="nika_v171_step_entries"><item>1</item><item>2</item><item>5</item><item>10</item><item>15</item><item>20</item><item>25</item></string-array>
+    <string-array name="nika_v171_vol_entries"><item>як у системі (одна поділка)</item><item>5</item><item>10</item><item>15</item><item>20</item><item>25</item></string-array>
+    <string-array name="nika_v171_slow_entries"><item>10</item><item>15</item><item>25</item><item>40</item></string-array>
+</resources>
