@@ -189,6 +189,7 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
     addActionItemsToList(builder, createNikaFocusCategory());
     addActionItemsToList(builder, createNikaExtraCategory());
     addActionItemsToList(builder, createNikaTranslatorCategory());
+    addActionItemsToList(builder, createNikaMyMenusCategory());
     addActionItemsToList(builder, createSystemActions());
     addActionItemsToList(builder, createReadingControl());
     addActionItemsToList(builder, createMenuControl());
@@ -426,6 +427,35 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
               resources.getString(action.getLabelRes()), action.getValue(), TYPE_ACTION_ITEM));
     }
     return builder.build();
+  }
+
+  /** Version 174: the menus of the person are actions. */
+  private ImmutableList<ActionItem> createNikaMyMenusCategory() {
+    ImmutableList.Builder<ActionItem> builder =
+        createActionListBuilder(R.string.nika_mm_category, 0, 0);
+    for (com.google.android.accessibility.talkback.macros.NikaMyMenus.Menu menu : com.google.android.accessibility.talkback.macros.NikaMyMenus.load(getContext())) {
+      builder.add(new ActionItem(menu.getName(), com.google.android.accessibility.talkback.macros.NikaMyMenus.actionOf(menu.getId()), TYPE_ACTION_ITEM));
+    }
+    return builder.build();
+  }
+
+  /** Version 174: all actions of the list as {value, text}; the text has the name of the category. */
+  public static java.util.List<String[]> nikaActionList(Context context) {
+    java.util.ArrayList<String[]> result = new java.util.ArrayList<>();
+    GestureListPreference pref = new GestureListPreference(context, null);
+    String category = "";
+    String unassigned = context.getString(R.string.shortcut_value_unassigned);
+    for (ActionItem item : pref.items) {
+      if (item.viewType == TYPE_TITLE) {
+        category = item.text;
+        continue;
+      }
+      if (item.value == null || item.value.isEmpty() || item.value.equals(unassigned) || item.value.startsWith("nika_menu:")) {
+        continue;
+      }
+      result.add(new String[] {item.value, category.isEmpty() ? item.text : category + ": " + item.text});
+    }
+    return result;
   }
 
   private ImmutableList<ActionItem> createSystemActions() {

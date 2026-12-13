@@ -51,6 +51,9 @@ class ReadNotifsFragment : TalkbackBaseFragment(R.xml.read_notifs_preferences) {
     switch(group, getString(R.string.pref_speak_notifications_key), resources.getBoolean(R.bool.pref_speak_notifications_default),
       R.string.title_pref_speak_notifications)
     whenRow(group)
+    // Version 174: no other voice while the screen is off.
+    switch(group, com.google.android.accessibility.talkback.notifications.NikaNotifWhen.PREF_NO_CALLS, false, R.string.nika_v173_no_calls_title)
+    switch(group, com.google.android.accessibility.utils.NikaTtsWatch.PREF_NO_OTHER, false, R.string.nika_v174_no_other)
     val how = Preference(ctx)
     how.title = getString(R.string.nika_v164_new_how)
     how.summary = getString(R.string.nika_v164_new_how_summary)

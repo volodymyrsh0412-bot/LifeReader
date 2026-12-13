@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_mm_title">Мои меню</string>
+    <string name="nika_mm_summary">Меню с вашим названием и любыми действиями из списка действий для жестов. Меню можно назначить на жест или клавишу.</string>
+    <string name="nika_mm_add">Создать меню</string>
+    <string name="nika_mm_name_hint">Название меню</string>
+    <string name="nika_mm_none">Меню пока нет</string>
+    <string name="nika_mm_count" formatted="true">Действий: %1$d</string>
+    <string name="nika_mm_add_action">Добавить действие</string>
+    <string name="nika_mm_list_actions">Действия меню</string>
+    <string name="nika_mm_rename">Переименовать</string>
+    <string name="nika_mm_delete">Удалить меню</string>
+    <string name="nika_mm_up">Вверх</string>
+    <string name="nika_mm_down">Вниз</string>
+    <string name="nika_mm_remove">Убрать из меню</string>
+    <string name="nika_mm_empty">Меню пустое</string>
+    <string name="nika_mm_added" formatted="true">Добавлено: %1$s</string>
+    <string name="nika_mm_done">Готово</string>
+    <string name="nika_mm_prefix" formatted="true">Меню: %1$s</string>
+    <string name="nika_mm_category">Мои меню</string>
+    <string name="nika_v174_no_other">Не говорить другим синтезатором, когда экран выключен</string>
+</resources>

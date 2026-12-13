@@ -176,6 +176,16 @@ public class TalkbackMenuProcessor {
     // System Action
     addWindowActionMenu(menu);
     addScriptCommands(menu);
+    // Version 174: the menus of the person.
+    for (com.google.android.accessibility.talkback.macros.NikaMyMenus.Menu nikaMy : com.google.android.accessibility.talkback.macros.NikaMyMenus.load(service)) {
+      final String nikaMyId = nikaMy.getId();
+      addAfterMenuCloses(
+          menu,
+          R.id.script_command,
+          ORDER_SCRIPT_COMMANDS,
+          nikaMy.getName(),
+          node -> com.google.android.accessibility.talkback.macros.NikaMyMenus.show(service, nikaMyId));
+    }
     addAfterMenuCloses(menu, R.id.nika_gh_item, ORDER_SCRIPT_COMMANDS, service.getString(com.google.android.accessibility.talkback.nikafocus.NikaGestureHelp.running ? R.string.nika_gh_item_off : R.string.nika_gh_item), node -> com.google.android.accessibility.talkback.nikafocus.NikaGestureHelp.toggle(service));
     addAfterMenuCloses(menu, R.id.nika_gv_toggle, ORDER_SCRIPT_COMMANDS, service.getString(R.string.nika_act_gem_visual), node -> com.google.android.accessibility.talkback.nikafocus.NikaGeminiVisual.perform(service, com.google.android.accessibility.talkback.nikafocus.NikaGeminiVisual.VALUE));
     addAfterMenuCloses(

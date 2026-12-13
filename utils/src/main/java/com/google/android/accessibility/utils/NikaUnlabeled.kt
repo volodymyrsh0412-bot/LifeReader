@@ -97,6 +97,16 @@ object NikaUnlabeled {
     return false
   }
 
+  /** True when a child (down to [depth] levels) has a text or a description. */
+  private fun hasLabelledDescendant(node: AccessibilityNodeInfoCompat, depth: Int): Boolean {
+    if (depth <= 0) return false
+    for (i in 0 until node.childCount) {
+      val c = node.getChild(i) ?: continue
+      if (hasLabel(c) || hasLabelledDescendant(c, depth - 1)) return true
+    }
+    return false
+  }
+
   /** A focusable element with nothing to speak (the standard rules refuse it). */
   @JvmStatic
   fun qualifies(node: AccessibilityNodeInfoCompat?): Boolean {
@@ -127,17 +137,37 @@ object NikaUnlabeled {
     }
   }
 
-  /** The role "button" for an empty plain View that can be focused. */
+  private var lastLog = 0L
+
+  /**
+   * The role "button" for an element without a label that can be pressed or focused, or that Nika itself focuses.
+   * Version 174: it does not depend on the switch "Focus on unlabeled elements" (the phone can focus such an element
+   * itself and say "Unlabeled"); any class counts, but an element whose children have a text keeps the name made of
+   * them; an empty element that the "any element" mode focuses is a button too. The decision goes to the diary.
+   */
   @JvmStatic
   fun asButton(node: AccessibilityNodeInfoCompat?): Boolean {
-    if (!enabled || !asButtonOn || node == null) return false
+    if (!asButtonOn || node == null) return false
     return try {
       val cn = node.className?.toString()
-      // Version 173: a plain View without a label that can be pressed or focused is a button whatever its size
-      // (rows like LinearLayout are left alone: their text is in the children).
-      (cn == "android.view.View" || cn == "android.view.ViewGroup") &&
-        !hasLabel(node) &&
-        (node.isClickable || node.isLongClickable || node.isFocusable)
+      val labelled = hasLabel(node)
+      val pressable = node.isClickable || node.isLongClickable || node.isFocusable
+      val result =
+        !labelled &&
+          !hasLabelledDescendant(node, 3) &&
+          (pressable || qualifiesAny(node))
+      if (!labelled && node.isVisibleToUser) {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - lastLog > 300L) {
+          lastLog = now
+          NikaDiag.log(
+            "unl",
+            "button=" + result + " class=" + cn + " clickable=" + node.isClickable + " focusable=" + node.isFocusable +
+              " focusSwitch=" + enabled + " any=" + anyMode,
+          )
+        }
+      }
+      result
     } catch (e: RuntimeException) {
       false
     }

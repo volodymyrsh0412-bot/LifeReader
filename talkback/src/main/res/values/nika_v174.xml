@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_mm_title">My menus</string>
+    <string name="nika_mm_summary">Menus with a name of your own and any actions of the list of gestures in them. A menu can be assigned to a gesture or a key.</string>
+    <string name="nika_mm_add">Make a menu</string>
+    <string name="nika_mm_name_hint">Name of the menu</string>
+    <string name="nika_mm_none">There are no menus yet</string>
+    <string name="nika_mm_count" formatted="true">Actions: %1$d</string>
+    <string name="nika_mm_add_action">Add an action</string>
+    <string name="nika_mm_list_actions">Actions of the menu</string>
+    <string name="nika_mm_rename">Rename</string>
+    <string name="nika_mm_delete">Delete the menu</string>
+    <string name="nika_mm_up">Move up</string>
+    <string name="nika_mm_down">Move down</string>
+    <string name="nika_mm_remove">Remove from the menu</string>
+    <string name="nika_mm_empty">The menu is empty</string>
+    <string name="nika_mm_added" formatted="true">Added: %1$s</string>
+    <string name="nika_mm_done">Done</string>
+    <string name="nika_mm_prefix" formatted="true">Menu: %1$s</string>
+    <string name="nika_mm_category">My menus</string>
+    <string name="nika_v174_no_other">Do not speak with another engine while the screen is off</string>
+</resources>

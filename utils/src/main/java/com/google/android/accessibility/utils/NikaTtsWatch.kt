@@ -54,6 +54,17 @@ import android.provider.Settings
  */
 object NikaTtsWatch {
   const val PREF_LOCKED = "nika_locked_tts"
+
+  /** Version 174: the switch "Do not speak with another engine while the screen is off". */
+  const val PREF_NO_OTHER = "nika_v174_no_other_engine"
+  @Volatile private var fbSaid = 0L
+
+  private fun noOther(c: Context): Boolean =
+    try {
+      SharedPreferencesUtils.getSharedPreferences(c).getBoolean(PREF_NO_OTHER, false)
+    } catch (e: RuntimeException) {
+      false
+    }
   private const val GOOGLE = "com.google.android.tts"
   private const val WAIT_MS = 3500L
   private const val GAP_MS = 20000L
@@ -75,7 +86,7 @@ object NikaTtsWatch {
   private var lastReturn = 0L
 
   // Version 166: the texts given while the screen is off, and the other engine that says them if nobody did.
-  private const val OFF_WAIT_MS = 3000L
+  private const val OFF_WAIT_MS = 5000L
   private class Off(val t: Long, val text: String)
   private val offQueue = ArrayList<Off>()
   private val offCheck = Runnable { offCheck() }
@@ -93,7 +104,7 @@ object NikaTtsWatch {
       val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
       if (am != null && (am.mode == AudioManager.MODE_IN_CALL || am.mode == AudioManager.MODE_IN_COMMUNICATION)) return
       val now = SystemClock.uptimeMillis()
-      if (!interactive(context)) {
+      if (!interactive(context) && !noOther(context)) {
         synchronized(offQueue) {
           offQueue.add(Off(now, text.toString()))
           while (offQueue.size > 30) offQueue.removeAt(0)
@@ -123,6 +134,17 @@ object NikaTtsWatch {
             for (cfg in configs) {
               if (isSpeech(cfg.audioAttributes)) {
                 lastPlay = SystemClock.uptimeMillis()
+                // Version 174: the chosen engine woke up and speaks: the other engine stops, so two voices never speak together.
+                if (fb != null && fbSaid != 0L && lastPlay - fbSaid < 20000L) {
+                  try {
+                    fb?.stop()
+                  } catch (e: Throwable) {
+                    // skip
+                  }
+                  synchronized(fbWaiting) { fbWaiting.clear() }
+                  fbSaid = 0L
+                  NikaDiag.log("tts", "the chosen engine speaks again: the other engine is stopped")
+                }
                 if (!seenPlay) NikaDiag.log("tts", "the guard of the speech engine sees the speech")
                 seenPlay = true
                 break
@@ -283,6 +305,7 @@ object NikaTtsWatch {
           else -> null
         }
       if (l != null) t.language = l
+      fbSaid = SystemClock.uptimeMillis()
       t.speak(text, android.speech.tts.TextToSpeech.QUEUE_ADD, null, "nika-off-" + SystemClock.uptimeMillis())
       NikaDiag.log("tts", "said with the other engine: " + text.take(80))
     } catch (e: Throwable) {

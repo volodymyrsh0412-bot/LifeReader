@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_mm_title">Мае меню</string>
+    <string name="nika_mm_summary">Меню з вашай назвай і любымі дзеяннямі са спісу дзеянняў для жэстаў. Меню можна прызначыць на жэст або клавішу.</string>
+    <string name="nika_mm_add">Стварыць меню</string>
+    <string name="nika_mm_name_hint">Назва меню</string>
+    <string name="nika_mm_none">Меню пакуль няма</string>
+    <string name="nika_mm_count" formatted="true">Дзеянняў: %1$d</string>
+    <string name="nika_mm_add_action">Дадаць дзеянне</string>
+    <string name="nika_mm_list_actions">Дзеянні меню</string>
+    <string name="nika_mm_rename">Перайменаваць</string>
+    <string name="nika_mm_delete">Выдаліць меню</string>
+    <string name="nika_mm_up">Уверх</string>
+    <string name="nika_mm_down">Уніз</string>
+    <string name="nika_mm_remove">Прыбраць з меню</string>
+    <string name="nika_mm_empty">Меню пустое</string>
+    <string name="nika_mm_added" formatted="true">Дададзена: %1$s</string>
+    <string name="nika_mm_done">Гатова</string>
+    <string name="nika_mm_prefix" formatted="true">Меню: %1$s</string>
+    <string name="nika_mm_category">Мае меню</string>
+    <string name="nika_v174_no_other">Не гаварыць іншым сінтэзатарам, калі экран выключаны</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_mm_title">Мої меню</string>
+    <string name="nika_mm_summary">Меню з вашою назвою і будь-якими діями зі списку дій для жестів. Меню можна призначити на жест чи клавішу.</string>
+    <string name="nika_mm_add">Створити меню</string>
+    <string name="nika_mm_name_hint">Назва меню</string>
+    <string name="nika_mm_none">Меню ще немає</string>
+    <string name="nika_mm_count" formatted="true">Дій: %1$d</string>
+    <string name="nika_mm_add_action">Додати дію</string>
+    <string name="nika_mm_list_actions">Дії меню</string>
+    <string name="nika_mm_rename">Перейменувати</string>
+    <string name="nika_mm_delete">Видалити меню</string>
+    <string name="nika_mm_up">Вгору</string>
+    <string name="nika_mm_down">Вниз</string>
+    <string name="nika_mm_remove">Прибрати з меню</string>
+    <string name="nika_mm_empty">Меню порожнє</string>
+    <string name="nika_mm_added" formatted="true">Додано: %1$s</string>
+    <string name="nika_mm_done">Готово</string>
+    <string name="nika_mm_prefix" formatted="true">Меню: %1$s</string>
+    <string name="nika_mm_category">Мої меню</string>
+    <string name="nika_v174_no_other">Не говорити іншим синтезатором, коли екран вимкнено</string>
+</resources>

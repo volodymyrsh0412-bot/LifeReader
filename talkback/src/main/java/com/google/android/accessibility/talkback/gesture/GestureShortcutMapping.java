@@ -1203,6 +1203,10 @@ public class GestureShortcutMapping implements GestureShortcutProvider {
     if (translatorLabel != null) {
       return translatorLabel;
     }
+    @Nullable String myMenuLabel = com.google.android.accessibility.talkback.macros.NikaMyMenus.label(context, actionKeyString);
+    if (myMenuLabel != null) {
+      return myMenuLabel;
+    }
     @Nullable String navigationLabel = NavigationGestureActions.label(context, actionKeyString);
     if (navigationLabel != null) {
       return navigationLabel;

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_mm_title">Moje menu</string>
+    <string name="nika_mm_summary">Menu z własną nazwą i dowolnymi działaniami z listy działań dla gestów. Menu można przypisać do gestu lub klawisza.</string>
+    <string name="nika_mm_add">Utwórz menu</string>
+    <string name="nika_mm_name_hint">Nazwa menu</string>
+    <string name="nika_mm_none">Nie ma jeszcze menu</string>
+    <string name="nika_mm_count" formatted="true">Działań: %1$d</string>
+    <string name="nika_mm_add_action">Dodaj działanie</string>
+    <string name="nika_mm_list_actions">Działania menu</string>
+    <string name="nika_mm_rename">Zmień nazwę</string>
+    <string name="nika_mm_delete">Usuń menu</string>
+    <string name="nika_mm_up">W górę</string>
+    <string name="nika_mm_down">W dół</string>
+    <string name="nika_mm_remove">Usuń z menu</string>
+    <string name="nika_mm_empty">Menu jest puste</string>
+    <string name="nika_mm_added" formatted="true">Dodano: %1$s</string>
+    <string name="nika_mm_done">Gotowe</string>
+    <string name="nika_mm_prefix" formatted="true">Menu: %1$s</string>
+    <string name="nika_mm_category">Moje menu</string>
+    <string name="nika_v174_no_other">Nie mów innym silnikiem, gdy ekran jest wyłączony</string>
+</resources>
