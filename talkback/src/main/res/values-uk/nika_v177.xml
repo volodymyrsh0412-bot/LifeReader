@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_mm_exists">Вже є в меню: %1$s</string>
+</resources>

@@ -82,6 +82,14 @@ class MyMenusFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
     }
     for (m in menus) {
       group.addPreference(plain(ctx, m.name, getString(R.string.nika_mm_count, m.items.size)) { chooseWhat(m.id) })
+      // Version 177: the actions of the menu are visible right here; touch one to move it up, down or remove it.
+      for ((n, v) in m.items.withIndex()) {
+        group.addPreference(
+          plain(ctx, "    " + (n + 1) + ". " + NikaMyMenus.itemLabel(ctx, v), getString(R.string.nika_mm_up) + " / " + getString(R.string.nika_mm_down) + " / " + getString(R.string.nika_mm_remove)) {
+            changeAction(m.id, n)
+          }
+        )
+      }
     }
   }
 
@@ -180,21 +188,31 @@ class MyMenusFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
     refill()
     fun headerText(name: String): String {
       val state = getString(if (open.contains(name)) R.string.nika_mm_expanded else R.string.nika_mm_collapsed)
-      return name + ", " + state + " (" + (order[name]?.size ?: 0) + ")"
+      return name + ", " + state
     }
     val pad = (16 * act.resources.displayMetrics.density).toInt()
+    val tv = android.util.TypedValue()
+    val accent =
+      if (act.theme.resolveAttribute(android.R.attr.colorAccent, tv, true)) tv.data else 0xFF1A73E8.toInt()
     val adapter =
-      object : ArrayAdapter<Row>(act, android.R.layout.simple_list_item_1, rows) {
+      object : ArrayAdapter<Row>(act, android.R.layout.simple_list_item_2, android.R.id.text1, rows) {
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-          val v = super.getView(position, convertView, parent) as TextView
+          // Version 177: like the settings of Nika: the name of the group in blue, the second line "Collapsed/Expanded"
+          val v = super.getView(position, null, parent)
+          val t1 = v.findViewById<TextView>(android.R.id.text1)
+          val t2 = v.findViewById<TextView>(android.R.id.text2)
           val r = rows[position]
           if (r.value == null) {
-            v.text = headerText(r.group)
-            v.setTypeface(null, Typeface.BOLD)
+            t1.text = r.group
+            t1.setTextColor(accent)
+            t1.setTypeface(null, Typeface.NORMAL)
+            t2.visibility = View.VISIBLE
+            t2.text = getString(if (open.contains(r.group)) R.string.nika_mm_expanded else R.string.nika_mm_collapsed)
             v.setPadding(pad, pad / 2, pad, pad / 2)
           } else {
-            v.text = r.text
-            v.setTypeface(null, Typeface.NORMAL)
+            t1.text = r.text
+            t1.setTypeface(null, Typeface.NORMAL)
+            t2.visibility = View.GONE
             v.setPadding(pad * 2, pad / 2, pad, pad / 2)
           }
           return v
@@ -220,10 +238,15 @@ class MyMenusFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
           val menus = NikaMyMenus.load(act)
           val menu = menus.firstOrNull { it.id == id }
           if (menu != null) {
-            menu.items.add(r.value)
-            NikaMyMenus.save(act, menus)
-            Toast.makeText(act, getString(R.string.nika_mm_added, r.text), Toast.LENGTH_SHORT).show()
-            rebuild()
+            if (menu.items.contains(r.value)) {
+              // Version 177: one action only once in a menu
+              Toast.makeText(act, getString(R.string.nika_mm_exists, r.text), Toast.LENGTH_SHORT).show()
+            } else {
+              menu.items.add(r.value)
+              NikaMyMenus.save(act, menus)
+              Toast.makeText(act, getString(R.string.nika_mm_added, r.text), Toast.LENGTH_SHORT).show()
+              rebuild()
+            }
           }
         }
       }
@@ -267,7 +290,6 @@ class MyMenusFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
           }
           NikaMyMenus.save(act, all)
           rebuild()
-          listActions(id)
         }
       }
       .setNegativeButton(android.R.string.cancel, null)
