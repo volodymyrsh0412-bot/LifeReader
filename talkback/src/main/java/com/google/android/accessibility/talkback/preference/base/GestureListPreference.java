@@ -439,6 +439,25 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
     return builder.build();
   }
 
+  /** Version 176: all actions of the list as {category, value, text}. */
+  public static java.util.List<String[]> nikaActionGroups(Context context) {
+    java.util.ArrayList<String[]> result = new java.util.ArrayList<>();
+    GestureListPreference pref = new GestureListPreference(context, null);
+    String category = "";
+    String unassigned = context.getString(R.string.shortcut_value_unassigned);
+    for (ActionItem item : pref.items) {
+      if (item.viewType == TYPE_TITLE) {
+        category = item.text;
+        continue;
+      }
+      if (item.value == null || item.value.isEmpty() || item.value.equals(unassigned) || item.value.startsWith("nika_menu:")) {
+        continue;
+      }
+      result.add(new String[] {category, item.value, item.text});
+    }
+    return result;
+  }
+
   /** Version 174: all actions of the list as {value, text}; the text has the name of the category. */
   public static java.util.List<String[]> nikaActionList(Context context) {
     java.util.ArrayList<String[]> result = new java.util.ArrayList<>();

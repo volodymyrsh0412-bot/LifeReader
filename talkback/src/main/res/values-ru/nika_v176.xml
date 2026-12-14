@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_mm_collapsed">свёрнуто</string>
+    <string name="nika_mm_expanded">развёрнуто</string>
+    <string name="nika_mm_other">Прочие</string>
+</resources>

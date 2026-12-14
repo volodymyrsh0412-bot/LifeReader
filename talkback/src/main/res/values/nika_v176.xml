@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_mm_collapsed">collapsed</string>
+    <string name="nika_mm_expanded">expanded</string>
+    <string name="nika_mm_other">Other</string>
+</resources>

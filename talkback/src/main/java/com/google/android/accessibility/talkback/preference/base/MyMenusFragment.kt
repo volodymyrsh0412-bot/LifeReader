@@ -17,8 +17,13 @@
 package com.google.android.accessibility.talkback.preference.base
 
 import android.app.AlertDialog
+import android.graphics.Typeface
 import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
@@ -146,27 +151,83 @@ class MyMenusFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
       .show()
   }
 
-  /** Every action of the list of gestures, as a list; the chosen one goes to the end of the menu. */
+  private class Row(val group: String, val value: String?, val text: String)
+
+  /**
+   * Version 176: the actions of the list of gestures under the headings of their groups. A group opens and closes;
+   * the window stays open after an action is added, and the list stays where it was.
+   */
   private fun pickAction(id: String) {
     val act = activity ?: return
-    val list = GestureListPreference.nikaActionList(act)
-    if (list.isEmpty()) return
-    val labels = list.map { it[1] as CharSequence }.toTypedArray()
-    AlertDialog.Builder(act)
-      .setTitle(R.string.nika_mm_add_action)
-      .setItems(labels) { _, which ->
-        val all = NikaMyMenus.load(act)
-        val menu = all.firstOrNull { it.id == id }
-        if (menu != null) {
-          menu.items.add(list[which][0])
-          NikaMyMenus.save(act, all)
-          Toast.makeText(act, getString(R.string.nika_mm_added, list[which][1]), Toast.LENGTH_SHORT).show()
-          rebuild()
-          pickAction(id)
+    val all = GestureListPreference.nikaActionGroups(act)
+    if (all.isEmpty()) return
+    val other = getString(R.string.nika_mm_other)
+    val order = LinkedHashMap<String, MutableList<Array<String>>>()
+    for (g in all) {
+      order.getOrPut(if (g[0].isEmpty()) other else g[0]) { mutableListOf() }.add(g)
+    }
+    val open = HashSet<String>()
+    val rows = java.util.ArrayList<Row>()
+    fun refill() {
+      rows.clear()
+      for ((name, items) in order) {
+        rows.add(Row(name, null, name))
+        if (open.contains(name)) {
+          for (it in items) rows.add(Row(name, it[1], it[2]))
         }
       }
-      .setNegativeButton(R.string.nika_mm_done, null)
-      .show()
+    }
+    refill()
+    fun headerText(name: String): String {
+      val state = getString(if (open.contains(name)) R.string.nika_mm_expanded else R.string.nika_mm_collapsed)
+      return name + ", " + state + " (" + (order[name]?.size ?: 0) + ")"
+    }
+    val pad = (16 * act.resources.displayMetrics.density).toInt()
+    val adapter =
+      object : ArrayAdapter<Row>(act, android.R.layout.simple_list_item_1, rows) {
+        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+          val v = super.getView(position, convertView, parent) as TextView
+          val r = rows[position]
+          if (r.value == null) {
+            v.text = headerText(r.group)
+            v.setTypeface(null, Typeface.BOLD)
+            v.setPadding(pad, pad / 2, pad, pad / 2)
+          } else {
+            v.text = r.text
+            v.setTypeface(null, Typeface.NORMAL)
+            v.setPadding(pad * 2, pad / 2, pad, pad / 2)
+          }
+          return v
+        }
+      }
+    val dialog =
+      AlertDialog.Builder(act)
+        .setTitle(R.string.nika_mm_add_action)
+        .setAdapter(adapter, null)
+        .setNegativeButton(R.string.nika_mm_done, null)
+        .create()
+    dialog.show()
+    // set after show(): so the window does not close after the touch and the list does not jump to the top
+    dialog.listView.setOnItemClickListener { _, _, position, _ ->
+      val r = rows.getOrNull(position)
+      if (r != null) {
+        if (r.value == null) {
+          if (!open.add(r.group)) open.remove(r.group)
+          refill()
+          adapter.notifyDataSetChanged()
+          dialog.listView.announceForAccessibility(headerText(r.group))
+        } else {
+          val menus = NikaMyMenus.load(act)
+          val menu = menus.firstOrNull { it.id == id }
+          if (menu != null) {
+            menu.items.add(r.value)
+            NikaMyMenus.save(act, menus)
+            Toast.makeText(act, getString(R.string.nika_mm_added, r.text), Toast.LENGTH_SHORT).show()
+            rebuild()
+          }
+        }
+      }
+    }
   }
 
   /** The actions of a menu: the one chosen can go up, down or be removed. */
