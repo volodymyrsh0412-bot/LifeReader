@@ -115,7 +115,8 @@ object NikaUnlabeled {
       node.isVisibleToUser &&
         !node.isScrollable &&
         !hasLabel(node) &&
-        bigEnough(node) &&
+        // Version 178: an element that can be pressed is a button whatever its size (Reserve+ has a small one).
+        (bigEnough(node) || node.isClickable) &&
         !hasActionableChild(node)
     } catch (e: RuntimeException) {
       false

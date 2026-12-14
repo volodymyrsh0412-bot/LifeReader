@@ -38,7 +38,8 @@ object NikaNotifWhen {
     val v = prefs.getString(PREF, null)
     if (v == ALWAYS || v == SCREEN_ON || v == SCREEN_OFF || v == NEVER) return v
     // Before version 167 there was only the switch; it becomes the first choice.
-    return if (prefs.getBoolean(OLD_PREF, false)) ALWAYS else SCREEN_ON
+    // Version 178: the notifications are read with the screen off too (as every other screen reader does) until the person chooses otherwise.
+    return ALWAYS
   }
 
   @JvmStatic
