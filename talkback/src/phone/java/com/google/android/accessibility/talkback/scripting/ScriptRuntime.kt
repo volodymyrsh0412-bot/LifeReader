@@ -326,6 +326,22 @@ class ScriptRuntime(
         "There is no clipboard"
       }
     }
+    on("plugin.install", SYSTEM) { args ->
+      val code = args.optString("code")
+      apiCheck(code.contains("manifest") && code.toByteArray(Charsets.UTF_8).size <= ScriptPackage.MAX_BYTES) { "The plugin code is not valid" }
+      val file = java.io.File(manager.service.cacheDir, ScriptImportActivity.SHARED_FILE)
+      file.writeBytes(code.toByteArray(Charsets.UTF_8))
+      manager.service.startActivity(
+        android.content.Intent(manager.service, com.google.android.accessibility.talkback.preference.TalkBackPreferencesActivity::class.java)
+          .putExtra(com.google.android.accessibility.utils.preference.BasePreferencesActivity.FRAGMENT_NAME, ScriptsFragment::class.java.name)
+          .putExtra(
+            com.google.android.accessibility.utils.preference.BasePreferencesActivity.FRAGMENT_ARGS,
+            android.os.Bundle().apply { putString(ScriptsFragment.ARG_IMPORT_FILE, file.path) },
+          )
+          .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
+      )
+      true
+    }
     on("system.action", SYSTEM) { args ->
       val name = args.optString("name")
       val action =

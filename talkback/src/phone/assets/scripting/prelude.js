@@ -616,6 +616,9 @@
       ask: async (system, user) =>
         String((await promised(call('ai.ask', { system: String(system), user: String(user) }))) ?? ''),
     }),
+    plugins: Object.freeze({
+      install: (code) => call('plugin.install', { code: String(code) }) === true,
+    }),
     clipboard: Object.freeze({
       get: () => call('clipboard.get') ?? null,
       set: (text) => send('clipboard.set', { text: String(text) }),

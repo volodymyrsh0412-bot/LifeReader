@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_plugin_create">Створити плагін словами</string>
+  <string name="nika_plugin_create_summary">Опишіть словами, що має робити плагін. Ніка напише його і запропонує встановити. Який ШІ пише, вибирається в налаштуваннях ШІ-агента</string>
+  <string name="nika_plugin_create_off">Спочатку увімкніть скрипти і скрипт «Nika AI»: плагін створює він</string>
+</resources>

@@ -4,7 +4,7 @@
 export const manifest = {
   "id": "ai-agent",
   "name": "Nika AI",
-  "version": "2.1",
+  "version": "2.2",
   "author": "Nika",
   "description": "Виконує задачу на телефоні: ШІ читає екран і по одній дії натискає, вводить текст, прокручує й відкриває програми. Перед кожною дією питає підтвердження. Працює з Claude, Gemini, GPT, Grok, DeepSeek, Mistral, Groq, OpenRouter, власним сервісом і Vivo. Потрібен ключ вибраного сервісу.",
   "permissions": [
@@ -92,6 +92,59 @@ export const manifest = {
         {
           "value": "local",
           "label": "На телефоні, без інтернету (Gemma з «Автоматичних описів»)"
+        }
+      ]
+    },
+    {
+      "key": "pluginProvider",
+      "type": "list",
+      "title": "ШІ для створення плагінів",
+      "default": "same",
+      "summary": "Окремо від агента. Наприклад, агент працює на телефоні без інтернету, а плагіни пише GPT чи Gemini з вашим ключем. Ключ вводиться в налаштуваннях вибраного сервісу нижче",
+      "options": [
+        {
+          "value": "same",
+          "label": "Той самий, що в агента"
+        },
+        {
+          "value": "local",
+          "label": "На телефоні, без інтернету (Gemma)"
+        },
+        {
+          "value": "claude",
+          "label": "Claude (Anthropic)"
+        },
+        {
+          "value": "gemini",
+          "label": "Gemini (Google)"
+        },
+        {
+          "value": "openai",
+          "label": "GPT (OpenAI)"
+        },
+        {
+          "value": "grok",
+          "label": "Grok (xAI)"
+        },
+        {
+          "value": "deepseek",
+          "label": "DeepSeek"
+        },
+        {
+          "value": "mistral",
+          "label": "Mistral"
+        },
+        {
+          "value": "groq",
+          "label": "Groq"
+        },
+        {
+          "value": "openrouter",
+          "label": "OpenRouter"
+        },
+        {
+          "value": "custom",
+          "label": "Свій сервіс (сумісний з OpenAI)"
         }
       ]
     },
@@ -678,8 +731,8 @@ const PROVIDERS = {
   },
 };
 
-async function askModel(system, user) {
-  const id = String(setting('provider', 'claude'));
+async function askModel(system, user, forced) {
+  const id = String(forced || setting('provider', 'claude'));
   if (id === 'claude' || id === 'gemini' || id === 'vivo' || id === 'local') return PROVIDERS[id](system, user);
   if (id === 'custom' || OPENAI_BASES[id]) return PROVIDERS.openaiLike(id, system, user);
   throw new Error('Невідомий сервіс: ' + id);
@@ -1262,11 +1315,14 @@ async function createPlugin(byVoice) {
   try {
     const wish = await askPluginWish(byVoice);
     if (!wish || !String(wish).trim()) return;
+    const chosen = String(setting('pluginProvider', 'same'));
+    const forced = chosen === 'same' ? '' : chosen;
+    const usedId = forced || String(setting('provider', 'claude'));
     say(P('Створюю плагін, це може тривати до хвилини', 'Создаю плагин, это может занять до минуты', 'Creating the plugin, it may take up to a minute'));
     let reply;
     tokenBoost = true;
     try {
-      reply = await askModel(PLUGIN_PROMPT, 'User request: ' + String(wish).trim());
+      reply = await askModel(PLUGIN_PROMPT, 'User request: ' + String(wish).trim(), forced);
     } finally {
       tokenBoost = false;
     }
@@ -1282,16 +1338,39 @@ async function createPlugin(byVoice) {
       facts.name ? P('Назва: ', 'Название: ', 'Name: ') + facts.name : '',
       made.note || facts.description,
       permLines.length ? P('Плагін просить дозволи:', 'Плагин просит разрешения:', 'The plugin asks for:') + '\n' + permLines.join('\n') : P('Плагін не просить дозволів', 'Плагин не просит разрешений', 'The plugin asks for no permissions'),
-      P('Скопіювати код у буфер обміну? Потім у налаштуваннях відкрийте «Скрипти» і натисніть «Встановити плагін з буфера обміну»; там ще раз покажуть дозволи.',
-        'Скопировать код в буфер обмена? Потом в настройках откройте «Скрипты» и нажмите «Установить плагин из буфера обмена»; там ещё раз покажут разрешения.',
-        'Copy the code to the clipboard? Then in the settings open Scripts and choose "Install plugin from clipboard"; the permissions are shown again there.'),
+      usedId === 'local' ? P('Плагін написала модель на телефоні. Вона може помилятися: перевірте плагін після встановлення.', 'Плагин написала модель на телефоне. Она может ошибаться: проверьте плагин после установки.', 'The plugin was written by the model on the phone. It can make mistakes: check the plugin after it is installed.') : '',
+      P('Встановити плагін зараз? Перед встановленням дозволи покажуть ще раз.', 'Установить плагин сейчас? Перед установкой разрешения покажут ещё раз.', 'Install the plugin now? The permissions are shown again before it is installed.'),
     ].filter(Boolean).join('\n\n');
-    const ok = await backtalk.ui.confirm(message, { title: P('Плагін створено', 'Плагин создан', 'Plugin created') });
-    if (!ok) { say(P('Скасовано', 'Отменено', 'Cancelled')); return; }
+    const ok = await backtalk.ui.confirm(message, {
+      title: P('Плагін створено', 'Плагин создан', 'Plugin created'),
+      ok: P('Встановити', 'Установить', 'Install'),
+      cancel: P('Не встановлювати', 'Не устанавливать', 'Do not install'),
+    });
+    if (ok) {
+      let started = false;
+      try {
+        started = !!(backtalk.plugins && typeof backtalk.plugins.install === 'function' && backtalk.plugins.install(made.code));
+      } catch (e) { started = false; }
+      if (started) {
+        say(P('Відкриваю встановлення. Перевірте дозволи й підтвердьте', 'Открываю установку. Проверьте разрешения и подтвердите', 'Opening the installation. Check the permissions and confirm'));
+        return;
+      }
+      backtalk.clipboard.set(made.code);
+      say(P('Не вдалося відкрити встановлення. Код плагіна скопійовано: у налаштуваннях, Скрипти, натисніть «Встановити плагін з буфера обміну»',
+        'Не удалось открыть установку. Код плагина скопирован: в настройках, Скрипты, нажмите «Установить плагин из буфера обмена»',
+        'Could not open the installation. The plugin code is copied: in settings, Scripts, choose "Install plugin from clipboard"'));
+      return;
+    }
+    const copy = await backtalk.ui.confirm(P('Скопіювати код плагіна в буфер обміну?', 'Скопировать код плагина в буфер обмена?', 'Copy the plugin code to the clipboard?'), {
+      title: P('Плагін створено', 'Плагин создан', 'Plugin created'),
+      ok: P('Скопіювати', 'Скопировать', 'Copy'),
+      cancel: P('Скасувати', 'Отмена', 'Cancel'),
+    });
+    if (!copy) { say(P('Скасовано', 'Отменено', 'Cancelled')); return; }
     backtalk.clipboard.set(made.code);
-    say(P('Код плагіна скопійовано. Відкрийте налаштування, Скрипти, Встановити плагін з буфера обміну',
-      'Код плагина скопирован. Откройте настройки, Скрипты, Установить плагин из буфера обмена',
-      'The plugin code is copied. Open settings, Scripts, Install plugin from clipboard'));
+    say(P('Код плагіна скопійовано. Встановити його можна в налаштуваннях: Скрипти, Встановити плагін з буфера обміну',
+      'Код плагина скопирован. Установить его можно в настройках: Скрипты, Установить плагин из буфера обмена',
+      'The plugin code is copied. Install it in settings: Scripts, Install plugin from clipboard'));
   } catch (e) {
     say(P('Не вдалося створити плагін: ', 'Не удалось создать плагин: ', 'Could not create the plugin: ') + (e && e.message ? e.message : e));
     console.error(e && e.stack ? e.stack : String(e));

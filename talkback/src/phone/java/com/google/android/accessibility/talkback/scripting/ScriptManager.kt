@@ -402,6 +402,13 @@ class ScriptManager(
     mainHandler.post { TraversalTreeCache.clear("script rules") }
   }
 
+  /** Nika: runs the menu command of a script by the ids (the button on the Scripts screen). */
+  fun runById(scriptId: String, commandId: String): Boolean {
+    val bound = bindings.menu.firstOrNull { it.runtime.id == scriptId && it.command.id == commandId } ?: return false
+    runCommand(bound, "menu")
+    return true
+  }
+
   private fun runCommand(
     bound: BoundCommand,
     via: String,

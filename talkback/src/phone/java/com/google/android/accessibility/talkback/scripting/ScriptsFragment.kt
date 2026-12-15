@@ -65,6 +65,12 @@ class ScriptsFragment : ScriptInstallFragment() {
     screen.action(getString(R.string.script_import), getString(R.string.script_import_summary)) {
       openScript.launch(arrayOf("*/*"))
     }
+    screen.action(getString(R.string.nika_plugin_create), getString(R.string.nika_plugin_create_summary)) {
+      val started = LazyScriptHost.instance?.runCommandById("ai-agent", "createPlugin") == true
+      if (!started) {
+        toast(getString(R.string.nika_plugin_create_off))
+      }
+    }
     screen.action(getString(R.string.nika_plugin_paste), getString(R.string.nika_plugin_paste_summary)) {
       pasteScript()
     }

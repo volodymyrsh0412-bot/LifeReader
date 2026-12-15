@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_plugin_create">Create a plugin from a description</string>
+  <string name="nika_plugin_create_summary">Describe what the plugin should do in words. Nika writes it and offers to install it. Which AI writes it is chosen in the settings of the AI agent</string>
+  <string name="nika_plugin_create_off">Turn on the script "Nika AI" (and scripts) first: the plugin is created by it</string>
+</resources>

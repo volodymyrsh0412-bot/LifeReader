@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_plugin_create">Utwórz wtyczkę z opisu</string>
+  <string name="nika_plugin_create_summary">Opisz słowami, co ma robić wtyczka. Nika ją napisze i zaproponuje instalację. Jaka sztuczna inteligencja ją pisze, wybiera się w ustawieniach agenta AI</string>
+  <string name="nika_plugin_create_off">Najpierw włącz skrypty i skrypt „Nika AI”: wtyczkę tworzy on</string>
+</resources>
