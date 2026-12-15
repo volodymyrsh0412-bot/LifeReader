@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_autolabel_hint">Можна падпісаць</string>
+  <string name="nika_autolabel_pos">%1$d з %2$d</string>
+  <string name="nika_autolabel_extra_title">Іншыя даныя для назваў кнопак без меткі</string>
+  <string name="nika_autolabel_extra_summary">Падказка, назва панэлі і элемент-подпіс. Выключыце, калі Ніка называе кнопкі няправільна.</string>
+</resources>

@@ -110,4 +110,9 @@
       android:key="nika_v175_call_ear_only"
       android:summary="@string/nika_v175_call_ear_summary"
       android:title="@string/nika_v175_call_ear_title" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="true"
+      android:key="nika_autolabel_extra"
+      android:summary="@string/nika_autolabel_extra_summary"
+      android:title="@string/nika_autolabel_extra_title" />
 </PreferenceScreen>

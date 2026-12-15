@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_autolabel_hint">Можно подписать</string>
+  <string name="nika_autolabel_pos">%1$d из %2$d</string>
+  <string name="nika_autolabel_extra_title">Другие данные для названий кнопок без метки</string>
+  <string name="nika_autolabel_extra_summary">Подсказка, название панели и элемент-подпись. Выключите, если Ника называет кнопки неправильно.</string>
+</resources>

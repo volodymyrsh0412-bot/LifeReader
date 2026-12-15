@@ -387,7 +387,7 @@ public class AccessibilityNodeFeedbackUtils {
         && TextUtils.isEmpty(nodeDescriptionFromLabelNode)) {
       LogUtils.v(
           TAG, " getUnlabelledNodeDescription return Unlabelled/nodeRole because no text info");
-      CharSequence nikaLabel = com.google.android.accessibility.utils.NikaAutoLabel.label(context, node);
+      CharSequence nikaLabel = com.google.android.accessibility.utils.NikaAutoLabel.label(context, node, context.getString(R.string.value_unlabelled), context.getString(R.string.nika_autolabel_hint), context.getString(R.string.nika_autolabel_pos));
       if (!TextUtils.isEmpty(nikaLabel)) {
         return TextUtils.isEmpty(nodeDescription) ? nikaLabel : TextUtils.concat(nikaLabel, ", ", nodeDescription);
       }

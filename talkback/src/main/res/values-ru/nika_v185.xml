@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_v185_cat_scripts">Скрипты</string>
+  <string name="nika_v185_item">Скрипт «%1$s»: %2$s</string>
+  <string name="nika_v185_not_running">Скрипт сейчас не работает</string>
+</resources>

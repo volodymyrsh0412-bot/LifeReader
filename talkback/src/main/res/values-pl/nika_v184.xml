@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_autolabel_hint">Można nazwać</string>
+  <string name="nika_autolabel_pos">%1$d z %2$d</string>
+  <string name="nika_autolabel_extra_title">Inne dane do nazw przycisków bez etykiety</string>
+  <string name="nika_autolabel_extra_summary">Podpowiedź, tytuł panelu i element podpisujący. Wyłącz, jeśli Nika źle nazywa przyciski.</string>
+</resources>

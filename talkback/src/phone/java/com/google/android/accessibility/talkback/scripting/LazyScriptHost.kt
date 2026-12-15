@@ -61,6 +61,8 @@ class LazyScriptHost(
     NikaBuiltInAgent.ensureInstalled(service, store)
     store.addListener(this)
     instance = this
+    com.google.android.accessibility.talkback.macros.NikaScriptCmds.lister = { manager?.nikaCommandList().orEmpty() }
+    com.google.android.accessibility.talkback.macros.NikaScriptCmds.runner = { s, c -> manager?.runAnyById(s, c) == true }
     val screenChanges =
       IntentFilter().apply {
         addAction(Intent.ACTION_SCREEN_ON)

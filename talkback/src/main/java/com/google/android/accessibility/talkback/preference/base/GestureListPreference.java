@@ -196,6 +196,7 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
     addActionItemsToList(builder, createTextEditing());
     addActionItemsToList(builder, createSpecialFeatures());
     addActionItemsToList(builder, createNikaOpenAppCategory());
+    addActionItemsToList(builder, createNikaScriptCategory());
     items = builder.build();
   }
 
@@ -210,6 +211,22 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
           new ActionItem(
               resources.getString(R.string.nika_v170_open, app.getLabel()),
               com.google.android.accessibility.talkback.macros.NikaOpenApps.valueOf(app.getPkg()),
+              TYPE_ACTION_ITEM));
+    }
+    return builder.build();
+  }
+  // Version 185: the commands of the scripts that run now, to start them with a gesture or a key.
+  private ImmutableList<ActionItem> createNikaScriptCategory() {
+    ImmutableList.Builder<ActionItem> builder =
+        createActionListBuilder(R.string.nika_v185_cat_scripts, 0, 0);
+    Resources resources = getContext().getResources();
+    for (com.google.android.accessibility.talkback.macros.NikaScriptCmds.Cmd cmd :
+        com.google.android.accessibility.talkback.macros.NikaScriptCmds.commands()) {
+      builder.add(
+          new ActionItem(
+              resources.getString(R.string.nika_v185_item, cmd.getScriptName(), cmd.getTitle()),
+              com.google.android.accessibility.talkback.macros.NikaScriptCmds.valueOf(
+                  cmd.getScriptId(), cmd.getCommandId()),
               TYPE_ACTION_ITEM));
     }
     return builder.build();

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_autolabel_hint">You can name it</string>
+  <string name="nika_autolabel_pos">%1$d of %2$d</string>
+  <string name="nika_autolabel_extra_title">Use other data to name unlabelled buttons</string>
+  <string name="nika_autolabel_extra_summary">Tooltip, hint and pane title of the element, and the element that labels it. Turn it off if Nika names buttons wrongly.</string>
+</resources>

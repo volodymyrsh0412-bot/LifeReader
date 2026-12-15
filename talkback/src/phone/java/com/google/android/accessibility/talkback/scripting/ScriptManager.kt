@@ -409,6 +409,41 @@ class ScriptManager(
     return true
   }
 
+  /** Nika: the commands of the scripts that run now, for the list of actions of the gestures and keys. */
+  fun nikaCommandList(): List<com.google.android.accessibility.talkback.macros.NikaScriptCmds.Cmd> =
+    try {
+      loaded.values
+        .filter { it.isLoaded && it.allowed(ScriptPermission.INPUT, "Commands") }
+        .flatMap { runtime ->
+          runtime.script.manifest.commands
+            .filter { it.id in runtime.commands }
+            .map {
+              com.google.android.accessibility.talkback.macros.NikaScriptCmds.Cmd(
+                runtime.id, it.id, runtime.script.manifest.name, it.title)
+            }
+        }
+    } catch (e: RuntimeException) {
+      emptyList()
+    }
+
+  /** Nika: runs a command of a script by the ids from a gesture or a key of the standard list. */
+  fun runAnyById(scriptId: String, commandId: String): Boolean {
+    val bound =
+      (try {
+        loaded.values
+          .filter { it.isLoaded && it.id == scriptId }
+          .firstNotNullOfOrNull { runtime ->
+            runtime.script.manifest.commands
+              .firstOrNull { it.id == commandId && it.id in runtime.commands }
+              ?.let { BoundCommand(runtime, it) }
+          }
+      } catch (e: RuntimeException) {
+        null
+      }) ?: return false
+    runCommand(bound, "gesture")
+    return true
+  }
+
   private fun runCommand(
     bound: BoundCommand,
     via: String,
