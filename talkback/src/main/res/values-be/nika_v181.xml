@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_vol_recover">Перазапуск Ніки трыма націскамі гучнасці ўніз</string>
+  <string name="nika_vol_recover_summary">Калі ўключана, тры хуткія націскі гучнасці ўніз перазапускаюць скрынрыдар. Выключыце, калі прызначаеце на гэтыя націскі іншыя дзеянні</string>
+</resources>

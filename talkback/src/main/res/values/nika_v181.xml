@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_vol_recover">Restart Nika with three presses of volume down</string>
+  <string name="nika_vol_recover_summary">When it is on, three quick presses of volume down restart the screen reader. Turn it off if you assign other actions to these presses</string>
+</resources>

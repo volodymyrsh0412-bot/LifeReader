@@ -6,6 +6,11 @@
         android:key="nika_vol_hide_panel"
         android:summary="@string/nika_vol_hide_panel_summary"
         android:title="@string/nika_vol_hide_panel" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="true"
+        android:key="nika_recover_volume"
+        android:summary="@string/nika_vol_recover_summary"
+        android:title="@string/nika_vol_recover" />
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
         android:key="nika_keys_cat_vol_up"
         android:title="@string/nika_key_vol_up">

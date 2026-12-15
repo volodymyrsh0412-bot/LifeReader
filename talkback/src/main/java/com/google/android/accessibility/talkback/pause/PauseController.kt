@@ -214,6 +214,7 @@ class PauseController(
     if (!pausedNow) {
       if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
         if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+          if (!nikaRecoverOn()) return null
           nikaRememberVolume(event.eventTime)
           if (recoverPresses.onPress(event.eventTime)) {
             recoverNow()
@@ -243,6 +244,9 @@ class PauseController(
   }
 
   // Nika: the first two presses of the three lower the volume, so the volume is remembered at the first press and put back after the restart.
+  // Nika: the restart by three presses of volume down can be turned off in the settings of the volume keys.
+  private fun nikaRecoverOn(): Boolean = prefs.getBoolean("nika_recover_volume", true)
+
   private val nikaVolStreams = intArrayOf(3, 2, 5, 4, 0, 1)
   private var nikaVolSaved: IntArray? = null
   private var nikaVolTime = 0L

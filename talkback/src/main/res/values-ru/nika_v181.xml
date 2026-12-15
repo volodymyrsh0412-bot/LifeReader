@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_vol_recover">Перезапуск Ники тремя нажатиями громкости вниз</string>
+  <string name="nika_vol_recover_summary">Если включено, три быстрых нажатия громкости вниз перезапускают скринридер. Выключите, если назначаете на эти нажатия другие действия</string>
+</resources>

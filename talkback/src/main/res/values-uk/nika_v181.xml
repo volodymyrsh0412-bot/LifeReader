@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_vol_recover">Перезапуск Ніки трьома натисканнями гучності вниз</string>
+  <string name="nika_vol_recover_summary">Якщо ввімкнено, три швидкі натискання гучності вниз перезапускають скрінрідер. Вимкніть, якщо призначаєте на ці натискання інші дії</string>
+</resources>

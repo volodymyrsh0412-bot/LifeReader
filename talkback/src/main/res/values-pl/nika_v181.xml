@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_vol_recover">Restart Niki trzema naciśnięciami ciszej</string>
+  <string name="nika_vol_recover_summary">Gdy włączone, trzy szybkie naciśnięcia przycisku ciszej restartują czytnik ekranu. Wyłącz, jeśli przypisujesz do nich inne działania</string>
+</resources>
