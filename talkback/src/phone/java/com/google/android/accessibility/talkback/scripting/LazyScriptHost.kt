@@ -60,6 +60,7 @@ class LazyScriptHost(
   init {
     NikaBuiltInAgent.ensureInstalled(service, store)
     store.addListener(this)
+    instance = this
     val screenChanges =
       IntentFilter().apply {
         addAction(Intent.ACTION_SCREEN_ON)
@@ -91,6 +92,7 @@ class LazyScriptHost(
   override fun shutdown() {
     closed = true
     store.removeListener(this)
+    if (instance === this) instance = null
     service.unregisterReceiver(screenReceiver)
     update()
   }
@@ -162,6 +164,9 @@ class LazyScriptHost(
     fallback: Runnable,
   ): Boolean = manager?.onKeys(modifiers, keyCode, withBacktalkModifier, fallback) == true
 
+  /** Nika: runs a menu command of a script by the ids; false if the script is not running. */
+  fun runCommandById(scriptId: String, commandId: String): Boolean = manager?.runById(scriptId, commandId) == true
+
   override fun menuItems(): List<ScriptMenuItem> = manager?.menuItems().orEmpty()
 
   override fun readingControls(): List<ScriptReadingControl> =
@@ -170,7 +175,8 @@ class LazyScriptHost(
   override fun itemActions(node: AccessibilityNodeInfoCompat): List<ScriptItemAction> =
     manager?.itemActions(node).orEmpty()
 
-  private companion object {
-    const val TAG = "LazyScriptHost"
+  companion object {
+    private const val TAG = "LazyScriptHost"
+    @Volatile @JvmStatic var instance: LazyScriptHost? = null
   }
 }
