@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_act_autolabel_rename">Назвати елемент (запам\'ятати)</string>
+  <string name="nika_autolabel_title">Назвати елемент</string>
+  <string name="nika_autolabel_hint">Введіть назву цього елемента. Ніка називатиме його так, коли застосунок не дає назви.</string>
+  <string name="nika_autolabel_save">Зберегти</string>
+  <string name="nika_autolabel_cancel">Скасувати</string>
+  <string name="nika_autolabel_saved">Назву збережено</string>
+  <string name="nika_autolabel_cleared">Назву забуто</string>
+  <string name="nika_autolabel_nofocus">Немає елемента у фокусі</string>
+</resources>
