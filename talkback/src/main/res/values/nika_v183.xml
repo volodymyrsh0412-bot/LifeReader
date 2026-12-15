@@ -2,7 +2,6 @@
 <resources>
   <string name="nika_act_autolabel_rename">Name the element (remembered)</string>
   <string name="nika_autolabel_title">Name the element</string>
-  <string name="nika_autolabel_hint">Type a name for this element. Nika will say it when the app gives no name.</string>
   <string name="nika_autolabel_save">Save</string>
   <string name="nika_autolabel_cancel">Cancel</string>
   <string name="nika_autolabel_saved">The name is saved</string>

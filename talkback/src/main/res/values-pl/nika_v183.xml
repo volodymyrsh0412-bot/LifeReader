@@ -2,7 +2,6 @@
 <resources>
   <string name="nika_act_autolabel_rename">Nazwij element (zapamiętaj)</string>
   <string name="nika_autolabel_title">Nazwij element</string>
-  <string name="nika_autolabel_hint">Wpisz nazwę tego elementu. Nika będzie ją mówić, gdy aplikacja nie podaje nazwy.</string>
   <string name="nika_autolabel_save">Zapisz</string>
   <string name="nika_autolabel_cancel">Anuluj</string>
   <string name="nika_autolabel_saved">Nazwa zapisana</string>

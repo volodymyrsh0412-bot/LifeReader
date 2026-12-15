@@ -2,7 +2,6 @@
 <resources>
   <string name="nika_act_autolabel_rename">Назвати елемент (запам\'ятати)</string>
   <string name="nika_autolabel_title">Назвати елемент</string>
-  <string name="nika_autolabel_hint">Введіть назву цього елемента. Ніка називатиме його так, коли застосунок не дає назви.</string>
   <string name="nika_autolabel_save">Зберегти</string>
   <string name="nika_autolabel_cancel">Скасувати</string>
   <string name="nika_autolabel_saved">Назву збережено</string>
