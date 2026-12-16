@@ -183,7 +183,8 @@ public class SpeechControllerImpl implements SpeechController {
   private @Nullable FeedbackItem savedUtterance;
 
   /** Backtalk: the text Backtalk last put on the clipboard, which appending adds to. */
-  private @Nullable CharSequence textCopied;
+  private @Nullable CharSequence textCopied;
+
   /** Nika 170: the text this controller last put on the clipboard. */
   public @Nullable CharSequence getNikaTextCopied() {
     return textCopied;
@@ -1105,7 +1106,8 @@ public class SpeechControllerImpl implements SpeechController {
     float pitch =
         speechPitch * (mUseIntonation ? parseFloatParam(params, SpeechParam.PITCH, 1) : 1);
     final float rate =
-        speechRate * (mUseIntonation ? parseFloatParam(params, SpeechParam.RATE, 1) : 1);
+        nikaSpellRate(
+            text, speechRate * (mUseIntonation ? parseFloatParam(params, SpeechParam.RATE, 1) : 1));
 
     failoverTts.addSpeech(text, resultNotifier, pitch, rate, eventId);
   }
@@ -2204,7 +2206,9 @@ public class SpeechControllerImpl implements SpeechController {
     boolean applyParams = mUseIntonation || params.containsKey(SPEECH_PARAM_FROM_SCRIPT);
     float pitch = speechPitch * (applyParams ? parseFloatParam(params, SpeechParam.PITCH, 1) : 1);
     final float rate =
-        speechRate * (applyParams ? parseFloatParam(params, SpeechParam.RATE, 1) : 1);
+        nikaSpellRate(
+            fragment.getText(),
+            speechRate * (applyParams ? parseFloatParam(params, SpeechParam.RATE, 1) : 1));
     CharSequence text;
 
     final boolean shouldSilenceFragment = shouldSilenceSpeech(feedbackItem);
@@ -3091,6 +3095,31 @@ public class SpeechControllerImpl implements SpeechController {
     @Override
     public String toString() {
       return "InlineFormattingHistory{LastSourceText:" + lastSourceText + "}";
+    }
+  }
+  /**
+   * Nika: "Speed when reading letter by letter". A single letter, digit or symbol (reading by
+   * letters, typed characters, passwords) is spoken at this percent of the usual speed.
+   */
+  private float nikaSpellRate(@Nullable CharSequence text, float rate) {
+    try {
+      if (text == null) {
+        return rate;
+      }
+      String t = text.toString().trim();
+      if (t.isEmpty() || t.codePointCount(0, t.length()) != 1) {
+        return rate;
+      }
+      String value =
+          com.google.android.accessibility.utils.SharedPreferencesUtils.getSharedPreferences(mContext)
+              .getString("nika_spell_rate", "100");
+      int percent = Integer.parseInt(value == null ? "100" : value.trim());
+      if (percent <= 0 || percent == 100) {
+        return rate;
+      }
+      return rate * percent / 100f;
+    } catch (RuntimeException e) {
+      return rate;
     }
   }
 }

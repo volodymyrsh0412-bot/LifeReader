@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_v186_order_title">Порядок жестов</string>
+  <string name="nika_v186_audio_title">Наушники и Bluetooth</string>
+  <string name="nika_v186_audio_summary">Действие, когда подключены или отключены наушники, гарнитура или Bluetooth-колонка.</string>
+  <string name="nika_v186_audio_on">При подключении</string>
+  <string name="nika_v186_audio_off">При отключении</string>
+  <string name="nika_v186_audio_announce_title">Называть устройство</string>
+  <string name="nika_v186_audio_announce_summary">Ника говорит, какое устройство подключено или отключено.</string>
+  <string name="nika_v186_audio_said_on">Подключено: %1$s</string>
+  <string name="nika_v186_audio_said_off">Отключено: %1$s</string>
+  <string name="nika_v186_audio_unnamed">наушники</string>
+  <string name="nika_v186_fling_title">Листать рабочий стол взмахом</string>
+  <string name="nika_v186_fling_summary">На рабочем столе «Прокрутить влево» и «Прокрутить вправо» листают страницу быстрым взмахом, как пальцем.</string>
+  <string name="nika_v186_spell_title">Скорость чтения по буквам</string>
+  <string-array name="nika_v186_order_entries">
+    <item>Сначала скрипты, потом жесты для приложений</item>
+    <item>Сначала жесты для приложений, потом скрипты</item>
+  </string-array>
+  <string-array name="nika_v186_spell_entries">
+    <item>50%</item>
+    <item>60%</item>
+    <item>70%</item>
+    <item>80%</item>
+    <item>90%</item>
+    <item>Как речь</item>
+    <item>120%</item>
+    <item>150%</item>
+  </string-array>
+</resources>

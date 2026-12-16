@@ -357,9 +357,13 @@ public class GestureController {
     } else if (action.equals(service.getString(R.string.shortcut_value_scroll_down))) {
       result = pipeline.returnFeedback(eventId, Feedback.focusDirection(SCROLL_DOWN));
     } else if (action.equals(service.getString(R.string.shortcut_value_scroll_left))) {
-      result = pipeline.returnFeedback(eventId, Feedback.focusDirection(SCROLL_LEFT));
+      result =
+          NikaLauncherFling.tryFling(service, /* right= */ false)
+              || pipeline.returnFeedback(eventId, Feedback.focusDirection(SCROLL_LEFT));
     } else if (action.equals(service.getString(R.string.shortcut_value_scroll_right))) {
-      result = pipeline.returnFeedback(eventId, Feedback.focusDirection(SCROLL_RIGHT));
+      result =
+          NikaLauncherFling.tryFling(service, /* right= */ true)
+              || pipeline.returnFeedback(eventId, Feedback.focusDirection(SCROLL_RIGHT));
     } else if (action.equals(service.getString(R.string.shortcut_value_first_in_screen))) {
       result = pipeline.returnFeedback(eventId, Feedback.focusTop(INPUT_MODE_TOUCH));
     } else if (action.equals(service.getString(R.string.shortcut_value_last_in_screen))) {
@@ -858,9 +862,19 @@ public class GestureController {
         gestureId,
         GestureShortcutMapping.getGestureString(service, gestureId),
         action);
+    String commonAction = action;
     action = com.google.android.accessibility.talkback.gesture.NikaAppGestures.override(service, gestureId, action);
+    // Nika: "Order of gestures". When gestures for apps come first, a gesture that has its own
+    // action in the open app is not offered to scripts.
+    boolean appGestureWins =
+        !java.util.Objects.equals(commonAction, action)
+            && "app_first"
+                .equals(
+                    SharedPreferencesUtils.getSharedPreferences(service)
+                        .getString("nika_gesture_order", "scripts_first"));
     String fallbackAction = action;
-    if (!turnsScriptsOff(action)
+    if (!appGestureWins
+        && !turnsScriptsOff(action)
         && Scripts.onGesture(gestureId, () -> performAction(fallbackAction, eventId))) {
       return;
     }

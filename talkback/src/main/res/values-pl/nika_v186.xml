@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_v186_order_title">Kolejność gestów</string>
+  <string name="nika_v186_audio_title">Słuchawki i Bluetooth</string>
+  <string name="nika_v186_audio_summary">Działanie po podłączeniu lub odłączeniu słuchawek, zestawu słuchawkowego albo głośnika Bluetooth.</string>
+  <string name="nika_v186_audio_on">Po podłączeniu</string>
+  <string name="nika_v186_audio_off">Po odłączeniu</string>
+  <string name="nika_v186_audio_announce_title">Mów nazwę urządzenia</string>
+  <string name="nika_v186_audio_announce_summary">Nika mówi, które urządzenie podłączono lub odłączono.</string>
+  <string name="nika_v186_audio_said_on">Podłączono: %1$s</string>
+  <string name="nika_v186_audio_said_off">Odłączono: %1$s</string>
+  <string name="nika_v186_audio_unnamed">słuchawki</string>
+  <string name="nika_v186_fling_title">Przewijaj ekran główny machnięciem</string>
+  <string name="nika_v186_fling_summary">Na ekranie głównym „Przewiń w lewo” i „Przewiń w prawo” zmieniają stronę szybkim machnięciem, jak palcem.</string>
+  <string name="nika_v186_spell_title">Szybkość czytania litera po literze</string>
+  <string-array name="nika_v186_order_entries">
+    <item>Najpierw skrypty, potem gesty dla aplikacji</item>
+    <item>Najpierw gesty dla aplikacji, potem skrypty</item>
+  </string-array>
+  <string-array name="nika_v186_spell_entries">
+    <item>50%</item>
+    <item>60%</item>
+    <item>70%</item>
+    <item>80%</item>
+    <item>90%</item>
+    <item>Jak mowa</item>
+    <item>120%</item>
+    <item>150%</item>
+  </string-array>
+</resources>

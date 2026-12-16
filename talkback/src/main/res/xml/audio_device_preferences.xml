@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+  <com.google.android.accessibility.talkback.preference.base.GestureListPreference
+        android:defaultValue="@string/shortcut_value_unassigned"
+        android:key="nika_audio_connected"
+        android:summary="%s"
+        android:title="@string/nika_v186_audio_on" />
+  <com.google.android.accessibility.talkback.preference.base.GestureListPreference
+        android:defaultValue="@string/shortcut_value_unassigned"
+        android:key="nika_audio_disconnected"
+        android:summary="%s"
+        android:title="@string/nika_v186_audio_off" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="false"
+        android:key="nika_audio_announce"
+        android:summary="@string/nika_v186_audio_announce_summary"
+        android:title="@string/nika_v186_audio_announce_title" />
+</PreferenceScreen>

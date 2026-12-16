@@ -115,4 +115,11 @@
       android:key="nika_autolabel_extra"
       android:summary="@string/nika_autolabel_extra_summary"
       android:title="@string/nika_autolabel_extra_title" />
+  <ListPreference
+      android:key="nika_spell_rate"
+      android:defaultValue="100"
+      android:title="@string/nika_v186_spell_title"
+      android:summary="%s"
+      android:entries="@array/nika_v186_spell_entries"
+      android:entryValues="@array/nika_v186_spell_values" />
 </PreferenceScreen>

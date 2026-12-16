@@ -41,6 +41,23 @@
         android:key="pref_nika_perapp"
         android:summary="@string/nika_app_summary"
         android:title="@string/nika_app_title" />
+  <ListPreference
+      android:key="nika_gesture_order"
+      android:defaultValue="scripts_first"
+      android:title="@string/nika_v186_order_title"
+      android:summary="%s"
+      android:entries="@array/nika_v186_order_entries"
+      android:entryValues="@array/nika_v186_order_values" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:fragment="com.google.android.accessibility.talkback.preference.base.AudioDevicesFragment"
+      android:key="pref_nika_audio"
+      android:summary="@string/nika_v186_audio_summary"
+      android:title="@string/nika_v186_audio_title" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="true"
+      android:key="nika_launcher_fling"
+      android:summary="@string/nika_v186_fling_summary"
+      android:title="@string/nika_v186_fling_title" />
   <!-- One finger gestures -->
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
       android:key="@string/pref_category_1finger_shortcuts_key"

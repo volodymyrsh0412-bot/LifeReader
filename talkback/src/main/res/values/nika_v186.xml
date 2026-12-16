@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_v186_order_title">Order of gestures</string>
+  <string name="nika_v186_audio_title">Headphones and Bluetooth</string>
+  <string name="nika_v186_audio_summary">An action when headphones, a headset or a Bluetooth speaker are connected or disconnected.</string>
+  <string name="nika_v186_audio_on">When connected</string>
+  <string name="nika_v186_audio_off">When disconnected</string>
+  <string name="nika_v186_audio_announce_title">Say the device name</string>
+  <string name="nika_v186_audio_announce_summary">Nika says which device was connected or disconnected.</string>
+  <string name="nika_v186_audio_said_on">Connected: %1$s</string>
+  <string name="nika_v186_audio_said_off">Disconnected: %1$s</string>
+  <string name="nika_v186_audio_unnamed">headphones</string>
+  <string name="nika_v186_fling_title">Turn home screen pages with a swipe</string>
+  <string name="nika_v186_fling_summary">On the home screen, Scroll left and Scroll right turn the page with a quick swipe, like a finger.</string>
+  <string name="nika_v186_spell_title">Speed when reading letter by letter</string>
+  <string-array name="nika_v186_order_entries">
+    <item>Scripts first, then gestures for apps</item>
+    <item>Gestures for apps first, then scripts</item>
+  </string-array>
+  <string-array name="nika_v186_spell_entries">
+    <item>50%</item>
+    <item>60%</item>
+    <item>70%</item>
+    <item>80%</item>
+    <item>90%</item>
+    <item>Same as speech</item>
+    <item>120%</item>
+    <item>150%</item>
+  </string-array>
+  <string-array name="nika_v186_order_values" translatable="false">
+    <item>scripts_first</item>
+    <item>app_first</item>
+  </string-array>
+  <string-array name="nika_v186_spell_values" translatable="false">
+    <item>50</item>
+    <item>60</item>
+    <item>70</item>
+    <item>80</item>
+    <item>90</item>
+    <item>100</item>
+    <item>120</item>
+    <item>150</item>
+  </string-array>
+</resources>
