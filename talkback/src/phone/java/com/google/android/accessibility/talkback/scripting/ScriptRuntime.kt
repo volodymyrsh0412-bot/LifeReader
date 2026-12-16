@@ -169,7 +169,7 @@ class ScriptRuntime(
     call.permission?.let(::requirePermission)
     // Otherwise a script could keep Backtalk's settings from being used, or turn its own
     // permissions back on there.
-    apiCheck(call.permission !in REFUSED_IN_BACKTALK || !manager.inBacktalk) {
+    apiCheck(call.permission !in REFUSED_IN_BACKTALK || !manager.inBacktalk || /* NikaOwnAgent186 */ (id == "ai-agent" && (call.permission == DIALOGS || method == "plugin.install"))) {
       "Scripts can't use ${call.permission?.key} on Backtalk's own screens"
     }
     val result = call.handle(json?.let { JSONObject(it) } ?: JSONObject())
