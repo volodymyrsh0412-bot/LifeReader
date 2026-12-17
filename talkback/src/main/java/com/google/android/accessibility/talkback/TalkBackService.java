@@ -859,6 +859,11 @@ public class TalkBackService extends AccessibilityServiceCompat
 
   private com.google.android.accessibility.talkback.keyactions.NikaKeyActions nikaKeyActions;
 
+  /** Nika: the keys of the remote access come to the key handling like the keys of a connected keyboard. */
+  public boolean nikaInjectKey(KeyEvent keyEvent) {
+    return onKeyEvent(keyEvent);
+  }
+
   /** Nika: runs a gesture action (a value of the gesture settings) for a key. */
   public void performNikaKeyAction(String action) {
     if (gestureController != null) {

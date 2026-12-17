@@ -19,7 +19,11 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.accessibilityservice.AccessibilityService
 import android.os.Build
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.KeyCharacterMap
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -251,6 +255,7 @@ object NikaRemote {
                     override fun onUtteranceStarted(utterance: FeedbackItem) {
                       val text = utterance.aggregateText?.toString() ?: return
                       if (text.isBlank() || !joined) return
+                      try { NikaDiag.log(TAG, "speech to the other device: " + text.take(40)) } catch (x: Throwable) { /* skip */ }
                       Thread { sendJson(JSONObject().put("type", "speak").put("sequence", JSONArray().put(text))) }.start()
                     }
                     override fun onUtteranceCompleted(utteranceIndex: Int, status: Int) {}
@@ -501,16 +506,112 @@ object NikaRemote {
     return true
   }
 
+  @Volatile private var meta = 0
+  private val skipUp = HashSet<Int>()
+
+  /** The bits of the state of the modifier keys (Shift, Ctrl, Alt, Windows) for a Windows key code. */
+  private fun metaBits(vk: Int): Int =
+    when (vk) {
+      0x10, 0xA0 -> KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON
+      0xA1 -> KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_RIGHT_ON
+      0x11, 0xA2 -> KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON
+      0xA3 -> KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_RIGHT_ON
+      0x12, 0xA4 -> KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON
+      0xA5 -> KeyEvent.META_ALT_ON or KeyEvent.META_ALT_RIGHT_ON
+      0x5B -> KeyEvent.META_META_ON or KeyEvent.META_META_LEFT_ON
+      0x5C -> KeyEvent.META_META_ON or KeyEvent.META_META_RIGHT_ON
+      else -> 0
+    }
+
+  /** The Android key code for a Windows key code, 0 if there is none. */
+  private fun androidKeyFor(vk: Int): Int {
+    if (vk in 0x41..0x5A) return KeyEvent.KEYCODE_A + (vk - 0x41)
+    if (vk in 0x30..0x39) return KeyEvent.KEYCODE_0 + (vk - 0x30)
+    if (vk in 0x70..0x7B) return KeyEvent.KEYCODE_F1 + (vk - 0x70)
+    if (vk in 0x60..0x69) return KeyEvent.KEYCODE_NUMPAD_0 + (vk - 0x60)
+    return when (vk) {
+      0x08 -> KeyEvent.KEYCODE_DEL
+      0x09 -> KeyEvent.KEYCODE_TAB
+      0x0D -> KeyEvent.KEYCODE_ENTER
+      0x1B -> KeyEvent.KEYCODE_ESCAPE
+      0x20 -> KeyEvent.KEYCODE_SPACE
+      0x21 -> KeyEvent.KEYCODE_PAGE_UP
+      0x22 -> KeyEvent.KEYCODE_PAGE_DOWN
+      0x23 -> KeyEvent.KEYCODE_MOVE_END
+      0x24 -> KeyEvent.KEYCODE_MOVE_HOME
+      0x25 -> KeyEvent.KEYCODE_DPAD_LEFT
+      0x26 -> KeyEvent.KEYCODE_DPAD_UP
+      0x27 -> KeyEvent.KEYCODE_DPAD_RIGHT
+      0x28 -> KeyEvent.KEYCODE_DPAD_DOWN
+      0x2D -> KeyEvent.KEYCODE_INSERT
+      0x2E -> KeyEvent.KEYCODE_FORWARD_DEL
+      0x10, 0xA0 -> KeyEvent.KEYCODE_SHIFT_LEFT
+      0xA1 -> KeyEvent.KEYCODE_SHIFT_RIGHT
+      0x11, 0xA2 -> KeyEvent.KEYCODE_CTRL_LEFT
+      0xA3 -> KeyEvent.KEYCODE_CTRL_RIGHT
+      0x12, 0xA4 -> KeyEvent.KEYCODE_ALT_LEFT
+      0xA5 -> KeyEvent.KEYCODE_ALT_RIGHT
+      0x5B -> KeyEvent.KEYCODE_META_LEFT
+      0x5C -> KeyEvent.KEYCODE_META_RIGHT
+      0x5D -> KeyEvent.KEYCODE_MENU
+      0xBA -> KeyEvent.KEYCODE_SEMICOLON
+      0xBB -> KeyEvent.KEYCODE_EQUALS
+      0xBC -> KeyEvent.KEYCODE_COMMA
+      0xBD -> KeyEvent.KEYCODE_MINUS
+      0xBE -> KeyEvent.KEYCODE_PERIOD
+      0xBF -> KeyEvent.KEYCODE_SLASH
+      0xC0 -> KeyEvent.KEYCODE_GRAVE
+      0xDB -> KeyEvent.KEYCODE_LEFT_BRACKET
+      0xDC -> KeyEvent.KEYCODE_BACKSLASH
+      0xDD -> KeyEvent.KEYCODE_RIGHT_BRACKET
+      0xDE -> KeyEvent.KEYCODE_APOSTROPHE
+      else -> 0
+    }
+  }
+
+  /** The device of a physical keyboard of the phone if there is one, otherwise the virtual keyboard. */
+  private fun keyboardDevice(): Int {
+    try {
+      for (id in InputDevice.getDeviceIds()) {
+        val d = InputDevice.getDevice(id) ?: continue
+        if (!d.isVirtual && (d.sources and InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD && d.keyboardType == InputDevice.KEYBOARD_TYPE_ALPHABETIC) return id
+      }
+    } catch (e: Throwable) {
+      // skip
+    }
+    return KeyCharacterMap.VIRTUAL_KEYBOARD
+  }
+
+  /** Version 198: gives the key to the key handling of the screen reader, as a key of a connected keyboard. True if it took the key. */
+  private fun inject(svc: TalkBackService, vk: Int, down: Boolean, metaState: Int): Boolean {
+    val code = androidKeyFor(vk)
+    if (code == 0) return false
+    return try {
+      val now = SystemClock.uptimeMillis()
+      val ev = KeyEvent(now, now, if (down) KeyEvent.ACTION_DOWN else KeyEvent.ACTION_UP, code, 0, metaState, keyboardDevice(), 0, 0, InputDevice.SOURCE_KEYBOARD)
+      svc.nikaInjectKey(ev)
+    } catch (e: Throwable) {
+      try { NikaDiag.log(TAG, "inject " + vk + ": " + e) } catch (x: Throwable) { /* skip */ }
+      false
+    }
+  }
+
   private fun onKey(svc: TalkBackService, vk: Int, pressed: Boolean) {
-    if (vk == 0x10 || vk == 0xA0 || vk == 0xA1) {
-      shift = pressed
+    val bits = metaBits(vk)
+    if (bits != 0) {
+      meta = if (pressed) meta or bits else meta and bits.inv()
+    }
+    val metaNow = meta
+    if (vk == 0x10 || vk == 0xA0 || vk == 0xA1) shift = pressed
+    if (vk == 0x11 || vk == 0xA2 || vk == 0xA3) ctrl = pressed
+    if (bits != 0) {
+      main.post { inject(svc, vk, pressed, metaNow) }
       return
     }
-    if (vk == 0x11 || vk == 0xA2 || vk == 0xA3) {
-      ctrl = pressed
+    if (!pressed) {
+      main.post { if (!skipUp.remove(vk)) inject(svc, vk, false, metaNow) }
       return
     }
-    if (!pressed) return
     if (vk == 0x14) {
       caps = !caps
       return
@@ -526,23 +627,39 @@ object NikaRemote {
     val sh = shift
     main.post {
       try {
-        if (editKey(svc, vk)) return@post
+        if (editKey(svc, vk)) {
+          skipUp.add(vk)
+          return@post
+        }
+        val taken = inject(svc, vk, true, metaNow)
+        NikaDiag.log(TAG, "key " + vk + ": the key handling of the screen reader took it: " + taken)
+        if (taken) return@post
+        // The screen reader has no own action for this key: the own keys of the remote access.
+        val global =
+          when (vk) {
+            0x1B -> AccessibilityService.GLOBAL_ACTION_BACK
+            0x70 -> AccessibilityService.GLOBAL_ACTION_HOME
+            0x71 -> AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS
+            0x72 -> AccessibilityService.GLOBAL_ACTION_RECENTS
+            0x73 -> AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS
+            else -> 0
+          }
+        if (global != 0) {
+          val ok = svc.performGlobalAction(global)
+          NikaDiag.log(TAG, "key " + vk + ": the action of the system " + global + ": " + ok)
+          return@post
+        }
         val action =
           when (vk) {
             0x28, 0x27 -> "NEXT"
             0x26, 0x25 -> "PREVIOUS"
             0x0D, 0x20 -> "PERFORM_CLICK_ACTION"
             0x5D -> "PERFORM_LONG_CLICK_ACTION"
-            0x1B -> "BACK"
             0x24 -> "FIRST_IN_SCREEN"
             0x23 -> "LAST_IN_SCREEN"
             0x22 -> "SCROLL_FORWARD"
             0x21 -> "SCROLL_BACK"
             0x09 -> if (sh) "PREVIOUS" else "NEXT"
-            0x70 -> "HOME"
-            0x71 -> "NOTIFICATIONS"
-            0x72 -> "OVERVIEW"
-            0x73 -> "QUICK_SETTINGS"
             0x74 -> "READ_FROM_TOP"
             0x75 -> "READ_FROM_CURRENT"
             0x76 -> "SHOW_CUSTOM_ACTIONS"
@@ -551,8 +668,9 @@ object NikaRemote {
             else -> return@post
           }
         svc.performNikaKeyAction(action)
-      } catch (e: RuntimeException) {
-        NikaDiag.log(TAG, "key " + vk + ": " + e)
+        NikaDiag.log(TAG, "key " + vk + ": the action " + action)
+      } catch (e: Throwable) {
+        try { NikaDiag.log(TAG, "key " + vk + ": " + e) } catch (x: Throwable) { /* skip */ }
       }
     }
   }
