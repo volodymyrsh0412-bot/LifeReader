@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_nvr_connecting">Падключаюся да сервера</string>
+  <string name="nika_nvr_lost">Сувязь страчана, падключаюся зноў</string>
+  <string name="nika_nvr_failed_reason" formatted="true">Аддалены доступ не падключыўся: %1$s</string>
+  <string name="nika_nvr_connected_master">Аддалены доступ падключаны: вы кіруеце іншай прыладай</string>
+  <string name="nika_nvr_mode_title">Рэжым аддаленага доступу</string>
+  <string-array name="nika_nvr_modes">
+    <item>Дазволіць кіраваць гэтым смартфонам</item>
+    <item>Кіраваць іншай прыладай</item>
+  </string-array>
+  <string-array name="nika_nvr_mode_values" translatable="false">
+    <item>slave</item>
+    <item>master</item>
+  </string-array>
+</resources>

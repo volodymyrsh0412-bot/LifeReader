@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_nvr_connecting">Łączę z serwerem</string>
+  <string name="nika_nvr_lost">Połączenie utracone, łączę ponownie</string>
+  <string name="nika_nvr_failed_reason" formatted="true">Zdalny dostęp nie połączył się: %1$s</string>
+  <string name="nika_nvr_connected_master">Zdalny dostęp połączony: sterujesz innym urządzeniem</string>
+  <string name="nika_nvr_mode_title">Tryb zdalnego dostępu</string>
+  <string-array name="nika_nvr_modes">
+    <item>Zezwól na sterowanie tym smartfonem</item>
+    <item>Steruj innym urządzeniem</item>
+  </string-array>
+  <string-array name="nika_nvr_mode_values" translatable="false">
+    <item>slave</item>
+    <item>master</item>
+  </string-array>
+</resources>

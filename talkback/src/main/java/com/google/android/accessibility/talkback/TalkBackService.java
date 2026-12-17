@@ -1484,6 +1484,9 @@ public class TalkBackService extends AccessibilityServiceCompat
         return true;
       }
     }
+    if (com.google.android.accessibility.talkback.macros.NikaCursorSay.onHardwareKey(keyEvent)) {
+      return true;
+    }
     boolean passThroughThisKey = false;
     boolean triggerModifierPressed =
         FeatureFlagReader.enableSpeechVolumeKeyboard(this)

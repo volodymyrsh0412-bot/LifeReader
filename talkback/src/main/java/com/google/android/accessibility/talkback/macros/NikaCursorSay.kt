@@ -33,6 +33,9 @@ object NikaCursorSay {
   private var pending: Runnable? = null
 
   @JvmStatic
+  fun onHardwareKey(event: android.view.KeyEvent): Boolean = NikaRemote.onHardwareKey(event)
+
+  @JvmStatic
   fun onEvent(service: TalkBackService, event: AccessibilityEvent) {
     NikaV189.register(service)
     NikaRemote.onEvent(service)

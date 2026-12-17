@@ -21,6 +21,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.os.Handler
 import android.os.Looper
@@ -56,6 +57,7 @@ object NikaRemote {
   const val PREF_HOST = "nika_nvr_host"
   const val PREF_PORT = "nika_nvr_port"
   const val PREF_KEY = "nika_nvr_key"
+  const val PREF_MODE = "nika_nvr_mode"
   private const val TAG = "remote"
 
   private val main = Handler(Looper.getMainLooper())
@@ -114,6 +116,7 @@ object NikaRemote {
 
   private fun start(svc: TalkBackService) {
     want = true
+    say(svc, svc.getString(R.string.nika_nvr_connecting))
     val t = Thread({ loop(svc) }, "nika-remote")
     t.isDaemon = true
     thread = t
@@ -131,20 +134,48 @@ object NikaRemote {
 
   private fun loop(svc: TalkBackService) {
     var first = true
+    var everJoined = false
     while (want) {
-      try {
-        val prefs = SharedPreferencesUtils.getSharedPreferences(svc)
-        val host = prefs.getString(PREF_HOST, "")!!.trim()
-        val port = (prefs.getString(PREF_PORT, "6837") ?: "6837").trim().toIntOrNull() ?: 6837
-        val key = prefs.getString(PREF_KEY, "")!!.trim()
-        connect(svc, host, port, key, first)
-      } catch (e: Exception) {
-        NikaDiag.log(TAG, "connection: " + e)
+      val prefs = SharedPreferencesUtils.getSharedPreferences(svc)
+      val defPort = (prefs.getString(PREF_PORT, "6837") ?: "6837").trim().toIntOrNull() ?: 6837
+      val key = (prefs.getString(PREF_KEY, "") ?: "").trim()
+      val master = (prefs.getString(PREF_MODE, "slave") ?: "slave") == "master"
+      // The field of the address may hold several servers: "host", "host:port", separated by a comma, a space or a new line.
+      val servers = (prefs.getString(PREF_HOST, "") ?: "").split(Regex("[,;\\s]+")).filter { it.isNotBlank() }
+      var failure: String? = null
+      for (s in servers) {
+        if (!want) break
+        var host = s
+        var port = defPort
+        val c = s.lastIndexOf(':')
+        if (c > 0 && c < s.length - 1 && s.substring(c + 1).all { it.isDigit() }) {
+          host = s.substring(0, c)
+          port = s.substring(c + 1).toInt()
+        }
+        try {
+          NikaDiag.log(TAG, "connecting to " + host + ":" + port + (if (master) " as master" else " as slave"))
+          connect(svc, host, port, key, master)
+          NikaDiag.log(TAG, "the connection to " + host + " ended")
+        } catch (e: Exception) {
+          failure = e.javaClass.simpleName + (if (e.message != null) " " + e.message else "")
+          NikaDiag.log(TAG, "connection to " + host + ": " + e)
+        }
+        val wasJoined = joined
+        joined = false
+        try { socket?.close() } catch (e: Exception) { /* skip */ }
+        try { svc.speechController.setSpeechListener(null) } catch (e: RuntimeException) { /* skip */ }
+        if (wasJoined) {
+          everJoined = true
+          // the connection worked and was lost: start again from the first server
+          main.post { say(svc, svc.getString(R.string.nika_nvr_lost)) }
+          break
+        }
+      }
+      if (first && !everJoined && want) {
+        val msgText = if (failure != null) svc.getString(R.string.nika_nvr_failed_reason, failure) else svc.getString(R.string.nika_nvr_failed)
+        main.post { say(svc, msgText) }
       }
       first = false
-      joined = false
-      try { socket?.close() } catch (e: Exception) { /* skip */ }
-      try { svc.speechController.setSpeechListener(null) } catch (e: RuntimeException) { /* skip */ }
       if (!want) break
       try { Thread.sleep(6000) } catch (e: InterruptedException) { break }
     }
@@ -162,7 +193,7 @@ object NikaRemote {
     }
   }
 
-  private fun connect(svc: TalkBackService, host: String, port: Int, key: String, first: Boolean) {
+  private fun connect(svc: TalkBackService, host: String, port: Int, key: String, master: Boolean) {
     // NVDA Remote servers use their own certificates, so the certificate is not checked, as in NVDA Remote itself.
     val tm = arrayOf<TrustManager>(object : X509TrustManager {
       override fun checkClientTrusted(chain: Array<X509Certificate>?, authType: String?) {}
@@ -175,23 +206,29 @@ object NikaRemote {
     plain.connect(InetSocketAddress(host, port), 15000)
     val ssl = ctx.socketFactory.createSocket(plain, host, port, true) as SSLSocket
     ssl.keepAlive = true
+    ssl.soTimeout = 20000
+    NikaDiag.log(TAG, "tcp is connected, the handshake of the encryption")
     ssl.startHandshake()
+    NikaDiag.log(TAG, "the encryption is ready")
     socket = ssl
     out = ssl.outputStream
     sendJson(JSONObject().put("type", "protocol_version").put("version", 2))
-    sendJson(JSONObject().put("type", "join").put("channel", key).put("connection_type", "slave"))
+    sendJson(JSONObject().put("type", "join").put("channel", key).put("connection_type", if (master) "master" else "slave"))
+    NikaDiag.log(TAG, "the request to join the channel is sent")
     val reader = BufferedReader(InputStreamReader(ssl.inputStream, Charsets.UTF_8))
     while (want) {
       val line = reader.readLine() ?: break
       if (line.isBlank()) continue
       val msg = try { JSONObject(line) } catch (e: Exception) { continue }
+      NikaDiag.log(TAG, "received: " + msg.optString("type"))
       when (msg.optString("type")) {
         "channel_joined" -> {
           if (!joined) {
             joined = true
+            try { ssl.soTimeout = 0 } catch (e: Exception) { /* skip */ }
             main.post {
-              say(svc, svc.getString(R.string.nika_nvr_connected))
-              try {
+              say(svc, svc.getString(if (master) R.string.nika_nvr_connected_master else R.string.nika_nvr_connected))
+              if (!master) try {
                 svc.speechController.setSpeechListener(
                   object : SpeechController.SpeechControllerListener {
                     override fun onUtteranceQueued(utterance: FeedbackItem) {}
@@ -209,13 +246,20 @@ object NikaRemote {
             }
           }
         }
-        "key" -> onKey(svc, msg.optInt("vk_code", 0), msg.optBoolean("pressed", false))
+        "key" -> if (!master) onKey(svc, msg.optInt("vk_code", 0), msg.optBoolean("pressed", false))
+        "speak" -> if (master) {
+          val seq = msg.optJSONArray("sequence")
+          val sb = StringBuilder()
+          if (seq != null) for (k in 0 until seq.length()) {
+            val o = seq.opt(k)
+            if (o is String) sb.append(o).append(' ')
+          }
+          val txt = sb.toString().trim()
+          if (txt.isNotEmpty()) main.post { say(svc, txt) }
+        }
         "set_clipboard_text" -> clip = msg.optString("text", "")
         "error" -> NikaDiag.log(TAG, "server: " + msg)
       }
-    }
-    if (first && !joined) {
-      main.post { say(svc, svc.getString(R.string.nika_nvr_failed)) }
     }
   }
 
@@ -372,6 +416,66 @@ object NikaRemote {
         else -> R.string.nika_nvr_lay_uk
       }
     )
+
+  private fun vkFor(code: Int): Int {
+    if (code in KeyEvent.KEYCODE_A..KeyEvent.KEYCODE_Z) return 0x41 + (code - KeyEvent.KEYCODE_A)
+    if (code in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9) return 0x30 + (code - KeyEvent.KEYCODE_0)
+    if (code in KeyEvent.KEYCODE_F1..KeyEvent.KEYCODE_F12) return 0x70 + (code - KeyEvent.KEYCODE_F1)
+    return when (code) {
+      KeyEvent.KEYCODE_DPAD_UP -> 0x26
+      KeyEvent.KEYCODE_DPAD_DOWN -> 0x28
+      KeyEvent.KEYCODE_DPAD_LEFT -> 0x25
+      KeyEvent.KEYCODE_DPAD_RIGHT -> 0x27
+      KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> 0x0D
+      KeyEvent.KEYCODE_SPACE -> 0x20
+      KeyEvent.KEYCODE_DEL -> 0x08
+      KeyEvent.KEYCODE_FORWARD_DEL -> 0x2E
+      KeyEvent.KEYCODE_ESCAPE -> 0x1B
+      KeyEvent.KEYCODE_TAB -> 0x09
+      KeyEvent.KEYCODE_SHIFT_LEFT, KeyEvent.KEYCODE_SHIFT_RIGHT -> 0x10
+      KeyEvent.KEYCODE_CTRL_LEFT, KeyEvent.KEYCODE_CTRL_RIGHT -> 0x11
+      KeyEvent.KEYCODE_ALT_LEFT, KeyEvent.KEYCODE_ALT_RIGHT -> 0x12
+      KeyEvent.KEYCODE_PAGE_UP -> 0x21
+      KeyEvent.KEYCODE_PAGE_DOWN -> 0x22
+      KeyEvent.KEYCODE_MOVE_HOME -> 0x24
+      KeyEvent.KEYCODE_MOVE_END -> 0x23
+      KeyEvent.KEYCODE_INSERT -> 0x2D
+      KeyEvent.KEYCODE_CAPS_LOCK -> 0x14
+      KeyEvent.KEYCODE_COMMA -> 0xBC
+      KeyEvent.KEYCODE_PERIOD -> 0xBE
+      KeyEvent.KEYCODE_SLASH -> 0xBF
+      KeyEvent.KEYCODE_SEMICOLON -> 0xBA
+      KeyEvent.KEYCODE_APOSTROPHE -> 0xDE
+      KeyEvent.KEYCODE_MINUS -> 0xBD
+      KeyEvent.KEYCODE_EQUALS -> 0xBB
+      KeyEvent.KEYCODE_LEFT_BRACKET -> 0xDB
+      KeyEvent.KEYCODE_RIGHT_BRACKET -> 0xDD
+      KeyEvent.KEYCODE_BACKSLASH -> 0xDC
+      KeyEvent.KEYCODE_GRAVE -> 0xC0
+      else -> 0
+    }
+  }
+
+  private fun isMaster(): Boolean {
+    val svc = service ?: return false
+    return try {
+      (SharedPreferencesUtils.getSharedPreferences(svc).getString(PREF_MODE, "slave") ?: "slave") == "master"
+    } catch (e: RuntimeException) {
+      false
+    }
+  }
+
+  /** In the mode "control another device": the keys of a keyboard of the phone go to the other device. Returns true if the key was sent. */
+  @JvmStatic
+  fun onHardwareKey(event: KeyEvent): Boolean {
+    if (!joined || !isMaster()) return false
+    val vk = vkFor(event.keyCode)
+    if (vk == 0) return false
+    val down = event.action == KeyEvent.ACTION_DOWN
+    val o = JSONObject().put("type", "key").put("vk_code", vk).put("extended", false).put("pressed", down).put("scan_code", event.scanCode)
+    Thread { sendJson(o) }.start()
+    return true
+  }
 
   private fun onKey(svc: TalkBackService, vk: Int, pressed: Boolean) {
     if (vk == 0x10 || vk == 0xA0 || vk == 0xA1) {

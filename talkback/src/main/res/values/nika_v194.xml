@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_nvr_connecting">Connecting to the server</string>
+  <string name="nika_nvr_lost">Connection lost, connecting again</string>
+  <string name="nika_nvr_failed_reason" formatted="true">Remote access did not connect: %1$s</string>
+  <string name="nika_nvr_connected_master">Remote access connected: you control another device</string>
+  <string name="nika_nvr_mode_title">Mode of remote access</string>
+  <string-array name="nika_nvr_modes">
+    <item>Allow this smartphone to be controlled</item>
+    <item>Control another device</item>
+  </string-array>
+  <string-array name="nika_nvr_mode_values" translatable="false">
+    <item>slave</item>
+    <item>master</item>
+  </string-array>
+</resources>

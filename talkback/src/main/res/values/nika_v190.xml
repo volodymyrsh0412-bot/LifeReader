@@ -2,7 +2,7 @@
 <resources>
   <string name="nika_nvr_title">Remote access (NVDA Remote)</string>
   <string name="nika_nvr_summary">Connects the phone to an NVDA Remote server. NVDA on the computer hears Nika and controls it with arrows, Enter, Escape and F1-F9</string>
-  <string name="nika_nvr_host_title">Server address</string>
+  <string name="nika_nvr_host_title">Server address (several are possible, separated by a comma; address or address:port)</string>
   <string name="nika_nvr_port_title">Port (usually 6837)</string>
   <string name="nika_nvr_key_title">Connection key (channel)</string>
   <string name="nika_nvr_connected">Remote access connected</string>
