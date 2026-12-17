@@ -77,6 +77,14 @@ object NikaRemote {
   /** Called for every accessibility event: starts or stops the connection when the switch changes. */
   @JvmStatic
   fun onEvent(svc: TalkBackService) {
+    try {
+      onEventNow(svc)
+    } catch (e: Throwable) {
+      try { NikaDiag.log(TAG, "onEvent: " + e) } catch (x: Throwable) { /* skip */ }
+    }
+  }
+
+  private fun onEventNow(svc: TalkBackService) {
     if (service == null) {
       service = svc
       val prefs = SharedPreferencesUtils.getSharedPreferences(svc)
@@ -90,6 +98,14 @@ object NikaRemote {
   }
 
   private fun refresh() {
+    try {
+      refreshNow()
+    } catch (e: Throwable) {
+      try { NikaDiag.log(TAG, "refresh: " + e) } catch (x: Throwable) { /* skip */ }
+    }
+  }
+
+  private fun refreshNow() {
     val svc = service ?: return
     val prefs = SharedPreferencesUtils.getSharedPreferences(svc)
     val on = prefs.getBoolean(PREF_ON, false) && !prefs.getString(PREF_HOST, "").isNullOrBlank() && !prefs.getString(PREF_KEY, "").isNullOrBlank()
@@ -117,7 +133,7 @@ object NikaRemote {
   private fun start(svc: TalkBackService) {
     want = true
     say(svc, svc.getString(R.string.nika_nvr_connecting))
-    val t = Thread({ loop(svc) }, "nika-remote")
+    val t = Thread({ try { loop(svc) } catch (e: Throwable) { try { NikaDiag.log(TAG, "loop: " + e) } catch (x: Throwable) { /* skip */ } } }, "nika-remote")
     t.isDaemon = true
     thread = t
     t.start()
@@ -468,6 +484,14 @@ object NikaRemote {
   /** In the mode "control another device": the keys of a keyboard of the phone go to the other device. Returns true if the key was sent. */
   @JvmStatic
   fun onHardwareKey(event: KeyEvent): Boolean {
+    return try {
+      onHardwareKeyNow(event)
+    } catch (e: Throwable) {
+      false
+    }
+  }
+
+  private fun onHardwareKeyNow(event: KeyEvent): Boolean {
     if (!joined || !isMaster()) return false
     val vk = vkFor(event.keyCode)
     if (vk == 0) return false

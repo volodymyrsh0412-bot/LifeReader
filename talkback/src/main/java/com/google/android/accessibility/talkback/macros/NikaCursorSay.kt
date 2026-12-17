@@ -37,8 +37,8 @@ object NikaCursorSay {
 
   @JvmStatic
   fun onEvent(service: TalkBackService, event: AccessibilityEvent) {
-    NikaV189.register(service)
-    NikaRemote.onEvent(service)
+    try { NikaV189.register(service) } catch (e: Throwable) { /* skip */ }
+    try { NikaRemote.onEvent(service) } catch (e: Throwable) { /* skip */ }
     if (event.eventType != AccessibilityEvent.TYPE_VIEW_TEXT_SELECTION_CHANGED) return
     try {
       val prefs = SharedPreferencesUtils.getSharedPreferences(service)
@@ -64,7 +64,7 @@ object NikaCursorSay {
       }
       pending = r
       handler.postDelayed(r, DELAY_MS)
-    } catch (e: RuntimeException) {
+    } catch (e: Throwable) {
       // skip
     }
   }

@@ -170,7 +170,7 @@
         android:entryValues="@array/nika_nvr_mode_values"
         android:key="nika_nvr_mode"
         android:dialogTitle="@string/nika_nvr_mode_title"
-        app:useSimpleSummaryProvider="true"
+        android:summary="%s"
         android:title="@string/nika_nvr_mode_title" />
     <EditTextPreference
         android:defaultValue=""
