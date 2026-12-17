@@ -164,6 +164,14 @@
         android:key="nika_nvr_on"
         android:summary="@string/nika_nvr_summary"
         android:title="@string/nika_nvr_title" />
+    <ListPreference
+        android:defaultValue="slave"
+        android:entries="@array/nika_nvr_modes"
+        android:entryValues="@array/nika_nvr_mode_values"
+        android:key="nika_nvr_mode"
+        android:dialogTitle="@string/nika_nvr_mode_title"
+        app:useSimpleSummaryProvider="true"
+        android:title="@string/nika_nvr_mode_title" />
     <EditTextPreference
         android:defaultValue=""
         android:key="nika_nvr_host"
