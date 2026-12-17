@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_v189_cursor_title">Mów pozycję kursora</string>
+  <string name="nika_v189_cursor_summary">Mówi pozycję kursora w polu tekstu, na przykład „pozycja 5 z 120”, gdy kursor się zatrzyma</string>
+  <string name="nika_v189_cursor_text" formatted="true">Pozycja %1$d z %2$d</string>
+  <string name="nika_v189_autoinstall_title">Instaluj aktualizacje sama</string>
+  <string name="nika_v189_autoinstall_summary">Instaluje znalezioną aktualizację bez pytań, gdy telefon się ładuje, a ekran jest wyłączony (Android 12 lub nowszy, jeśli Nika już instalowała się sama)</string>
+</resources>

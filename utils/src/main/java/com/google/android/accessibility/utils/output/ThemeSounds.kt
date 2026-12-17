@@ -38,6 +38,16 @@ object ThemeSounds {
   // SoundPool sound IDs, by file path.
   private val soundIds = HashMap<String, Int>()
 
+  /** Nika 189: frees the decoded sounds when the phone lacks memory; they are loaded again at the next play. */
+  @JvmStatic
+  fun trim() {
+    synchronized(lock) {
+      pool?.release()
+      pool = null
+      soundIds.clear()
+    }
+  }
+
   /** Sets the theme's sound files, by name, and loads them. */
   @JvmStatic
   fun set(pathsByName: Map<String, String>) {
@@ -70,6 +80,13 @@ object ThemeSounds {
     synchronized(lock) {
       val path = paths[name] ?: return false
       if (path == NONE) return true
+      if (pool == null && paths.isNotEmpty()) {
+        val reloaded = SoundPool.Builder().setMaxStreams(MAX_STREAMS).setAudioAttributes(poolAttributes ?: FeedbackController.feedbackAttributes()).build()
+        for (p in paths.values.toSet()) {
+          if (p != NONE) soundIds[p] = reloaded.load(p, 1)
+        }
+        pool = reloaded
+      }
       val soundId = soundIds[path] ?: return false
       // A sound still loading is skipped rather than played late.
       pool?.play(soundId, volume, volume, 1, 0, 1f)

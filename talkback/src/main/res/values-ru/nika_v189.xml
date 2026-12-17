@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_v189_cursor_title">Говорить позицию курсора</string>
+  <string name="nika_v189_cursor_summary">Говорит место курсора в поле текста, например «позиция 5 из 120», когда курсор остановился</string>
+  <string name="nika_v189_cursor_text" formatted="true">Позиция %1$d из %2$d</string>
+  <string name="nika_v189_autoinstall_title">Устанавливать обновления самой</string>
+  <string name="nika_v189_autoinstall_summary">Устанавливает найденное обновление без вопросов, когда телефон заряжается и экран выключен (Android 12 или новее, если Ника уже устанавливалась сама)</string>
+</resources>

@@ -147,6 +147,23 @@ class StatusReader(private val context: Context, private val batteryMonitor: Bat
       LEGACY_WIFI_LEVELS - 1
     }
 
+  // Nika 189: with two SIM cards, says which one carries the mobile data.
+  private fun nikaDataSim(): String? {
+    try {
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null
+      val sm = context.getSystemService(android.telephony.SubscriptionManager::class.java) ?: return null
+      val list = sm.activeSubscriptionInfoList ?: return null
+      if (list.size < 2) return null
+      val id = android.telephony.SubscriptionManager.getDefaultDataSubscriptionId()
+      val info = list.firstOrNull { it.subscriptionId == id } ?: return null
+      return "SIM " + (info.simSlotIndex + 1)
+    } catch (e: SecurityException) {
+      return null
+    } catch (e: RuntimeException) {
+      return null
+    }
+  }
+
   private fun describeMobile(): String? {
     val telephonyManager = telephonyManager ?: return null
     if (isAirplaneModeOn() || telephonyManager.simState != TelephonyManager.SIM_STATE_READY) {
@@ -154,7 +171,7 @@ class StatusReader(private val context: Context, private val batteryMonitor: Bat
     }
     val network =
       // A comma keeps speech engines from reading the carrier and network type as one word.
-      listOf(telephonyManager.networkOperatorName?.trim(), networkTypeName(telephonyManager))
+      listOf(nikaDataSim(), telephonyManager.networkOperatorName?.trim(), networkTypeName(telephonyManager))
         .filterNot { it.isNullOrBlank() }
         .joinToString(", ")
     val level =

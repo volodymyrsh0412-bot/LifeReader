@@ -144,6 +144,21 @@ object Updater {
       R.bool.pref_auto_update_check_default,
     )
 
+  // Nika 189: install by itself only while the phone charges and the screen is off.
+  private fun nikaAutoInstallOk(context: Context): Boolean {
+    try {
+      val prefs = SharedPreferencesUtils.getSharedPreferences(context)
+      if (!prefs.getBoolean("nika_v189_auto_install", false)) return false
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+      val pm = context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+      if (pm.isInteractive) return false
+      val bm = context.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager
+      return bm.isCharging
+    } catch (e: RuntimeException) {
+      return false
+    }
+  }
+
   private fun checkAutomatically(context: Context, ignoreInterval: Boolean) {
     if (!isAutomaticCheckEnabled(context)) {
       return
@@ -165,6 +180,11 @@ object Updater {
         }
       prefs.edit().putLong(PREF_LAST_CHECK_TIME, System.currentTimeMillis()).apply()
       if (update != null && update.build > prefs.getInt(PREF_LAST_NOTIFIED_BUILD, 0)) {
+        if (nikaAutoInstallOk(context)) {
+          prefs.edit().putInt(PREF_LAST_NOTIFIED_BUILD, update.build).apply()
+          mainHandler.post { install(context, update.downloadUrl) }
+          return@execute
+        }
         // A notification that Android won't show doesn't count, so the build is still announced
         // once notifications are allowed.
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
@@ -411,6 +431,9 @@ object Updater {
     val params =
       PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
         setAppPackageName(apkPackage)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+          setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+        }
       }
     val sessionId = installer.createSession(params)
     try {

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_nvr_title">Zdalny dostęp (NVDA Remote)</string>
+  <string name="nika_nvr_summary">Łączy telefon z serwerem NVDA Remote. NVDA na komputerze słyszy Nikę i steruje nią strzałkami, Enter, Escape i F1-F9</string>
+  <string name="nika_nvr_host_title">Adres serwera</string>
+  <string name="nika_nvr_port_title">Port (zwykle 6837)</string>
+  <string name="nika_nvr_key_title">Klucz połączenia (kanał)</string>
+  <string name="nika_nvr_connected">Zdalny dostęp połączony</string>
+  <string name="nika_nvr_failed">Zdalny dostęp nie połączył się</string>
+</resources>

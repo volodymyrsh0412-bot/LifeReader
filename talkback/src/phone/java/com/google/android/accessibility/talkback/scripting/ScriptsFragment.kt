@@ -52,6 +52,28 @@ class ScriptsFragment : ScriptInstallFragment() {
     }
   }
 
+  // NikaDimScript188: the screen "Scripts" keeps the low brightness of the hidden screen
+  override fun onResume() {
+    super.onResume()
+    val nikaB = com.google.android.accessibility.utils.widget.DialogUtils.nikaDimBrightness
+    if (nikaB >= 0f) {
+      activity?.window?.let { w ->
+        val nikaA = w.attributes
+        nikaA.screenBrightness = nikaB
+        w.attributes = nikaA
+      }
+    }
+  }
+
+  override fun onPause() {
+    activity?.window?.let { w ->
+      val nikaA = w.attributes
+      nikaA.screenBrightness = android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+      w.attributes = nikaA
+    }
+    super.onPause()
+  }
+
   override fun state(): Any = store.all() to store.allOff
 
   override fun build(screen: PreferenceScreen) {

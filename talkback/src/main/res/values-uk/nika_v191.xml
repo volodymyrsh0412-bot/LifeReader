@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="nika_nvr_lay_en">Розкладка: англійська</string>
+  <string name="nika_nvr_lay_uk">Розкладка: українська</string>
+  <string name="nika_nvr_lay_ru">Розкладка: російська</string>
+</resources>

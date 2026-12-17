@@ -202,6 +202,15 @@ class ScriptDialogs(private val context: Context) {
     }
     dialog = builder.create()
     dialog.window?.let(DialogUtils::setWindowTypeToDialog)
+    // NikaDimScript188: the dialog keeps the low brightness of the hidden screen
+    dialog.window?.let { w ->
+      val nikaB = DialogUtils.nikaDimBrightness
+      if (nikaB >= 0f) {
+        val nikaA = w.attributes
+        nikaA.screenBrightness = nikaB
+        w.attributes = nikaA
+      }
+    }
     open = Open(owner, id, dialog, form())
     dialog.show()
   }

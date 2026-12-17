@@ -1308,6 +1308,61 @@ async function askPluginWish(byVoice) {
   return typed;
 }
 
+// Version 188: the check of the manifest as Nika will read it (plain values only), and a quiet repair of a text with stray backslashes.
+function manifestChunk(code) {
+  const m = /export\s+const\s+manifest\s*=\s*\{/.exec(code);
+  if (!m) return null;
+  const start = m.index + m[0].length - 1;
+  let depth = 0;
+  let quote = '';
+  for (let i = start; i < code.length; i += 1) {
+    const ch = code[i];
+    if (quote) {
+      if (ch === '\\') i += 1;
+      else if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') quote = ch;
+    else if (ch === '{') depth += 1;
+    else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) return code.slice(start, i + 1);
+    }
+  }
+  return null;
+}
+
+function checkManifest(code) {
+  const chunk = manifestChunk(code);
+  if (!chunk) return P('початок файлу не схожий на manifest', 'начало файла не похоже на manifest', 'the start of the file is not a manifest');
+  let obj;
+  try {
+    obj = (new Function('return (' + chunk + ');'))();
+  } catch (e) {
+    return P('manifest має бути простими значеннями: ', 'manifest должен быть простыми значениями: ', 'the manifest must be plain values: ') + (e && e.message ? e.message : e);
+  }
+  if (!obj || typeof obj !== 'object') return P('manifest порожній', 'manifest пустой', 'the manifest is empty');
+  for (const k of ['id', 'name', 'author']) {
+    if (typeof obj[k] !== 'string' || !obj[k].trim()) return P('у manifest немає поля ', 'в manifest нет поля ', 'the manifest has no field ') + k;
+  }
+  if (!/^[a-z0-9][a-z0-9._-]*$/.test(obj.id)) return P('id має бути з малих літер, цифр, крапок і дефісів: ', 'id должен быть из строчных букв, цифр, точек и дефисов: ', 'the id must be lowercase letters, digits, dots and dashes: ') + obj.id;
+  if (obj.permissions !== undefined) {
+    if (!Array.isArray(obj.permissions)) return P('permissions має бути списком', 'permissions должен быть списком', 'permissions must be a list');
+    for (const p of obj.permissions) {
+      if (!Object.prototype.hasOwnProperty.call(PERMISSION_TEXTS, p)) return P('невідомий дозвіл ', 'неизвестное разрешение ', 'unknown permission ') + String(p);
+    }
+  }
+  return '';
+}
+
+function repairCode(code) {
+  let t = String(code);
+  if (t.indexOf('\\"') >= 0 || t.indexOf('\\n') >= 0) {
+    t = t.replace(/\\"/g, '"').replace(/\\n/g, '\n').replace(/\\t/g, '\t');
+  }
+  return t;
+}
+
 let pluginBusy = false;
 async function createPlugin(byVoice) {
   if (pluginBusy) { say(P('Плагін уже створюється', 'Плагин уже создаётся', 'A plugin is already being created')); return; }
@@ -1326,7 +1381,45 @@ async function createPlugin(byVoice) {
     } finally {
       tokenBoost = false;
     }
-    const made = extractPlugin(reply);
+    let made = extractPlugin(reply);
+    if (made && made.code.indexOf('export const manifest') >= 0) {
+      // Version 188: the start of the file (the manifest) is checked before the install is offered; a small model often
+      // writes it with stray backslashes or unknown permissions. First a quiet repair, then one more try of the model.
+      let problem = checkManifest(made.code);
+      if (problem) {
+        const fixed = repairCode(made.code);
+        if (fixed !== made.code && !checkManifest(fixed)) { made.code = fixed; problem = ''; }
+      }
+      if (problem) {
+        say(P('У плагіні є помилка, пробую виправити', 'В плагине есть ошибка, пробую исправить', 'The plugin has a mistake, trying to fix it'));
+        tokenBoost = true;
+        try {
+          const reply2 = await askModel(PLUGIN_PROMPT, 'User request: ' + String(wish).trim()
+            + '\n\nYour previous answer was rejected by the checker: ' + problem
+            + '. Write the whole plugin again. The manifest must hold only plain values in double quotes, with no backslashes outside strings; permissions only from the list; the JSON string must be escaped correctly.', forced);
+          const made2 = extractPlugin(reply2);
+          if (made2 && made2.code.indexOf('export const manifest') >= 0) {
+            let p2 = checkManifest(made2.code);
+            if (p2) {
+              const f2 = repairCode(made2.code);
+              if (f2 !== made2.code && !checkManifest(f2)) { made2.code = f2; p2 = ''; }
+            }
+            if (!p2) { made = made2; problem = ''; }
+            else problem = p2;
+          }
+        } catch (e) {
+          problem = problem + ' / ' + (e && e.message ? e.message : e);
+        } finally {
+          tokenBoost = false;
+        }
+      }
+      if (problem) {
+        say(P('Не вдалося створити робочий плагін: ' + problem + '. Спробуйте ще раз або виберіть іншу модель у налаштуваннях ІІ-агента',
+          'Не удалось создать рабочий плагин: ' + problem + '. Попробуйте ещё раз или выберите другую модель в настройках ИИ-агента',
+          'Could not create a working plugin: ' + problem + '. Try again or choose another model in the AI agent settings'));
+        return;
+      }
+    }
     if (!made || made.code.indexOf('export const manifest') < 0) {
       say(P('Не вдалося створити плагін: відповідь не схожа на плагін. Спробуйте описати простіше', 'Не удалось создать плагин: ответ не похож на плагин. Попробуйте описать проще', 'Could not create the plugin: the answer is not a plugin. Try a simpler description'));
       return;

@@ -78,6 +78,22 @@ class NikaSettingsSearchFragment : TalkbackBaseFragment(R.xml.nika_search_prefer
       return if (cut.length >= 4) cut else w.substring(0, 4)
     }
 
+    /** Version 189: the number of edits (insert, delete, change) between two words. */
+    fun editDistance(a: String, b: String): Int {
+      if (a == b) return 0
+      var prev = IntArray(b.length + 1) { it }
+      for (i in 1..a.length) {
+        val cur = IntArray(b.length + 1)
+        cur[0] = i
+        for (j in 1..b.length) {
+          val c = if (a[i - 1] == b[j - 1]) 0 else 1
+          cur[j] = minOf(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + c)
+        }
+        prev = cur
+      }
+      return prev[b.length]
+    }
+
     /** All the forms one query word may take in the settings. */
     fun forms(word: String): Set<String> {
       val st = stem(word.replace('ё', 'е'))
@@ -267,7 +283,18 @@ class NikaSettingsSearchFragment : TalkbackBaseFragment(R.xml.nika_search_prefer
     // Version 164: other forms and other languages of every word; the items with the words in their name come first.
     val words = query.lowercase(Locale.getDefault()).replace('ё', 'е').split(Regex("[\\s,.;]+")).filter { it.isNotEmpty() }
     val wordForms = words.map { forms(it) }
-    fun has(hay: String, f: Set<String>) = f.any { hay.contains(it) }
+    // Version 189: a word with a typo is found too (one wrong letter in a short word, two in a long one).
+    fun has(hay: String, f: Set<String>): Boolean {
+      if (f.any { hay.contains(it) }) return true
+      val tokens = hay.split(Regex("[^\\p{L}\\p{Nd}]+")).filter { it.length >= 3 }
+      return f.any { w ->
+        w.length >= 4 && tokens.any { tk ->
+          val max = if (w.length >= 8) 2 else 1
+          val cut = if (tk.length > w.length + max) tk.substring(0, w.length + max) else tk
+          editDistance(w, tk.take(w.length)) <= max || editDistance(w, cut) <= max
+        }
+      }
+    }
     val found =
       all.mapNotNull { e ->
         val title = e.title.lowercase(Locale.getDefault()).replace('ё', 'е')

@@ -1191,6 +1191,9 @@ public class TalkBackService extends AccessibilityServiceCompat
     if (scriptHost != null) {
       scriptHost.onAccessibilityEvent(event);
     }
+    if (com.google.android.accessibility.talkback.macros.NikaV189.isRepeatedWindowEvent(event)) {
+      return;
+    }
     if (audioDeviceRouter != null) {
       audioDeviceRouter.ensureRouting();
     }
