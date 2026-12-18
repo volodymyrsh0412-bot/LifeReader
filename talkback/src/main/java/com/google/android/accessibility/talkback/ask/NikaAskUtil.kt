@@ -73,11 +73,22 @@ object NikaAskSpeak {
 object NikaAskBeep {
   private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "nika-ask-beep").apply { isDaemon = true } }
 
-  /** kind: 1 high (start), 2 low (stop), 3 double (pause or resume). */
+  /** kind: 1 high (start), 2 low (stop), 3 double (pause or resume), 4 the end of the conversation (three falling tones, loud). */
   @JvmStatic
   fun play(kind: Int) {
     worker.execute {
       try {
+        if (kind == 4) {
+          val end = ToneGenerator(AudioManager.STREAM_MUSIC, 100)
+          end.startTone(ToneGenerator.TONE_DTMF_9, 180)
+          Thread.sleep(260)
+          end.startTone(ToneGenerator.TONE_DTMF_5, 180)
+          Thread.sleep(260)
+          end.startTone(ToneGenerator.TONE_DTMF_1, 320)
+          Thread.sleep(450)
+          end.release()
+          return@execute
+        }
         val tg = ToneGenerator(AudioManager.STREAM_MUSIC, 80)
         when (kind) {
           1 -> tg.startTone(ToneGenerator.TONE_PROP_BEEP2, 250)

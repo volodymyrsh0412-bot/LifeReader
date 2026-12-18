@@ -97,6 +97,15 @@ object TraversalTreeCache {
   private var lastPivotTop = Int.MIN_VALUE
   private var lastPivotWindowId = NO_WINDOW_ID
 
+  /** Nika: the keyboard changes its panels (the clipboard, for example) without telling the window, so its order is never saved. */
+  private fun isKeyboardWindow(node: AccessibilityNodeInfoCompat): Boolean {
+    return try {
+      node.window?.type == androidx.core.view.accessibility.AccessibilityWindowInfoCompat.TYPE_INPUT_METHOD
+    } catch (e: Exception) {
+      false
+    }
+  }
+
   /** Returns the saved order of [root] if it has one and it contains [pivot]. */
   @JvmStatic
   fun get(
@@ -104,6 +113,9 @@ object TraversalTreeCache {
     pivot: AccessibilityNodeInfoCompat,
   ): OrderedTraversalStrategy? {
     rememberPivot(pivot)
+    if (isKeyboardWindow(pivot)) {
+      return null
+    }
     if (
       firstIgnoredChangeTime != 0L &&
         SystemClock.uptimeMillis() - firstIgnoredChangeTime > MAX_AGE_AFTER_TEXT_CHANGE_MS

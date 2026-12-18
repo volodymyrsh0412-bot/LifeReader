@@ -2653,6 +2653,9 @@ public class FocusProcessorForLogicalNavigation {
       return false;
     }
 
+    if (NikaScrollGuard.blocked(pivot, navigationAction.searchDirection)) {
+      return false;
+    }
     return autoScroll(scrollableNodeInfo, pivot, navigationAction, eventId);
   }
 

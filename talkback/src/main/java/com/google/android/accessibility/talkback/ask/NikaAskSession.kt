@@ -622,7 +622,10 @@ object NikaAskSession {
     }
   }
 
-  private fun ok(message: String): JSONObject = JSONObject().put("result", message)
+  private fun ok(message: String): JSONObject =
+    JSONObject()
+      .put("result", message)
+      .put("say_it", "Tell the person aloud, in one short sentence, what was done (for example: the torch is on, the screenshot is saved, the photo is saved, the volume is lower). Do not stay silent.")
 
   private fun err(message: String): JSONObject = JSONObject().put("error", message)
 
@@ -924,7 +927,7 @@ object NikaAskSession {
     if (app != null) {
       restoreAudio(app)
       if (wasActive) {
-        NikaAskBeep.play(2)
+        NikaAskBeep.play(4)
         log("the conversation ended")
       }
       NikaAskService.stopIfIdle(app)
