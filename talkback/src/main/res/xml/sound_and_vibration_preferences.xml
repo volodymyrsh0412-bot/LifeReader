@@ -73,4 +73,9 @@
       android:key="nika_finger_volume"
       android:summary="@string/nika_finger_volume_summary"
       android:title="@string/nika_finger_volume_title" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+      android:fragment="com.google.android.accessibility.talkback.preference.base.AudioDevicesFragment"
+      android:key="pref_nika_audio"
+      android:summary="@string/nika_v186_audio_summary"
+      android:title="@string/nika_v186_audio_title" />
 </PreferenceScreen>

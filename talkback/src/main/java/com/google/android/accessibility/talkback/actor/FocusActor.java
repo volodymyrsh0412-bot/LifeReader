@@ -180,6 +180,10 @@ public class FocusActor implements UserInputEventListener {
     if (currentFocus != null && pipeline != null && FocusFeedbackMapper.touchStopsSpeech()) {
       pipeline.returnFeedback(eventId, Feedback.part().setInterruptGentle(true));
     }
+    if (currentFocus != null
+        && com.google.android.accessibility.talkback.ask.NikaAskText.doubleTap(service, currentFocus.unwrap())) {
+      return true;
+    }
     return clickNode(currentFocus, eventId, /* touchIfDirect= */ true);
   }
 

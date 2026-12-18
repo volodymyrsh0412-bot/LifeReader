@@ -1175,6 +1175,7 @@ public class TalkBackService extends AccessibilityServiceCompat
 
   @Override
   public void onAccessibilityEvent(AccessibilityEvent event) {
+    if (event != null && event.getEventType() == AccessibilityEvent.TYPE_TOUCH_INTERACTION_START) { com.google.android.accessibility.talkback.ask.NikaAskSession.hush(); }
     com.google.android.accessibility.talkback.nikafocus.NikaSelectionSpeak.onEvent(this, event);
     if (com.google.android.accessibility.talkback.macros.NikaUnlock.ready(this)) { com.google.android.accessibility.talkback.nikafocus.NikaExtras.onCopyEvent(this, event); }
     com.google.android.accessibility.talkback.nikafocus.NikaStickyHeader.onEvent(event);
@@ -1432,6 +1433,7 @@ public class TalkBackService extends AccessibilityServiceCompat
    */
   @Override
   protected final boolean onKeyEvent(KeyEvent keyEvent) {
+    if (keyEvent.getAction() == KeyEvent.ACTION_DOWN && (keyEvent.getKeyCode() == KeyEvent.KEYCODE_VOLUME_UP || keyEvent.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN)) { com.google.android.accessibility.talkback.ask.NikaAskSession.hush(); }
     if (screenOnSpeechSuppression != null) {
       screenOnSpeechSuppression.onKeyEvent(keyEvent);
     }
@@ -2080,6 +2082,8 @@ public class TalkBackService extends AccessibilityServiceCompat
     primesController.startTimer(TimerAction.START_UP);
 
     SharedPreferencesUtils.migrateSharedPreferences(this);
+    com.google.android.accessibility.talkback.ask.NikaPrefsKeep.start(this);
+    com.google.android.accessibility.talkback.ask.NikaBoot.run(this);
     prefs = SharedPreferencesUtils.getSharedPreferences(this);
 
     if (FeatureFlagReader.usePeriodAsSeparator(getBaseContext())) {

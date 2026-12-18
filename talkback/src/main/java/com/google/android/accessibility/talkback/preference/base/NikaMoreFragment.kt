@@ -20,7 +20,7 @@ import com.google.android.accessibility.talkback.R
 
 /** Nika: the submenu with the settings that are used rarely (they are not in the main menu). */
 class NikaMoreFragment : NikaKeysBaseFragment(R.xml.nika_more_preferences) {
-  override val collapseSections: Boolean = false
+  override val collapseSections: Boolean = true
 
   override fun getTitle(): CharSequence = getText(R.string.nika_more_title)
 }

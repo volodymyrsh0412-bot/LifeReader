@@ -680,6 +680,11 @@
         android:summary="@string/nika_gv_app_menu_summary"
         android:title="@string/nika_gv_app_title" />
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+        android:fragment="com.google.android.accessibility.talkback.preference.base.NikaAskFragment"
+        android:key="pref_nika_ask"
+        android:summary="@string/nika_ask_menu_summary"
+        android:title="@string/nika_ask_title" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:fragment="com.google.android.accessibility.talkback.preference.base.ReadNotifsFragment"
         android:key="pref_nika_read_notifs"
         android:summary="@string/nika_nr_menu_summary"

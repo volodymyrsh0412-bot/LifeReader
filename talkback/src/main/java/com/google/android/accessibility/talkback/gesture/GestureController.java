@@ -340,6 +340,8 @@ public class GestureController {
       result = com.google.android.accessibility.talkback.translate.NikaTranslatorActions.perform(service, action);
     } else if (com.google.android.accessibility.talkback.clock.NikaClockActions.isAction(action)) {
       result = com.google.android.accessibility.talkback.clock.NikaClockActions.perform(service, action);
+    } else if (com.google.android.accessibility.talkback.ask.NikaAskActions.isAction(action)) {
+      result = com.google.android.accessibility.talkback.ask.NikaAskActions.perform(service, action);
     } else if (NavigationGestureActions.isAction(action)) {
       result =
           NavigationGestureActions.perform(

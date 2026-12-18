@@ -88,6 +88,10 @@
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:key="@string/pref_physical_keyboard_key"
         android:title="@string/title_pref_physical_keyboard" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="true"
+        android:key="nika_text_edge_dtap"
+        android:title="@string/nika_tx_set_edge" />
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:key="@string/pref_brailleime_key"
         android:title="@string/title_pref_brailleime">
@@ -154,16 +158,29 @@
         android:fragment="com.google.android.accessibility.talkback.backup.BackupRestoreFragment"
         android:key="@string/pref_backup_restore_key"
         android:title="@string/settings_backup_title" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+        android:fragment="com.google.android.accessibility.talkback.preference.base.HelpFeedbackFragment"
+        android:key="pref_nika_help_feedback"
+        android:summary="@string/nika_hf_summary"
+        android:title="@string/nika_hf_title" />
+  </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
+      android:key="nika_group_updates"
+      android:title="@string/nika_grp_updates">
+    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+        android:fragment="com.google.android.accessibility.talkback.preference.base.UpdatesFragment"
+        android:key="pref_nika_updates"
+        android:summary="@string/nika_up_summary"
+        android:title="@string/nika_up_title" />
     <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
         android:defaultValue="false"
         android:key="nika_v189_auto_install"
         android:summary="@string/nika_v189_autoinstall_summary"
         android:title="@string/nika_v189_autoinstall_title" />
-    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
-        android:defaultValue="false"
-        android:key="nika_nvr_on"
-        android:summary="@string/nika_nvr_summary"
-        android:title="@string/nika_nvr_title" />
+  </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory
+      android:key="nika_group_remote"
+      android:title="@string/nika_grp_remote">
     <ListPreference
         android:defaultValue="slave"
         android:entries="@array/nika_nvr_modes"
@@ -172,6 +189,11 @@
         android:dialogTitle="@string/nika_nvr_mode_title"
         android:summary="%s"
         android:title="@string/nika_nvr_mode_title" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+        android:defaultValue="false"
+        android:key="nika_nvr_on"
+        android:summary="@string/nika_nvr_summary"
+        android:title="@string/nika_nvr_title" />
     <EditTextPreference
         android:defaultValue=""
         android:key="nika_nvr_host"
@@ -189,15 +211,5 @@
         android:key="nika_nvr_key"
         android:dialogTitle="@string/nika_nvr_key_title"
         android:title="@string/nika_nvr_key_title" />
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:fragment="com.google.android.accessibility.talkback.preference.base.HelpFeedbackFragment"
-        android:key="pref_nika_help_feedback"
-        android:summary="@string/nika_hf_summary"
-        android:title="@string/nika_hf_title" />
-    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-        android:fragment="com.google.android.accessibility.talkback.preference.base.UpdatesFragment"
-        android:key="pref_nika_updates"
-        android:summary="@string/nika_up_summary"
-        android:title="@string/nika_up_title" />
   </com.google.android.accessibility.material.preference.AccessibilitySuitePreferenceCategory>
 </PreferenceScreen>

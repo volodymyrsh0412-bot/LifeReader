@@ -71,7 +71,7 @@ object GeminiApiKeyPreference {
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
         isSingleLine = true
         setHint(R.string.gemini_api_key_hint)
-        setText(GeminiApiKey.userKey(prefs))
+        setText(GeminiApiKey.userKeyRaw(prefs))
         // Android offers Paste only for a field with input focus.
         post { requestFocus() }
       }

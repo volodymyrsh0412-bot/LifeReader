@@ -223,8 +223,48 @@ public class SharedPreferencesUtils {
   public static void migrateSharedPreferences(Context context) {
     if (BuildVersionUtils.isAtLeastN()) {
       Context deContext = ContextCompat.createDeviceProtectedStorageContext(context);
-      deContext.moveSharedPreferencesFrom(
-          context, PreferenceManager.getDefaultSharedPreferencesName(context));
+      nikaMergeUserStorage(context, deContext);
+    }
+  }
+
+  /** Nika: adds to the device storage what is missing there from the file of the user storage, and never replaces the settings with it. */
+  private static void nikaMergeUserStorage(Context context, Context deContext) {
+    try {
+      String name = PreferenceManager.getDefaultSharedPreferencesName(context);
+      SharedPreferences from = context.getSharedPreferences(name, Context.MODE_PRIVATE);
+      java.util.Map<String, ?> all = from.getAll();
+      if (!all.isEmpty()) {
+        SharedPreferences to = deContext.getSharedPreferences(name, Context.MODE_PRIVATE);
+        SharedPreferences.Editor ed = to.edit();
+        for (java.util.Map.Entry<String, ?> e : all.entrySet()) {
+          String k = e.getKey();
+          Object v = e.getValue();
+          if (to.contains(k)) {
+            continue;
+          }
+          if (v instanceof Boolean) {
+            ed.putBoolean(k, (Boolean) v);
+          } else if (v instanceof Integer) {
+            ed.putInt(k, (Integer) v);
+          } else if (v instanceof Long) {
+            ed.putLong(k, (Long) v);
+          } else if (v instanceof Float) {
+            ed.putFloat(k, (Float) v);
+          } else if (v instanceof String) {
+            ed.putString(k, (String) v);
+          } else if (v instanceof java.util.Set) {
+            java.util.Set<String> set = new java.util.HashSet<>();
+            for (Object o : (java.util.Set<?>) v) {
+              set.add(String.valueOf(o));
+            }
+            ed.putStringSet(k, set);
+          }
+        }
+        ed.commit();
+      }
+      context.deleteSharedPreferences(name);
+    } catch (RuntimeException e) {
+      // skip
     }
   }
 

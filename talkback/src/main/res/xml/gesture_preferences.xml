@@ -48,11 +48,6 @@
       android:summary="%s"
       android:entries="@array/nika_v186_order_entries"
       android:entryValues="@array/nika_v186_order_values" />
-  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
-      android:fragment="com.google.android.accessibility.talkback.preference.base.AudioDevicesFragment"
-      android:key="pref_nika_audio"
-      android:summary="@string/nika_v186_audio_summary"
-      android:title="@string/nika_v186_audio_title" />
   <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
       android:defaultValue="true"
       android:key="nika_launcher_fling"

@@ -183,6 +183,7 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
     addActionItemsToList(builder, createNikaMovedCategory(R.string.nika_v168_cat_edit, com.google.android.accessibility.talkback.macros.NikaCatMove.EDIT));
     addActionItemsToList(builder, createNikaMovedCategory(R.string.nika_v168_cat_voice, com.google.android.accessibility.talkback.macros.NikaCatMove.VOICE));
     addActionItemsToList(builder, createNikaClockCategory());
+    addActionItemsToList(builder, createNikaAskCategory());
     addActionItemsToList(builder, createNikaMacroCategory());
     addActionItemsToList(builder, createNikaVoiceCmdCategory());
     addActionItemsToList(builder, createNikaCallCategory());
@@ -328,6 +329,18 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
         continue;
       }
       builder.add(new ActionItem(resources.getString(fixed.getLabelRes()), fixed.getValue(), TYPE_ACTION_ITEM));
+    }
+    return builder.build();
+  }
+
+  private ImmutableList<ActionItem> createNikaAskCategory() {
+    ImmutableList.Builder<ActionItem> builder =
+        createActionListBuilder(R.string.nika_ask_category, 0, 0);
+    Resources resources = getContext().getResources();
+    for (com.google.android.accessibility.talkback.ask.NikaAskActions.Action action : com.google.android.accessibility.talkback.ask.NikaAskActions.PICKER) {
+      builder.add(
+          new ActionItem(
+              resources.getString(action.getLabelRes()), action.getValue(), TYPE_ACTION_ITEM));
     }
     return builder.build();
   }

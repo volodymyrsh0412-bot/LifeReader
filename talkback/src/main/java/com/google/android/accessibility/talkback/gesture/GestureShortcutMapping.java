@@ -1183,6 +1183,10 @@ public class GestureShortcutMapping implements GestureShortcutProvider {
         return context.getString(action.actionNameResId);
       }
     }
+    @Nullable String askLabel = com.google.android.accessibility.talkback.ask.NikaAskActions.label(context, actionKeyString);
+    if (askLabel != null) {
+      return askLabel;
+    }
     @Nullable String clockLabel = com.google.android.accessibility.talkback.clock.NikaClockActions.label(context, actionKeyString);
     if (clockLabel != null) {
       return clockLabel;
