@@ -201,6 +201,15 @@
                 <action android:name="ua.nika.app.action.TR_STATUS" />
             </intent-filter>
         </receiver>
+        <!-- Nika 817: a GPT-Live conversation. -->
+        <activity
+            android:name="com.google.android.accessibility.talkback.ask.NikaGptActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:theme="@android:style/Theme.DeviceDefault" />
         <uses-native-library android:name="libvndksupport.so" android:required="false" />
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
 

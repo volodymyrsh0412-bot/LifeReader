@@ -65,8 +65,17 @@ object NikaAskActions {
     val app: Context = service.applicationContext ?: service
     NikaAskSession.attach(app)
     when (value) {
-      "nika_ask_live" -> if (NikaAskSession.active) NikaAskSession.endLive() else NikaAskActivity.launch(app, "live")
-      "nika_ask_voice" -> if (NikaAskSession.active) NikaAskSession.endLive() else NikaAskActivity.launch(app, "voice")
+      // Nika 817: when GPT-Live is chosen in the settings, the conversation goes to it.
+      "nika_ask_live" ->
+        if (NikaGptActivity.endIfActive()) Unit
+        else if (NikaAskSession.active) NikaAskSession.endLive()
+        else if (NikaGptSettings.gpt(app)) NikaGptActivity.launch(app, "camera")
+        else NikaAskActivity.launch(app, "live")
+      "nika_ask_voice" ->
+        if (NikaGptActivity.endIfActive()) Unit
+        else if (NikaAskSession.active) NikaAskSession.endLive()
+        else if (NikaGptSettings.gpt(app)) NikaGptActivity.launch(app, "voice")
+        else NikaAskActivity.launch(app, "voice")
       "nika_ask_screen_live" -> if (NikaAskSession.active) NikaAskSession.endLive() else NikaAskActivity.launch(app, "screen_live")
       "nika_ask_screen_once" -> NikaAskOnce.runAsync { NikaAskOnce.screenOnce(app) }
       "nika_ask_camera_once" -> NikaAskActivity.launch(app, "camera_once")
@@ -109,6 +118,7 @@ object NikaAskActions {
         }
       "nika_ask_gem_live" -> NikaAskFallback.openGemini(app, "none")
       "nika_ask_stop" -> {
+        NikaGptActivity.endIfActive()
         NikaAskFallback.Phrases.stop()
         NikaAskOnce.watchScreen(app, false)
         NikaAskSession.stopAll()

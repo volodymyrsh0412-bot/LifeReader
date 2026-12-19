@@ -31,6 +31,8 @@ import com.google.android.accessibility.talkback.ask.NikaAskPeople
 import com.google.android.accessibility.talkback.ask.NikaAskPhone
 import com.google.android.accessibility.talkback.ask.NikaAskPrompts
 import com.google.android.accessibility.talkback.ask.NikaAskSettings
+import com.google.android.accessibility.talkback.ask.NikaGptSettings
+import com.google.android.accessibility.talkback.ask.NikaKeys
 import com.google.android.accessibility.talkback.ask.NikaVoiceSample
 import com.google.android.accessibility.talkback.actor.gemini.GeminiApiKey
 import com.google.android.accessibility.utils.SharedPreferencesUtils
@@ -57,6 +59,66 @@ class NikaAskFragment : TalkbackBaseFragment() {
     val screen = preferenceManager.createPreferenceScreen(context)
     val prefs = NikaAskSettings.prefs(context)
     val more = ArrayList<Preference>()
+
+    // Nika 817: who talks in the conversation: Gemini (free key) or OpenAI GPT-Live (paid, live video).
+    val providers =
+      listOf(
+        Option("gemini", getString(R.string.nika_gpt_prov_gemini)),
+        Option("gpt", getString(R.string.nika_gpt_prov_gpt)),
+      )
+    screen.addPreference(choiceItem(context, R.string.nika_gpt_set_provider, NikaGptSettings.P_PROVIDER, providers, if (NikaGptSettings.gpt(context)) "gpt" else "gemini"))
+    if (NikaGptSettings.gpt(context)) {
+      val n = NikaKeys.count(NikaGptSettings.keysRaw(context))
+      screen.addPreference(
+        item(context, R.string.nika_gpt_set_keys, if (n == 0) getString(R.string.nika_ask_key_none) else getString(R.string.nika_gpt_keys_count, n)) {
+          textDialog(R.string.nika_gpt_set_keys, NikaGptSettings.keysRaw(context), false, R.string.nika_keys_hint) {
+            NikaAskSettings.prefs(context).edit().putString(NikaGptSettings.P_KEYS, it).apply()
+          }
+        }
+      )
+      screen.addPreference(
+        item(context, R.string.nika_gpt_get_key, "platform.openai.com/api-keys") {
+          NikaAskPhone.launch(context.applicationContext, android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(NikaGptSettings.KEY_PAGE)))
+        }
+      )
+      screen.addPreference(
+        item(context, R.string.nika_gpt_billing, getString(R.string.nika_gpt_billing_summary)) {
+          NikaAskPhone.launch(context.applicationContext, android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(NikaGptSettings.BILLING_PAGE)))
+        }
+      )
+      val gptVoices = listOf(Option("", getString(R.string.nika_gpt_voice_default))) + NikaGptSettings.VOICES.map { Option(it, it) }
+      screen.addPreference(choiceItem(context, R.string.nika_gpt_set_voice, NikaGptSettings.P_VOICE, gptVoices, NikaGptSettings.voice(context)))
+      val cams =
+        listOf(
+          Option("back", getString(R.string.nika_gpt_cam_back_opt)),
+          Option("front", getString(R.string.nika_gpt_cam_front_opt)),
+          Option("off", getString(R.string.nika_gpt_cam_off_opt)),
+        )
+      more.add(choiceItem(context, R.string.nika_gpt_set_camera, NikaGptSettings.P_CAMERA, cams, NikaGptSettings.camera(context)))
+      val sizes =
+        listOf(
+          Option("640x480", getString(R.string.nika_gpt_size_small)),
+          Option("1280x720", getString(R.string.nika_gpt_size_mid)),
+          Option("1920x1080", getString(R.string.nika_gpt_size_big)),
+        )
+      more.add(choiceItem(context, R.string.nika_gpt_set_size, NikaGptSettings.P_VIDEO, sizes, NikaGptSettings.video(context)))
+      val fps = listOf(5, 10, 15, 30).map { Option(it.toString(), it.toString()) }
+      more.add(choiceItem(context, R.string.nika_gpt_set_fps, NikaGptSettings.P_FPS, fps, NikaGptSettings.fps(context).toString()))
+      val eager =
+        listOf(
+          Option("low", getString(R.string.nika_gpt_eager_low)),
+          Option("medium", getString(R.string.nika_gpt_eager_mid)),
+          Option("high", getString(R.string.nika_gpt_eager_high)),
+        )
+      more.add(choiceItem(context, R.string.nika_gpt_set_eager, NikaGptSettings.P_EAGER, eager, NikaGptSettings.eagerness(context)))
+      more.add(
+        item(context, R.string.nika_gpt_set_model, NikaGptSettings.model(context)) {
+          textDialog(R.string.nika_gpt_set_model, NikaGptSettings.model(context), false) {
+            NikaAskSettings.prefs(context).edit().putString(NikaGptSettings.P_MODEL, it).apply()
+          }
+        }
+      )
+    }
 
     screen.addPreference(
       item(context, R.string.nika_ask_set_key, if (GeminiApiKey.userKey(prefs).isNotEmpty() || NikaAskSettings.apiKey(context).isNotEmpty()) getString(R.string.nika_ask_key_set) else getString(R.string.nika_ask_key_none)) {

@@ -138,6 +138,30 @@ object NikaAskPrompts {
     return sb.toString()
   }
 
+  /** Nika 817: the persona for GPT-Live (live video of the camera, no tools of the phone). */
+  @JvmStatic
+  fun gptSystem(context: Context): String {
+    val sb = StringBuilder(BASE.substringBefore("\n\nІнструменти телефону").replace("Gemini чи Google", "Gemini, Google, GPT чи OpenAI"))
+    sb.append(
+      "\n\nЩо ти бачиш зараз. Ти чуєш людину і, коли камера ввімкнена, бачиш живе відео з камери її телефона. " +
+        "Коли в кадрі з'являється щось важливе для людини або обстановка помітно змінюється, коротко скажи про це сама. " +
+        "Інструментів телефону (дзвінки, ліхтарик, знімки) у цій розмові немає: якщо людина про них просить, скажи, що для цього є звичайна розмова «Спитай Ніку» з Gemini."
+    )
+    val name = NikaAskSettings.personName(context)
+    val form = NikaAskPeople.addressForm(context)
+    sb.append("\n\nЗвертання. Звертайся до людини на «ви», ввічливо.")
+    when (form) {
+      "male" -> sb.append(" Це чоловік: говори про нього й до нього в чоловічому роді.")
+      "female" -> sb.append(" Це жінка: говори про неї й до неї в жіночому роді.")
+      else -> sb.append(" Рід людини невідомий: говори нейтрально («ви просите», «вам потрібно»).")
+    }
+    if (name.isNotEmpty()) sb.append(" Людину звати ").append(name).append(".")
+    sb.append("\n\nПоточний час на телефоні: ").append(java.time.LocalDateTime.now().withNano(0).toString().replace('T', ' ')).append(".")
+    val extra = NikaAskSettings.extra(context)
+    if (extra.isNotEmpty()) sb.append("\n\nДодаткові побажання людини: ").append(extra)
+    return sb.toString()
+  }
+
   /** The same persona for the short answers (one question, no conversation). */
   @JvmStatic
   fun shortSystem(context: Context): String =
