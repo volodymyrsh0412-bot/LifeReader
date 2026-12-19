@@ -61,4 +61,37 @@ object LiftToActivate {
     }
     return viewId.substringAfter(":id/", missingDelimiterValue = "") in NAVIGATION_BAR_BUTTON_IDS
   }
+
+  // Nika 818: words that the makers of phones (OnePlus, Samsung, Xiaomi) put into the ids of the navigation buttons.
+  private val NAVIGATION_BAR_WORDS = listOf("back", "home", "recent", "overview", "menu_container")
+  private val loggedIds = HashSet<String>()
+
+  /**
+   * Nika 818: a button of the navigation bar on any phone. The standard ids, the ids with the same words
+   * ("back_button", "nav_home"), or a clickable element of the window of the navigation bar. An unknown button of the
+   * system goes into the diary once, so it can be added.
+   */
+  @JvmStatic
+  fun isNavigationBarNode(node: androidx.core.view.accessibility.AccessibilityNodeInfoCompat?): Boolean {
+    if (node == null || node.packageName?.toString() != SYSTEM_UI_PACKAGE) return false
+    val id = node.viewIdResourceName
+    if (isNavigationBarButton(node.packageName, id)) return true
+    val name = id?.substringAfter(":id/", missingDelimiterValue = "")?.lowercase().orEmpty()
+    if (name.isNotEmpty() && node.isClickable && !name.contains("background") && NAVIGATION_BAR_WORDS.any { name.contains(it) }) return true
+    val title =
+      try {
+        node.window?.title?.toString()?.lowercase().orEmpty()
+      } catch (e: RuntimeException) {
+        ""
+      }
+    if (title.contains("navigation") && node.isClickable) return true
+    val key = name + "|" + title
+    if (loggedIds.size < 50 && loggedIds.add(key)) {
+      com.google.android.accessibility.utils.NikaDiag.log(
+        "lift",
+        "not a navigation button: id=" + (id ?: "none") + ", window=" + title + ", text=" + (node.contentDescription ?: node.text ?: ""),
+      )
+    }
+    return false
+  }
 }

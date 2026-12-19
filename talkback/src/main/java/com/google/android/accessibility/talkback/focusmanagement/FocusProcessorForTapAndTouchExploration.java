@@ -363,8 +363,7 @@ public class FocusProcessorForTapAndTouchExploration {
     return LiftToActivate.shouldActivate(
         mode,
         mode == LiftToActivateMode.NAVIGATION_BAR
-            && LiftToActivate.isNavigationBarButton(
-                node.getPackageName(), node.getViewIdResourceName()));
+            && LiftToActivate.isNavigationBarNode(node));
   }
 
   /** @return {@code true} if the role of node support lift-to-type functionality. */
