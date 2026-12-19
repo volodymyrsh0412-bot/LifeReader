@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_mm_add_sub">Додати підменю</string>
+    <string name="nika_mm_back">Назад</string>
+    <string name="nika_mm_open">Відкрити</string>
+    <string name="nika_mm_sub_label" formatted="true">Підменю: %1$s (%2$d)</string>
+</resources>

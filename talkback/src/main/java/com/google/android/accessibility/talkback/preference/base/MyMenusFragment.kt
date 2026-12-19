@@ -65,14 +65,14 @@ class MyMenusFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
     group.addPreference(
       plain(ctx, getString(R.string.nika_mm_add), getString(R.string.nika_mm_summary)) {
         askName(getString(R.string.nika_mm_add), "") { name ->
-          val all = NikaMyMenus.load(ctx)
+          val all = NikaMyMenus.loadAll(ctx)
           all.add(NikaMyMenus.Menu(NikaMyMenus.newId(), name))
           NikaMyMenus.save(ctx, all)
           rebuild()
         }
       }
     )
-    val menus = NikaMyMenus.load(ctx)
+    val menus = NikaMyMenus.loadAll(ctx).filter { it.parent == null }
     if (menus.isEmpty()) {
       val none = Preference(ctx)
       none.title = getString(R.string.nika_mm_none)
@@ -80,16 +80,9 @@ class MyMenusFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
       none.isPersistent = false
       group.addPreference(none)
     }
+    // Version 815: only the names of the menus are here; the actions and the submenus of a menu are on its own page.
     for (m in menus) {
-      group.addPreference(plain(ctx, m.name, getString(R.string.nika_mm_count, m.items.size)) { chooseWhat(m.id) })
-      // Version 177: the actions of the menu are visible right here; touch one to move it up, down or remove it.
-      for ((n, v) in m.items.withIndex()) {
-        group.addPreference(
-          plain(ctx, "    " + (n + 1) + ". " + NikaMyMenus.itemLabel(ctx, v), getString(R.string.nika_mm_up) + " / " + getString(R.string.nika_mm_down) + " / " + getString(R.string.nika_mm_remove)) {
-            changeAction(m.id, n)
-          }
-        )
-      }
+      group.addPreference(plain(ctx, m.name, getString(R.string.nika_mm_count, m.items.size)) { openPage(m.id) })
     }
   }
 
@@ -109,53 +102,104 @@ class MyMenusFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
       .show()
   }
 
-  /** What to do with a menu. */
-  private fun chooseWhat(id: String) {
+  /** The names of the menus from the first level to this one, like "Scripts / Editing". */
+  private fun pathOf(all: List<NikaMyMenus.Menu>, menu: NikaMyMenus.Menu): String {
+    val names = ArrayList<String>()
+    var m: NikaMyMenus.Menu? = menu
+    var guard = 0
+    while (m != null && guard < 20) {
+      names.add(0, m.name)
+      val parent = m.parent
+      m = if (parent == null) null else all.firstOrNull { it.id == parent }
+      guard++
+    }
+    return names.joinToString(" / ")
+  }
+
+  /**
+   * Version 815: the page of a menu: add an action, add a submenu, then its actions and submenus (touch one to open it, move
+   * it or remove it), then rename and delete. A submenu has the same page, and "Back" goes to the menu it is in.
+   */
+  private fun openPage(id: String) {
     val act = activity ?: return
-    val labels =
-      arrayOf<CharSequence>(
-        getString(R.string.nika_mm_add_action),
-        getString(R.string.nika_mm_list_actions),
-        getString(R.string.nika_mm_rename),
-        getString(R.string.nika_mm_delete),
+    val all = NikaMyMenus.loadAll(act)
+    val menu = all.firstOrNull { it.id == id } ?: return
+    val canAddSub = NikaMyMenus.depth(all, menu) < NikaMyMenus.MAX_DEPTH
+    val labels = ArrayList<CharSequence>()
+    val kinds = ArrayList<Int>() // 0 add action, 1 add submenu, 2 an item, 3 rename, 4 delete
+    val indexes = ArrayList<Int>()
+    labels.add(getString(R.string.nika_mm_add_action)); kinds.add(0); indexes.add(-1)
+    if (canAddSub) {
+      labels.add(getString(R.string.nika_mm_add_sub)); kinds.add(1); indexes.add(-1)
+    }
+    for ((n, v) in menu.items.withIndex()) {
+      val sub = if (NikaMyMenus.isAction(v)) all.firstOrNull { it.id == v.removePrefix(NikaMyMenus.PREFIX) } else null
+      labels.add(
+        if (sub != null) getString(R.string.nika_mm_sub_label, sub.name, sub.items.size)
+        else NikaMyMenus.itemLabel(act, v)
       )
+      kinds.add(2)
+      indexes.add(n)
+    }
+    labels.add(getString(R.string.nika_mm_rename)); kinds.add(3); indexes.add(-1)
+    labels.add(getString(R.string.nika_mm_delete)); kinds.add(4); indexes.add(-1)
+    val parent = menu.parent
     AlertDialog.Builder(act)
-      .setTitle(NikaMyMenus.find(act, id)?.name ?: "")
-      .setItems(labels) { _, which ->
-        when (which) {
+      .setTitle(pathOf(all, menu))
+      .setItems(labels.toTypedArray()) { _, which ->
+        when (kinds[which]) {
           0 -> pickAction(id)
-          1 -> listActions(id)
-          2 -> rename(id)
+          1 ->
+            askName(getString(R.string.nika_mm_add_sub), "") { name ->
+              val list = NikaMyMenus.loadAll(act)
+              val owner = list.firstOrNull { it.id == id }
+              if (owner != null) {
+                val sub = NikaMyMenus.Menu(NikaMyMenus.newId(), name)
+                sub.parent = id
+                list.add(sub)
+                owner.items.add(NikaMyMenus.actionOf(sub.id))
+                NikaMyMenus.save(act, list)
+              }
+              rebuild()
+              openPage(id)
+            }
+          2 -> changeAction(id, indexes[which])
+          3 -> rename(id)
           else -> confirmDelete(id)
         }
       }
-      .setNegativeButton(android.R.string.cancel, null)
+      .setNegativeButton(if (parent != null) R.string.nika_mm_back else R.string.nika_mm_done) { _, _ ->
+        if (parent != null) openPage(parent)
+      }
       .show()
   }
 
   private fun rename(id: String) {
     val ctx = context ?: return
-    val all = NikaMyMenus.load(ctx)
+    val all = NikaMyMenus.loadAll(ctx)
     val menu = all.firstOrNull { it.id == id } ?: return
     askName(getString(R.string.nika_mm_rename), menu.name) { name ->
       menu.name = name
       NikaMyMenus.save(ctx, all)
       rebuild()
+      openPage(id)
     }
   }
 
   private fun confirmDelete(id: String) {
     val act = activity ?: return
-    val all = NikaMyMenus.load(act)
+    val all = NikaMyMenus.loadAll(act)
     val menu = all.firstOrNull { it.id == id } ?: return
     AlertDialog.Builder(act)
       .setTitle(getString(R.string.nika_mm_delete) + ": " + menu.name)
       .setPositiveButton(android.R.string.ok) { _, _ ->
-        all.removeAll { it.id == id }
+        val parent = menu.parent
+        NikaMyMenus.deleteTree(all, id)
         NikaMyMenus.save(act, all)
         rebuild()
+        if (parent != null) openPage(parent)
       }
-      .setNegativeButton(android.R.string.cancel, null)
+      .setNegativeButton(android.R.string.cancel) { _, _ -> openPage(id) }
       .show()
   }
 
@@ -222,7 +266,7 @@ class MyMenusFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
       AlertDialog.Builder(act)
         .setTitle(R.string.nika_mm_add_action)
         .setAdapter(adapter, null)
-        .setNegativeButton(R.string.nika_mm_done, null)
+        .setNegativeButton(R.string.nika_mm_done) { _, _ -> openPage(id) }
         .create()
     dialog.show()
     // set after show(): so the window does not close after the touch and the list does not jump to the top
@@ -235,7 +279,7 @@ class MyMenusFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
           adapter.notifyDataSetChanged()
           dialog.listView.announceForAccessibility(headerText(r.group))
         } else {
-          val menus = NikaMyMenus.load(act)
+          val menus = NikaMyMenus.loadAll(act)
           val menu = menus.firstOrNull { it.id == id }
           if (menu != null) {
             if (menu.items.contains(r.value)) {
@@ -253,46 +297,45 @@ class MyMenusFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
     }
   }
 
-  /** The actions of a menu: the one chosen can go up, down or be removed. */
-  private fun listActions(id: String) {
-    val act = activity ?: return
-    val menu = NikaMyMenus.find(act, id) ?: return
-    if (menu.items.isEmpty()) {
-      Toast.makeText(act, R.string.nika_mm_empty, Toast.LENGTH_SHORT).show()
-      return
-    }
-    val labels = menu.items.map { NikaMyMenus.itemLabel(act, it) as CharSequence }.toTypedArray()
-    AlertDialog.Builder(act)
-      .setTitle(menu.name)
-      .setItems(labels) { _, which -> changeAction(id, which) }
-      .setNegativeButton(R.string.nika_mm_done, null)
-      .show()
-  }
-
   private fun changeAction(id: String, index: Int) {
     val act = activity ?: return
-    val labels =
-      arrayOf<CharSequence>(
-        getString(R.string.nika_mm_up),
-        getString(R.string.nika_mm_down),
-        getString(R.string.nika_mm_remove),
-      )
+    val before = NikaMyMenus.loadAll(act).firstOrNull { it.id == id } ?: return
+    val value = before.items.getOrNull(index) ?: return
+    val isSub = NikaMyMenus.isAction(value)
+    val labels = ArrayList<CharSequence>()
+    if (isSub) labels.add(getString(R.string.nika_mm_open))
+    labels.add(getString(R.string.nika_mm_up))
+    labels.add(getString(R.string.nika_mm_down))
+    labels.add(getString(R.string.nika_mm_remove))
+    val shift = if (isSub) 1 else 0
     AlertDialog.Builder(act)
       .setTitle(R.string.nika_mm_list_actions)
-      .setItems(labels) { _, which ->
-        val all = NikaMyMenus.load(act)
+      .setItems(labels.toTypedArray()) { _, which ->
+        if (isSub && which == 0) {
+          openPage(value.removePrefix(NikaMyMenus.PREFIX))
+          return@setItems
+        }
+        val all = NikaMyMenus.loadAll(act)
         val menu = all.firstOrNull { it.id == id }
         if (menu != null && index in menu.items.indices) {
-          when (which) {
+          when (which - shift) {
             0 -> if (index > 0) java.util.Collections.swap(menu.items, index, index - 1)
             1 -> if (index < menu.items.size - 1) java.util.Collections.swap(menu.items, index, index + 1)
-            else -> menu.items.removeAt(index)
+            else -> {
+              val removed = menu.items.removeAt(index)
+              // a submenu belongs to its menu: it goes away with the item
+              if (NikaMyMenus.isAction(removed)) {
+                val subId = removed.removePrefix(NikaMyMenus.PREFIX)
+                if (all.firstOrNull { it.id == subId }?.parent == id) NikaMyMenus.deleteTree(all, subId)
+              }
+            }
           }
           NikaMyMenus.save(act, all)
           rebuild()
         }
+        openPage(id)
       }
-      .setNegativeButton(android.R.string.cancel, null)
+      .setNegativeButton(android.R.string.cancel) { _, _ -> openPage(id) }
       .show()
   }
 }

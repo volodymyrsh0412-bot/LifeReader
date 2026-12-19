@@ -38,14 +38,28 @@ object NikaMyMenus {
   const val PREF = "nika_my_menus"
 
   /** [items] are the values of the actions of the list of gestures. */
-  class Menu(val id: String, var name: String, val items: MutableList<String> = ArrayList())
+  class Menu(
+    val id: String,
+    var name: String,
+    val items: MutableList<String> = ArrayList(),
+    /** Version 815: the id of the menu this one is a submenu of; null for a menu of the first level. */
+    var parent: String? = null,
+  )
+
+  /** A submenu is an item of its parent menu: the action "nika_menu:id" of the submenu. */
+  const val MAX_DEPTH = 3
 
   private val handler = Handler(Looper.getMainLooper())
 
   private fun prefs(context: Context) = SharedPreferencesUtils.getSharedPreferences(context)
 
+  /** The menus of the first level: they are what the Nika menu and the list of gesture actions show. */
   @JvmStatic
-  fun load(context: Context): MutableList<Menu> {
+  fun load(context: Context): MutableList<Menu> = loadAll(context).filter { it.parent == null }.toMutableList()
+
+  /** All menus, the submenus too. Whoever saves must work with this list, or the submenus are lost. */
+  @JvmStatic
+  fun loadAll(context: Context): MutableList<Menu> {
     val result = ArrayList<Menu>()
     try {
       val raw = prefs(context).getString(PREF, null)
@@ -54,6 +68,8 @@ object NikaMyMenus {
       for (i in 0 until array.length()) {
         val o = array.getJSONObject(i)
         val menu = Menu(o.getString("id"), o.optString("name", ""))
+        val parent = o.optString("parent", "")
+        if (parent.isNotEmpty()) menu.parent = parent
         val items = o.optJSONArray("items") ?: JSONArray()
         for (j in 0 until items.length()) {
           val v = items.optString(j, "")
@@ -61,6 +77,9 @@ object NikaMyMenus {
         }
         result.add(menu)
       }
+      // a submenu whose parent is gone is a menu of the first level again
+      val ids = result.map { it.id }.toSet()
+      for (m in result) if (m.parent != null && m.parent !in ids) m.parent = null
     } catch (e: Exception) {
       // a broken list is shown as what could be read
     }
@@ -74,7 +93,9 @@ object NikaMyMenus {
       for (m in menus) {
         val items = JSONArray()
         for (v in m.items) items.put(v)
-        array.put(JSONObject().put("id", m.id).put("name", m.name).put("items", items))
+        val o = JSONObject().put("id", m.id).put("name", m.name).put("items", items)
+        if (m.parent != null) o.put("parent", m.parent)
+        array.put(o)
       }
       prefs(context).edit().putString(PREF, array.toString()).apply()
     } catch (e: Exception) {
@@ -82,11 +103,37 @@ object NikaMyMenus {
     }
   }
 
+  /** How deep the menu is: 1 for a menu of the first level. */
+  @JvmStatic
+  fun depth(all: List<Menu>, menu: Menu): Int {
+    var n = 1
+    var p = menu.parent
+    while (p != null && n < 20) {
+      n++
+      p = all.firstOrNull { it.id == p }?.parent
+    }
+    return n
+  }
+
+  /** Removes the menu with its submenus, and every item that opens a removed menu. */
+  @JvmStatic
+  fun deleteTree(all: MutableList<Menu>, id: String) {
+    val gone = HashSet<String>()
+    gone.add(id)
+    var grew = true
+    while (grew) {
+      grew = false
+      for (m in all) if (m.parent != null && m.parent in gone && gone.add(m.id)) grew = true
+    }
+    all.removeAll { it.id in gone }
+    for (m in all) m.items.removeAll { isAction(it) && it.removePrefix(PREFIX) in gone }
+  }
+
   @JvmStatic
   fun newId(): String = java.lang.Long.toString(System.currentTimeMillis(), 36) + (0..99).random()
 
   @JvmStatic
-  fun find(context: Context, id: String): Menu? = load(context).firstOrNull { it.id == id }
+  fun find(context: Context, id: String): Menu? = loadAll(context).firstOrNull { it.id == id }
 
   @JvmStatic fun actionOf(id: String): String = PREFIX + id
 
@@ -142,6 +189,7 @@ object NikaMyMenus {
         return
       }
       val values = ArrayList(menu.items)
+      val parentId = menu.parent
       val labels = values.map { itemLabel(service, it) as CharSequence }.toTypedArray()
       val ctx = android.view.ContextThemeWrapper(service, android.R.style.Theme_DeviceDefault_Dialog_Alert)
       val dialog =
@@ -154,6 +202,7 @@ object NikaMyMenus {
               handler.postDelayed(
                 {
                   try {
+                    if (isAction(action)) show(service, action.removePrefix(PREFIX)) else
                     service.performNikaKeyAction(action)
                   } catch (e: RuntimeException) {
                     // skip
@@ -163,7 +212,10 @@ object NikaMyMenus {
               )
             }
           }
-          .setNegativeButton(android.R.string.cancel, null)
+          .setNegativeButton(if (parentId != null) R.string.nika_mm_back else android.R.string.cancel) { _, _ ->
+            // a submenu goes back to the menu it was opened from
+            if (parentId != null) handler.postDelayed({ show(service, parentId) }, 350L)
+          }
           .create()
       dialog.window?.setType(android.view.WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
       handler.postDelayed(

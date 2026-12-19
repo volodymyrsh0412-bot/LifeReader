@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nika_mm_add_sub">Dodaj podmenu</string>
+    <string name="nika_mm_back">Wstecz</string>
+    <string name="nika_mm_open">Otwórz</string>
+    <string name="nika_mm_sub_label" formatted="true">Podmenu: %1$s (%2$d)</string>
+</resources>

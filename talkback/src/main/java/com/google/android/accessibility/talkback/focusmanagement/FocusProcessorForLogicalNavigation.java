@@ -1229,6 +1229,17 @@ public class FocusProcessorForLogicalNavigation {
         TraversalStrategyUtils.getLogicalDirection(
             searchDirection, WindowUtils.isScreenLayoutRTL(service));
 
+    // Nika: a panel of the keyboard with a list (the clipboard) is walked by the place on the screen.
+    if (navigationAction.targetType == NavigationTarget.TARGET_DEFAULT
+        && TraversalStrategyUtils.isLogicalDirection(searchDirection)) {
+      AccessibilityNodeInfoCompat nikaKeyboardTarget =
+          NikaKeyboardOrder.target(
+              service, pivot, logicalDirection == TraversalStrategy.SEARCH_FOCUS_FORWARD);
+      if (nikaKeyboardTarget != null) {
+        return setAccessibilityFocusInternal(nikaKeyboardTarget, navigationAction, eventId);
+      }
+    }
+
     // Asking the window for its root waits for the app on every swipe, so take the root of the
     // saved reading order when that holds the pivot.
     AccessibilityNodeInfoCompat rootNode = TraversalTreeCache.rootFor(pivot);
