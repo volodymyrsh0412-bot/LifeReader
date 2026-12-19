@@ -148,6 +148,9 @@
     <!-- Used to offer to uninstall Backtalk under its old app ID. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
+    <queries>
+        <package android:name="ua.trhelp.translator" />
+    </queries>
     <application android:usesCleartextTraffic="true"
         android:supportsRtl="true">
 
@@ -189,6 +192,15 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- Nika 816: the app Nika Translator asks for a translation with the model on the phone. -->
+        <receiver
+            android:name="com.google.android.accessibility.talkback.nikatr.NikaTrLocalReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="ua.nika.app.action.TR_LOCAL" />
+                <action android:name="ua.nika.app.action.TR_STATUS" />
+            </intent-filter>
+        </receiver>
         <uses-native-library android:name="libvndksupport.so" android:required="false" />
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
 

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nika 816: gestures for the app Nika Translator. -->
+<resources>
+    <string name="nika_trapp_category">Ника Переводчик</string>
+    <string name="nika_trapp_screen">Переводчик: перевод экрана включить или выключить</string>
+    <string name="nika_trapp_live">Переводчик: открыть живой перевод</string>
+    <string name="nika_trapp_other">Переводчик: слушать собеседника</string>
+    <string name="nika_trapp_me">Переводчик: говорю я</string>
+    <string name="nika_trapp_auto">Переводчик: начать или остановить автоматическое прослушивание</string>
+    <string name="nika_trapp_repeat">Переводчик: повторить последний перевод</string>
+    <string name="nika_trapp_close">Переводчик: закрыть живой перевод</string>
+    <string name="nika_trapp_missing">Ника Переводчик не установлен</string>
+    <string name="nika_trapp_old">Обновите Нику Переводчик: эта версия ещё не принимает команд от Ники</string>
+</resources>
