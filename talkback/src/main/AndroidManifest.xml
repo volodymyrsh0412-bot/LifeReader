@@ -210,6 +210,15 @@
             android:taskAffinity=""
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
             android:theme="@android:style/Theme.DeviceDefault" />
+        <!-- Nika 819: Video Translate and the players ask Gemma to translate the sound of a video. -->
+        <receiver
+            android:name="com.google.android.accessibility.talkback.nikatr.NikaAudioReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="ua.nika.app.action.AUDIO_LOCAL" />
+                <action android:name="ua.nika.app.action.AUDIO_STATUS" />
+            </intent-filter>
+        </receiver>
         <uses-native-library android:name="libvndksupport.so" android:required="false" />
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
 

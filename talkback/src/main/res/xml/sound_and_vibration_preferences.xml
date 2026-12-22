@@ -78,4 +78,9 @@
       android:key="pref_nika_audio"
       android:summary="@string/nika_v186_audio_summary"
       android:title="@string/nika_v186_audio_title" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="true"
+      android:key="nika_keep_awake_audio"
+      android:summary="@string/nika_keepaudio_summary"
+      android:title="@string/nika_keepaudio_title" />
 </PreferenceScreen>

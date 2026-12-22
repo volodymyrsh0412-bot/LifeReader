@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nika 820: keep the phone awake while sound plays with the screen off. -->
+<resources>
+    <string name="nika_keepaudio_title">Не даваць тэлефону засынаць, пакуль грае гук</string>
+    <string name="nika_keepaudio_summary">Калі экран выключаны, а праграма чытае ці грае (кніга, плэер), Ніка не дае тэлефону заснуць, каб сістэма яе не спыніла. Праз хвіліну пасля канца гуку тэлефон зноў можа спаць.</string>
+</resources>
