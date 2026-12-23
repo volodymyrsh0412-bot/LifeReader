@@ -175,6 +175,31 @@ public class TouchInteractionMonitor
   private final TalkBackService service;
   // Nika 822: -1 unknown, 0 an app, 1 a window of the system (power menu) for the current touch.
   private int nikaSysTouch = -1;
+  // Nika 824: 1 up, -1 down: the two-finger swipe that Nika makes itself when the fingers are lifted.
+  private int nikaPendingSwipe = 0;
+
+  /** Nika 824: a real two-finger swipe in the middle of the screen (the power menu of OnePlus waits for it). */
+  private void nikaDispatchSwipe(int dir) {
+    try {
+      android.util.DisplayMetrics dm = service.getResources().getDisplayMetrics();
+      float w = dm.widthPixels;
+      float h = dm.heightPixels;
+      float y1 = dir > 0 ? h * 0.65f : h * 0.30f;
+      float y2 = dir > 0 ? h * 0.25f : h * 0.70f;
+      android.accessibilityservice.GestureDescription.Builder b =
+          new android.accessibilityservice.GestureDescription.Builder();
+      for (float x : new float[] {w * 0.40f, w * 0.60f}) {
+        android.graphics.Path p = new android.graphics.Path();
+        p.moveTo(x, y1);
+        p.lineTo(x, y2);
+        b.addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(p, 0, 350));
+      }
+      boolean sent = service.dispatchGesture(b.build(), null, null);
+      com.google.android.accessibility.utils.NikaDiag.log("touch", "power menu: Nika makes a two-finger swipe " + (dir > 0 ? "up" : "down") + ", sent " + sent);
+    } catch (RuntimeException ex) {
+      com.google.android.accessibility.utils.NikaDiag.log("touch", "power menu: the swipe failed: " + ex);
+    }
+  }
   private int nikaTouchSlop = 8;
 
   /** Nika 822: whether two fingers touch a window of the system, where a swipe must go to it at once. */
@@ -669,6 +694,11 @@ public class TouchInteractionMonitor
         || action == ACTION_POINTER_DOWN) {
       abandonEarlySwipe();
     }
+    if (action == MotionEvent.ACTION_UP && nikaPendingSwipe != 0) {
+      final int nikaDir = nikaPendingSwipe;
+      nikaPendingSwipe = 0;
+      new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> nikaDispatchSwipe(nikaDir), 250);
+    }
     if (!gestureStarted) {
       switch (state) {
         case STATE_TOUCH_INTERACTING -> handleMotionEventStateTouchInteracting(event);
@@ -682,6 +712,7 @@ public class TouchInteractionMonitor
     switch (event.getActionMasked()) {
       case ACTION_DOWN -> {
         nikaSysTouch = -1;
+        nikaPendingSwipe = 0;
         if (waitFirstMotionEvent) {
           eventId = Performance.getInstance().onGestureEventReceived(displayId, event);
           waitFirstMotionEvent = false;
@@ -737,9 +768,15 @@ public class TouchInteractionMonitor
                 if (maxMoveDelta < nikaTouchSlop) {
                   return;
                 }
-                // Nika 823: the window of the system gets both fingers, as with TalkBack.
-                requestDelegating("nika-system-window-2-points");
-                break;
+                // Nika 824: the swipe is kept; when the fingers are lifted Nika makes it itself.
+                if (nikaPendingSwipe == 0) {
+                  float nikaDy = 0;
+                  for (int nikaI = 0; nikaI < event.getPointerCount(); ++nikaI) {
+                    nikaDy += event.getY(nikaI) - receivedPointerTracker.getReceivedPointerDownY(event.getPointerId(nikaI));
+                  }
+                  nikaPendingSwipe = nikaDy < 0 ? 1 : -1;
+                }
+                return;
               } else
               if (minMoveDelta < passthroughTotalSlop && !scrollPastSwipeSlop) {
                 return;
