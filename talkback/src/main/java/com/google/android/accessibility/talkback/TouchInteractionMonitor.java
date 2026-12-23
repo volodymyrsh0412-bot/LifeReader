@@ -762,11 +762,6 @@ public class TouchInteractionMonitor
         || action == ACTION_POINTER_DOWN) {
       abandonEarlySwipe();
     }
-    if (action == MotionEvent.ACTION_UP && nikaPendingSwipe != 0) {
-      final int nikaDir = nikaPendingSwipe;
-      nikaPendingSwipe = 0;
-      new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> nikaDispatchSwipe(nikaDir), 250);
-    }
     if (!gestureStarted) {
       switch (state) {
         case STATE_TOUCH_INTERACTING -> handleMotionEventStateTouchInteracting(event);
@@ -832,20 +827,6 @@ public class TouchInteractionMonitor
               }
               boolean scrollPastSwipeSlop =
                   rotationTracker.isScroll() && maxMoveDelta >= passthroughTotalSlop;
-              if (nikaSystemTouch(event)) {
-                if (maxMoveDelta < nikaTouchSlop) {
-                  return;
-                }
-                // Nika 824: the swipe is kept; when the fingers are lifted Nika makes it itself.
-                if (nikaPendingSwipe == 0) {
-                  float nikaDy = 0;
-                  for (int nikaI = 0; nikaI < event.getPointerCount(); ++nikaI) {
-                    nikaDy += event.getY(nikaI) - receivedPointerTracker.getReceivedPointerDownY(event.getPointerId(nikaI));
-                  }
-                  nikaPendingSwipe = nikaDy < 0 ? 1 : -1;
-                }
-                return;
-              } else
               if (minMoveDelta < passthroughTotalSlop && !scrollPastSwipeSlop) {
                 return;
               }
@@ -855,8 +836,14 @@ public class TouchInteractionMonitor
               // a rotation before scrolling or passing the touch to the app.
               return;
             }
-            if (isDraggingGesture(event)) {
+            // Nika 827: in a window of the system (the power menu) two fingers always go as a drag with one finger,
+            // as TalkBack does: the round button of the OnePlus slider moves; two fingers there go to the home screen.
+            boolean nikaSysDrag = nikaSystemTouch(event);
+            if (isDraggingGesture(event) || nikaSysDrag) {
               computeDraggingPointerIdIfNeeded(event);
+              if (nikaSysDrag) {
+                com.google.android.accessibility.utils.NikaDiag.log("touch", "nika827drag: two fingers in a window of the system go as a drag with one finger (" + draggingPointerId + "), as in TalkBack");
+              }
               requestDragging(draggingPointerId, "handleMotionEventStateTouchInteracting");
             } else {
               requestDelegating("handleMotionEventStateTouchInteracting-2-points");
@@ -887,7 +874,7 @@ public class TouchInteractionMonitor
             // do nothing
             break;
           case 2:
-            if (isDraggingGesture(event)) {
+            if (isDraggingGesture(event) || nikaSystemTouch(event)) {
               // Do nothing. The system will continue the drag on its own.
             } else {
               // The two pointers are moving either in different directions or
