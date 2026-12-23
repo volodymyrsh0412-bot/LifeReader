@@ -737,6 +737,9 @@ public class TouchInteractionMonitor
                 if (maxMoveDelta < nikaTouchSlop) {
                   return;
                 }
+                // Nika 823: the window of the system gets both fingers, as with TalkBack.
+                requestDelegating("nika-system-window-2-points");
+                break;
               } else
               if (minMoveDelta < passthroughTotalSlop && !scrollPastSwipeSlop) {
                 return;
