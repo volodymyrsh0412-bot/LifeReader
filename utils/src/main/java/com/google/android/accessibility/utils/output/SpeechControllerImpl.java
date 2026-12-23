@@ -2386,6 +2386,10 @@ public class SpeechControllerImpl implements SpeechController {
     if (useAudioFocus && isAssistantPlaying()) {
       useAudioFocus = false;
     }
+    // Nika 821: with the screen off, while another app plays sound, speak over it without the focus.
+    if (useAudioFocus && com.google.android.accessibility.utils.NikaFocusGuard.skipFocus(mContext, audioManager)) {
+      useAudioFocus = false;
+    }
 
     if (useAudioFocus) {
       LogUtils.v(TAG, "Request Audio Focus.");
@@ -2395,6 +2399,7 @@ public class SpeechControllerImpl implements SpeechController {
         audioManager.requestAudioFocus(
             mAudioFocusListener, DEFAULT_STREAM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
       }
+      com.google.android.accessibility.utils.NikaFocusGuard.taken(audioManager, this::nikaGiveFocusBack);
     }
 
     if (mIsSpeaking) {
@@ -2402,6 +2407,15 @@ public class SpeechControllerImpl implements SpeechController {
     }
 
     mIsSpeaking = true;
+  }
+
+  /** Nika 821: gives the sound focus back (the speech holds it but does not play). */
+  private void nikaGiveFocusBack() {
+    if (BuildVersionUtils.isAtLeastO()) {
+      audioManager.abandonAudioFocusRequest(mAudioFocusRequest);
+    } else {
+      audioManager.abandonAudioFocus(mAudioFocusListener);
+    }
   }
 
   /** Returns whether an app is playing assistant audio, such as Gemini speaking an answer. */
@@ -2450,6 +2464,7 @@ public class SpeechControllerImpl implements SpeechController {
         audioManager.abandonAudioFocus(mAudioFocusListener);
       }
     }
+    com.google.android.accessibility.utils.NikaFocusGuard.released();
 
     mIsSpeaking = false;
   }
