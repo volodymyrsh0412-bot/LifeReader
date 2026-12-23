@@ -251,6 +251,31 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="screen_reader_keep_alive" />
         </service>
+        <!-- Nika 824: the same screen reader under its own name. -->
+        <service
+            android:icon="@drawable/icon"
+            android:name="ua.nika.NikaService"
+            android:exported="true"
+            android:label="Nika 2"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:settingsActivity="com.google.android.accessibility.talkback.preference.TalkBackPreferencesActivity"
+            android:foregroundServiceType="specialUse"
+            android:directBootAware="true">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+
+                <category android:name="android.accessibilityservice.category.FEEDBACK_AUDIBLE" />
+                <category android:name="android.accessibilityservice.category.FEEDBACK_HAPTIC" />
+                <category android:name="android.accessibilityservice.category.FEEDBACK_SPOKEN" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibilityservice" />
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="screen_reader_keep_alive" />
+        </service>
 
         <service
             android:icon="@drawable/icon"

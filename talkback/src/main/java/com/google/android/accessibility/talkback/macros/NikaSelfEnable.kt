@@ -88,7 +88,7 @@ object NikaSelfEnable {
         return false
       }
       // The service in the manifest is com.google.android.marvin.talkback.TalkBackService (not the class of the code).
-      val me = ComponentName(context.packageName, "com.google.android.marvin.talkback.TalkBackService")
+      val me = NikaAutoStart.myComponent(context)
       val alt = ComponentName(context, TalkBackService::class.java)
       val resolver = context.contentResolver
       val current = Settings.Secure.getString(resolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""

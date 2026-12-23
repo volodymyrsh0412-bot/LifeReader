@@ -96,11 +96,43 @@ object NikaAutoStart {
       false
     }
 
+  const val OLD_CLASS = "com.google.android.marvin.talkback.TalkBackService"
+  const val NEW_CLASS = "ua.nika.NikaService"
+  private val SWITCH_MAKERS = setOf("oneplus", "oppo", "realme")
+
+  /** The service of Nika that runs now (Nika 824: the old name or the new one). */
+  @JvmStatic
+  fun myComponent(context: Context): ComponentName {
+    val c =
+      try {
+        state(context).getString("component", OLD_CLASS) ?: OLD_CLASS
+      } catch (e: Throwable) {
+        OLD_CLASS
+      }
+    return ComponentName(context.packageName, c)
+  }
+
   @JvmStatic
   fun start(service: TalkBackService) {
     app = service.applicationContext
     userOff = false
     setWasOn(service.applicationContext, true)
+    val cls = service.javaClass.name
+    try {
+      state(service).edit().putString("component", cls).apply()
+    } catch (e: Throwable) {
+      // skip
+    }
+    if (cls != NEW_CLASS) {
+      val ctx = service.applicationContext
+      val newName = ComponentName(ctx.packageName, NEW_CLASS)
+      if (isListed(ctx, newName)) {
+        log("the new service is on: the old one turns itself off")
+        main.post { try { service.disableSelf() } catch (e: Throwable) { } }
+        return
+      }
+      if (Build.MANUFACTURER.lowercase(Locale.ROOT).trim() in SWITCH_MAKERS) switchToNew(service)
+    }
     watch(service.applicationContext, "the service is on")
     NikaUnlock.run(service) { askOnce(service) }
   }
@@ -157,8 +189,55 @@ object NikaAutoStart {
     for (d in CHECKS_MS) main.postDelayed({ check(context, "check after " + d / 1000 + " s") }, d)
   }
 
-  private fun me(context: Context): ComponentName =
-    ComponentName(context.packageName, "com.google.android.marvin.talkback.TalkBackService")
+  private fun me(context: Context): ComponentName = myComponent(context)
+
+  private fun isListed(context: Context, c: ComponentName): Boolean {
+    val list = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+    return list.split(':').any { it.equals(c.flattenToString(), true) || it.equals(c.flattenToShortString(), true) }
+  }
+
+  /**
+   * Nika 824: on the phones that turn the old service off after a restart, Nika moves to the service with its own name.
+   * With the permission from the cable it does it itself; otherwise it asks once and opens the accessibility settings.
+   */
+  private fun switchToNew(service: TalkBackService) {
+    val ctx = service.applicationContext
+    val oldName = ComponentName(ctx.packageName, OLD_CLASS).flattenToString()
+    val newName = ComponentName(ctx.packageName, NEW_CLASS).flattenToString()
+    if (canWrite(ctx)) {
+      try {
+        val r = ctx.contentResolver
+        for (key in listOf(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, "accessibility_shortcut_target_service", "accessibility_button_targets")) {
+          val v = Settings.Secure.getString(r, key) ?: continue
+          val parts = v.split(':').filter { it.isNotBlank() }
+          if (parts.none { it.equals(oldName, true) || it.equals(ComponentName(ctx.packageName, OLD_CLASS).flattenToShortString(), true) }) continue
+          val nv = parts.map { if (it.equals(oldName, true) || it.equals(ComponentName(ctx.packageName, OLD_CLASS).flattenToShortString(), true)) newName else it }.distinct().joinToString(":")
+          Settings.Secure.putString(r, key, nv)
+        }
+        log("moved to the service with its own name (" + NEW_CLASS + ")")
+      } catch (e: Throwable) {
+        log("cannot move to the new service: $e")
+      }
+      return
+    }
+    val p = service.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    if (p.getBoolean("switch_asked", false)) return
+    p.edit().putBoolean("switch_asked", true).apply()
+    NikaUnlock.run(service) {
+      main.postDelayed(
+        {
+          say(service, text("switch"))
+          try {
+            service.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            log("asked to turn on the new service " + NEW_CLASS)
+          } catch (e: Throwable) {
+            log("cannot open the accessibility settings: $e")
+          }
+        },
+        15_000L,
+      )
+    }
+  }
 
   private fun canWrite(context: Context): Boolean =
     context.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
@@ -171,6 +250,8 @@ object NikaAutoStart {
 
   private fun check(context: Context, why: String) {
     val now = SystemClock.elapsedRealtime()
+    // Nika 824: while moving to the new service, the old one is not put back.
+    if (myComponent(context).className == OLD_CLASS && isListed(context, ComponentName(context.packageName, NEW_CLASS))) return
     val on = listed(context)
     val running = TalkBackService.getInstance() != null
     if (now > watchUntil) {
@@ -288,6 +369,12 @@ object NikaAutoStart {
   private fun text(key: String): String {
     val lang = Locale.getDefault().language
     return when (key) {
+      "switch" ->
+        when (lang) {
+          "uk" -> "Щоб Ніка не вимикалася після перезавантаження, увімкніть службу Nika 2 у спеціальних можливостях і натисніть Дозволити. Стара Ніка вимкнеться сама. Відкриваю спеціальні можливості."
+          "ru" -> "Чтобы Ника не выключалась после перезагрузки, включите службу Nika 2 в специальных возможностях и нажмите Разрешить. Старая Ника выключится сама. Открываю специальные возможности."
+          else -> "So that Nika stays on after a restart, turn on the service Nika 2 in the accessibility settings and tap Allow. The old Nika turns itself off. Opening the accessibility settings."
+        }
       "battery" ->
         when (lang) {
           "uk" -> "Ніка просить дозвіл працювати у фоні без обмежень, щоб книги й плеєри не замовкали при вимкненому екрані. Натисніть Дозволити."

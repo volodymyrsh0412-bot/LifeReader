@@ -1092,7 +1092,9 @@ public class TalkBackService extends AccessibilityServiceCompat
     }
 
     Updater.stopAutomaticChecks();
-    instance = null;
+    if (instance == this) { // nika824-instance: the new service may already run
+      instance = null;
+    }
     // Shutdown and unregister all components.
     shutdownInfrastructure();
     setServiceState(ServiceStateListener.SERVICE_STATE_INACTIVE);
