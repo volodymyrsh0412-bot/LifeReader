@@ -2085,6 +2085,7 @@ public class TalkBackService extends AccessibilityServiceCompat
     com.google.android.accessibility.talkback.ask.NikaPrefsKeep.start(this);
     com.google.android.accessibility.talkback.ask.NikaBoot.run(this);
     com.google.android.accessibility.talkback.nikatr.NikaPlaybackKeeper.start(this);
+    com.google.android.accessibility.talkback.macros.NikaAutoStart.start(this);
     prefs = SharedPreferencesUtils.getSharedPreferences(this);
 
     if (FeatureFlagReader.usePeriodAsSeparator(getBaseContext())) {
@@ -4383,6 +4384,7 @@ public class TalkBackService extends AccessibilityServiceCompat
   public void showDisableTalkBackDialog() {
     disableTalkbackDialog.setOnTalkBackDisableListener(
         () -> {
+          com.google.android.accessibility.talkback.macros.NikaAutoStart.userTurnedOff(this);
           disableSelf();
         });
     disableTalkbackDialog.showDialog();
@@ -4398,6 +4400,7 @@ public class TalkBackService extends AccessibilityServiceCompat
     ipcClientCallback.hasRequestDisableTalkBackFromMistrigger = true;
     analytics.sendMistriggerAndAliveTimeLog(type);
     setTrainingFinished(false);
+    com.google.android.accessibility.talkback.macros.NikaAutoStart.userTurnedOff(this);
     disableSelf();
   }
 

@@ -60,6 +60,7 @@
         tools:remove="android:maxSdkVersion" />
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <!-- Required for calling Service.startForeground after API 28. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -595,5 +596,16 @@
             android:name="com.google.android.accessibility.talkback.macros.NikaSelfEnableJob"
             android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+            <receiver
+            android:name="com.google.android.accessibility.talkback.macros.NikaAutoStartReceiver"
+            android:directBootAware="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

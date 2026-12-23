@@ -173,6 +173,31 @@ public class TouchInteractionMonitor
   private final ReceivedPointerTracker receivedPointerTracker;
   private int draggingPointerId = INVALID_POINTER_ID;
   private final TalkBackService service;
+  // Nika 822: -1 unknown, 0 an app, 1 a window of the system (power menu) for the current touch.
+  private int nikaSysTouch = -1;
+  private int nikaTouchSlop = 8;
+
+  /** Nika 822: whether two fingers touch a window of the system, where a swipe must go to it at once. */
+  private boolean nikaSystemTouch(MotionEvent event) {
+    if (event.getPointerCount() < 2) {
+      return false;
+    }
+    if (nikaSysTouch < 0) {
+      nikaSysTouch = 0;
+      try {
+        android.view.accessibility.AccessibilityNodeInfo root = service.getRootInActiveWindow();
+        CharSequence pkg = root == null ? null : root.getPackageName();
+        if (pkg != null && (pkg.toString().equals("com.android.systemui") || pkg.toString().equals("android")
+            || pkg.toString().endsWith(".systemui"))) {
+          nikaSysTouch = 1;
+          com.google.android.accessibility.utils.NikaDiag.log("touch", "two fingers in a window of the system (" + pkg + "): the swipe goes to it");
+        }
+      } catch (RuntimeException ex) {
+        // skip
+      }
+    }
+    return nikaSysTouch == 1;
+  }
   // How far and how soon, at the speed a swipe has to start at, the finger has to move for a swipe
   // to be performed ahead of the 1 cm at which the swipe starts.
   private static final float EARLY_SWIPE_MM = 5;
@@ -420,6 +445,7 @@ public class TouchInteractionMonitor
     int passthroughSlopMultiplier =
         context.getResources().getInteger(R.integer.config_passthrough_slop_multiplier);
     passthroughTotalSlop = passthroughSlopMultiplier * touchSlop;
+    nikaTouchSlop = touchSlop;
     rotationTracker =
         new TwoFingerRotationTracker(passthroughTotalSlop, touchSlop, this::onRotationStep);
     sharedPreferences = prefs;
@@ -655,6 +681,7 @@ public class TouchInteractionMonitor
   public void handleMotionEventStateTouchInteracting(MotionEvent event) {
     switch (event.getActionMasked()) {
       case ACTION_DOWN -> {
+        nikaSysTouch = -1;
         if (waitFirstMotionEvent) {
           eventId = Performance.getInstance().onGestureEventReceived(displayId, event);
           waitFirstMotionEvent = false;
@@ -706,11 +733,16 @@ public class TouchInteractionMonitor
               }
               boolean scrollPastSwipeSlop =
                   rotationTracker.isScroll() && maxMoveDelta >= passthroughTotalSlop;
+              if (nikaSystemTouch(event)) {
+                if (maxMoveDelta < nikaTouchSlop) {
+                  return;
+                }
+              } else
               if (minMoveDelta < passthroughTotalSlop && !scrollPastSwipeSlop) {
                 return;
               }
             }
-            if (rotationTracker.isPossibleRotation()) {
+            if (rotationTracker.isPossibleRotation() && !nikaSystemTouch(event)) {
               // The fingers are turning around each other. Wait until it is clear whether this is
               // a rotation before scrolling or passing the touch to the app.
               return;
@@ -1242,6 +1274,10 @@ public class TouchInteractionMonitor
    * rotation, so nothing else may handle it.
    */
   private boolean handleRotation(MotionEvent event) {
+    if (nikaSystemTouch(event) && !rotationTracker.isRotating()) {
+      rotationTracker.clear();
+      return false;
+    }
     boolean wasRotating = rotationTracker.isRotating();
     if (!wasRotating
         && (state != STATE_TOUCH_INTERACTING

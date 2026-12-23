@@ -104,6 +104,8 @@ object NikaPlaybackKeeper {
           "screen off: sound " + (if (playing) "plays" else "does not play") +
             " (music active " + am.isMusicActive + ", players: " + (if (players.isEmpty()) "none" else players.joinToString()) +
             "), deep sleep " + idle + ", Nika keeps the phone awake " + (lock?.isHeld == true) +
+            // Nika 822: without the battery without limits the deep sleep does not listen to Nika.
+            ", battery without limits " + pm.isIgnoringBatteryOptimizations(app.packageName) +
             (if (!enabled()) " (switch off)" else ""),
         )
       }
