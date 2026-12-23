@@ -178,26 +178,94 @@ public class TouchInteractionMonitor
   // Nika 824: 1 up, -1 down: the two-finger swipe that Nika makes itself when the fingers are lifted.
   private int nikaPendingSwipe = 0;
 
-  /** Nika 824: a real two-finger swipe in the middle of the screen (the power menu of OnePlus waits for it). */
+  /** Nika 826: the power menu of OnePlus is a slider: Nika drags its round button from the middle of it. */
   private void nikaDispatchSwipe(int dir) {
+    nikaDragKnob(dir, 1);
+  }
+
+  private android.view.accessibility.AccessibilityNodeInfo nikaFind(
+      android.view.accessibility.AccessibilityNodeInfo n, java.util.regex.Pattern re, int depth) {
+    if (n == null || depth > 30) {
+      return null;
+    }
+    CharSequence d = n.getContentDescription();
+    CharSequence t = n.getText();
+    if ((d != null && re.matcher(d).find()) || (t != null && re.matcher(t).find())) {
+      return n;
+    }
+    for (int i = 0; i < n.getChildCount(); i++) {
+      android.view.accessibility.AccessibilityNodeInfo f = nikaFind(n.getChild(i), re, depth + 1);
+      if (f != null) {
+        return f;
+      }
+    }
+    return null;
+  }
+
+  /** Drags the round button up (dir 1, restart) or down (-1, power off) with 1 finger, then with 2 if the menu stays. */
+  private void nikaDragKnob(int dir, int fingers) {
     try {
+      android.view.accessibility.AccessibilityNodeInfo root = service.getRootInActiveWindow();
+      android.view.accessibility.AccessibilityNodeInfo knob =
+          nikaFind(root, java.util.regex.Pattern.compile("(?iu)(двум|двом|two).{0,12}(пальц|finger)"), 0);
+      if (knob == null) {
+        com.google.android.accessibility.utils.NikaDiag.log("touch", "power menu: the round button is not found");
+        return;
+      }
+      android.graphics.Rect k = new android.graphics.Rect();
+      knob.getBoundsInScreen(k);
+      android.view.accessibility.AccessibilityNodeInfo label =
+          nikaFind(root, java.util.regex.Pattern.compile(dir > 0 ? "(?iu)^\\s*(перезап|restart|reboot)" : "(?iu)^\\s*(выкл|вимкн|power off|turn off)"), 0);
       android.util.DisplayMetrics dm = service.getResources().getDisplayMetrics();
-      float w = dm.widthPixels;
-      float h = dm.heightPixels;
-      float y1 = dir > 0 ? h * 0.65f : h * 0.30f;
-      float y2 = dir > 0 ? h * 0.25f : h * 0.70f;
+      float cx = k.exactCenterX();
+      float cy = k.exactCenterY();
+      float ty;
+      if (label != null) {
+        android.graphics.Rect l = new android.graphics.Rect();
+        label.getBoundsInScreen(l);
+        ty = dir > 0 ? l.bottom + (cy - l.bottom) * 0.15f : l.top - (l.top - cy) * 0.15f;
+      } else {
+        ty = cy - dir * dm.heightPixels * 0.25f;
+      }
+      float dx = Math.max(6f, Math.min(25f, k.width() / 5f));
       android.accessibilityservice.GestureDescription.Builder b =
           new android.accessibilityservice.GestureDescription.Builder();
-      for (float x : new float[] {w * 0.40f, w * 0.60f}) {
+      float[] xs = fingers == 1 ? new float[] {cx} : new float[] {cx - dx, cx + dx};
+      for (float x : xs) {
         android.graphics.Path p = new android.graphics.Path();
-        p.moveTo(x, y1);
-        p.lineTo(x, y2);
-        b.addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(p, 0, 350));
+        p.moveTo(x, cy);
+        p.lineTo(x, ty);
+        b.addStroke(new android.accessibilityservice.GestureDescription.StrokeDescription(p, 0, 600));
       }
-      boolean sent = service.dispatchGesture(b.build(), null, null);
-      com.google.android.accessibility.utils.NikaDiag.log("touch", "power menu: Nika makes a two-finger swipe " + (dir > 0 ? "up" : "down") + ", sent " + sent);
+      final int nikaDir = dir;
+      final int nikaFingers = fingers;
+      boolean sent =
+          service.dispatchGesture(
+              b.build(),
+              new android.accessibilityservice.AccessibilityService.GestureResultCallback() {
+                @Override
+                public void onCompleted(android.accessibilityservice.GestureDescription g) {
+                  if (nikaFingers == 1) {
+                    // The menu is still there: the same drag with two fingers.
+                    new android.os.Handler(android.os.Looper.getMainLooper())
+                        .postDelayed(
+                            () -> {
+                              android.view.accessibility.AccessibilityNodeInfo r = service.getRootInActiveWindow();
+                              if (nikaFind(r, java.util.regex.Pattern.compile("(?iu)(двум|двом|two).{0,12}(пальц|finger)"), 0) != null) {
+                                nikaDragKnob(nikaDir, 2);
+                              }
+                            },
+                            900);
+                  }
+                }
+              },
+              null);
+      com.google.android.accessibility.utils.NikaDiag.log(
+          "touch",
+          "power menu: Nika drags the round button " + (dir > 0 ? "up" : "down") + " with " + fingers
+              + " finger(s) from " + (int) cx + "," + (int) cy + " to " + (int) ty + ", sent " + sent);
     } catch (RuntimeException ex) {
-      com.google.android.accessibility.utils.NikaDiag.log("touch", "power menu: the swipe failed: " + ex);
+      com.google.android.accessibility.utils.NikaDiag.log("touch", "power menu: the drag failed: " + ex);
     }
   }
   private int nikaTouchSlop = 8;
