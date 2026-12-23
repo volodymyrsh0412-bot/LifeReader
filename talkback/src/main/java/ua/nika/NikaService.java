@@ -17,23 +17,7 @@
 package ua.nika;
 
 /**
- * Nika 824: the screen reader under its own name. The old service has the name of the service of Google TalkBack, and
- * some phones (OnePlus, OPPO, Realme) turn it off after a restart. When this one starts while the old one still runs,
- * the old one turns itself off, so only one Nika speaks.
+ * Nika 824: the screen reader under its own name ("Nika 2"). Nika 828: it is not needed any more. It stays only so
+ * that the people who use it keep speech at the update: it moves them back to the old service, which then hides it.
  */
-public class NikaService extends com.google.android.marvin.talkback.TalkBackService {
-  @Override
-  public void onCreate() {
-    com.google.android.accessibility.talkback.TalkBackService old =
-        com.google.android.accessibility.talkback.TalkBackService.getInstance();
-    if (old != null && old != this) {
-      try {
-        com.google.android.accessibility.utils.NikaDiag.log("autostart", "the new service starts: the old one turns itself off");
-        old.disableSelf();
-      } catch (RuntimeException e) {
-        // skip
-      }
-    }
-    super.onCreate();
-  }
-}
+public class NikaService extends com.google.android.marvin.talkback.TalkBackService {}
