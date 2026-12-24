@@ -32,6 +32,7 @@ if (localPropertiesFile.exists()) {
 }
 def geminiApiKey = localProperties.getProperty('gemini.api.key', '')
 def geminiModel = localProperties.getProperty('gemini.model', 'gemini-3.5-flash')
+def geminiFallbackModels = localProperties.getProperty('gemini.fallback.models', 'gemini-flash-latest,gemini-2.5-flash,gemini-2.0-flash')
 
 android {
     namespace = "com.google.android.accessibility.talkback"
@@ -39,6 +40,7 @@ android {
         buildConfigField("String", "APPLICATION_ID", '"' + talkbackApplicationId + '"')
         buildConfigField("String", "GEMINI_API_KEY", '"' + geminiApiKey + '"')
         buildConfigField("String", "GEMINI_MODEL", '"' + geminiModel + '"')
+        buildConfigField("String", "GEMINI_FALLBACK_MODELS", '"' + geminiFallbackModels + '"')
         // Used by the updater to compare this build with the latest development build.
         buildConfigField("String", "COMMIT_HASH", '"' + rootProject.gitCommitHash + '"')
         buildConfigField("int", "COMMIT_COUNT", String.valueOf(rootProject.gitCommitCount))

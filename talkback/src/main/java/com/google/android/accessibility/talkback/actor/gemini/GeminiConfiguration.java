@@ -34,6 +34,14 @@ public final class GeminiConfiguration {
         SharedPreferencesUtils.getSharedPreferences(context), BuildConfig.GEMINI_MODEL);
   }
 
+  /** Nika: the fallback models tried when the chosen model is overloaded (HTTP 503). */
+  static java.util.List<String> getGeminiFallbackModels(Context context) {
+    return GeminiModel.effectiveFallbackModels(
+        SharedPreferencesUtils.getSharedPreferences(context),
+        BuildConfig.GEMINI_FALLBACK_MODELS,
+        getGeminiModel(context));
+  }
+
   /**
    * The languages that Describe screen and image questions work in. Gemini answers in any language,
    * and Describe screen asks for the user's.

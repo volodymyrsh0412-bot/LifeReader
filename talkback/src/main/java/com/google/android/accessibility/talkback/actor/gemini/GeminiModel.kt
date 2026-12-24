@@ -47,6 +47,40 @@ object GeminiModel {
   fun effectiveModel(prefs: SharedPreferences, builtInModel: String): String =
     userModel(prefs).ifEmpty { clean(builtInModel) }
 
+  const val FALLBACK_PREF_KEY = "pref_gemini_fallback_models"
+
+  /** The fallback models the user entered (comma separated), or an empty string. */
+  fun userFallbackModels(prefs: SharedPreferences): String =
+    prefs.getString(FALLBACK_PREF_KEY, null)?.trim() ?: ""
+
+  /** Saves the fallback [models], or removes them when blank. */
+  fun setUserFallbackModels(prefs: SharedPreferences, models: String) {
+    if (models.trim().isEmpty()) {
+      prefs.edit().remove(FALLBACK_PREF_KEY).apply()
+    } else {
+      prefs.edit().putString(FALLBACK_PREF_KEY, models.trim()).apply()
+    }
+  }
+
+  /**
+   * The fallback models to try when [primaryModel] is overloaded: the user's, or else the
+   * [builtInFallback]. The primary model, duplicates and blanks are left out.
+   */
+  @JvmStatic
+  fun effectiveFallbackModels(
+    prefs: SharedPreferences,
+    builtInFallback: String,
+    primaryModel: String,
+  ): List<String> {
+    val raw = userFallbackModels(prefs).ifEmpty { builtInFallback }
+    val primary = clean(primaryModel)
+    return raw
+      .split(',')
+      .map(::clean)
+      .filter { it.isNotEmpty() && it != primary }
+      .distinct()
+  }
+
   // AI Studio shows names as "models/gemini-3.5-flash", and the URL already has "models/".
   private fun clean(model: String): String = model.trim().removePrefix("models/").trim()
 }

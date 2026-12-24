@@ -29,7 +29,9 @@ import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.Volley;
 import com.google.android.accessibility.talkback.actor.gemini.DataFieldUtils.GeminiResponse;
 import com.google.android.libraries.accessibility.utils.log.LogUtils;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -81,16 +83,32 @@ public class GeminiRestRequestPerformer {
       String apiKey,
       JSONObject postData,
       GeminiRestResponseCallback unloggedCallback) {
-    send(url, apiKey, postData, loggingFailures(unloggedCallback), 0, SystemClock.uptimeMillis());
+    performRequest(Collections.singletonList(url), apiKey, postData, unloggedCallback);
+  }
+
+  /**
+   * Nika: tries the models in {@code urls} in order. The first is the model chosen in settings; the
+   * rest are the fallback models. When Google answers that a model is busy (HTTP 503 and the like),
+   * Nika asks the same model again a couple of times, and then, if it is still busy, moves on to the
+   * next model, so an overloaded model does not stop a description.
+   */
+  public void performRequest(
+      List<String> urls,
+      String apiKey,
+      JSONObject postData,
+      GeminiRestResponseCallback unloggedCallback) {
+    send(urls, apiKey, postData, loggingFailures(unloggedCallback), 0, 0, SystemClock.uptimeMillis());
   }
 
   private void send(
-      String url,
+      List<String> urls,
       String apiKey,
       JSONObject postData,
       GeminiRestResponseCallback callback,
+      int urlIndex,
       int attempt,
       long firstAt) {
+    String url = urls.get(urlIndex);
     JsonObjectRequest stringRequest =
         new JsonObjectRequest(
             Request.Method.POST,
@@ -107,15 +125,23 @@ public class GeminiRestRequestPerformer {
             error -> {
               GeminiFailure failure = GeminiFailure.fromVolleyError(error);
               long now = SystemClock.uptimeMillis();
-              if (failure.getKind() == GeminiFailure.Kind.BUSY
-                  && attempt < BUSY_RETRY_DELAYS_MS.length
-                  && now - firstAt < RETRY_WINDOW_MS) {
-                LogUtils.w(TAG, "Gemini is busy, asking again: %s", failure.getLogMessage());
-                handler.postAtTime(
-                    () -> send(url, apiKey, postData, callback, attempt + 1, firstAt),
-                    retryToken,
-                    now + BUSY_RETRY_DELAYS_MS[attempt]);
-                return;
+              if (failure.getKind() == GeminiFailure.Kind.BUSY && now - firstAt < RETRY_WINDOW_MS) {
+                if (attempt < BUSY_RETRY_DELAYS_MS.length) {
+                  LogUtils.w(TAG, "Gemini is busy, asking again: %s", failure.getLogMessage());
+                  handler.postAtTime(
+                      () -> send(urls, apiKey, postData, callback, urlIndex, attempt + 1, firstAt),
+                      retryToken,
+                      now + BUSY_RETRY_DELAYS_MS[attempt]);
+                  return;
+                }
+                if (urlIndex + 1 < urls.size()) {
+                  LogUtils.w(
+                      TAG,
+                      "Gemini model is busy, trying the next model: %s",
+                      failure.getLogMessage());
+                  send(urls, apiKey, postData, callback, urlIndex + 1, BUSY_RETRY_DELAYS_MS.length, firstAt);
+                  return;
+                }
               }
               callback.onFailure(failure);
             }) {
