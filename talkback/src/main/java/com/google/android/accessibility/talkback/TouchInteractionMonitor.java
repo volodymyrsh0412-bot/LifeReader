@@ -762,6 +762,9 @@ public class TouchInteractionMonitor
         || action == ACTION_POINTER_DOWN) {
       abandonEarlySwipe();
     }
+    if (action == MotionEvent.ACTION_UP) {
+      com.google.android.accessibility.talkback.nikafocus.NikaPowerMenu.onTouchUp(service);
+    }
     if (!gestureStarted) {
       switch (state) {
         case STATE_TOUCH_INTERACTING -> handleMotionEventStateTouchInteracting(event);
@@ -775,6 +778,7 @@ public class TouchInteractionMonitor
     switch (event.getActionMasked()) {
       case ACTION_DOWN -> {
         nikaSysTouch = -1;
+        com.google.android.accessibility.talkback.nikafocus.NikaPowerMenu.onTouchDown();
         nikaPendingSwipe = 0;
         if (waitFirstMotionEvent) {
           eventId = Performance.getInstance().onGestureEventReceived(displayId, event);
@@ -839,6 +843,18 @@ public class TouchInteractionMonitor
             // Nika 827: in a window of the system (the power menu) two fingers always go as a drag with one finger,
             // as TalkBack does: the round button of the OnePlus slider moves; two fingers there go to the home screen.
             boolean nikaSysDrag = nikaSystemTouch(event);
+            if (nikaSysDrag) {
+              float nikaDx = 0;
+              float nikaDy = 0;
+              for (int nikaI = 0; nikaI < event.getPointerCount(); ++nikaI) {
+                int nikaId = event.getPointerId(nikaI);
+                nikaDx += event.getX(nikaI) - receivedPointerTracker.getReceivedPointerDownX(nikaId);
+                nikaDy += event.getY(nikaI) - receivedPointerTracker.getReceivedPointerDownY(nikaId);
+              }
+              if (com.google.android.accessibility.talkback.nikafocus.NikaPowerMenu.hold(service, nikaDx, nikaDy)) {
+                return;
+              }
+            }
             if (isDraggingGesture(event) || nikaSysDrag) {
               computeDraggingPointerIdIfNeeded(event);
               if (nikaSysDrag) {

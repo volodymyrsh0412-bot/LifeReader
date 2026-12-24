@@ -4,7 +4,7 @@
 export const manifest = {
   "id": "ai-agent",
   "name": "Nika AI",
-  "version": "2.2",
+  "version": "2.3",
   "author": "Nika",
   "description": "Виконує задачу на телефоні: ШІ читає екран і по одній дії натискає, вводить текст, прокручує й відкриває програми. Перед кожною дією питає підтвердження. Працює з Claude, Gemini, GPT, Grok, DeepSeek, Mistral, Groq, OpenRouter, власним сервісом і Vivo. Потрібен ключ вибраного сервісу.",
   "permissions": [

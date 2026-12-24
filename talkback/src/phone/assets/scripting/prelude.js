@@ -359,6 +359,7 @@
       'allApps',
     ].map((name) => [name, systemAction(name)]),
   );
+  system.shareScreenshot = () => promised(call('system.shareScreenshot', {}));
   system.openApp = (packageName) =>
     promised(call('system.openApp', { package: String(packageName) }));
 
