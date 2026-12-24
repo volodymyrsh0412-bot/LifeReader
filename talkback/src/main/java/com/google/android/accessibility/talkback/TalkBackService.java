@@ -3556,6 +3556,20 @@ public class TalkBackService extends AccessibilityServiceCompat
   }
 
   /** Returns a boolean preference by resource id. */
+  /** Nika 831: free the audio focus while the microphone is active (optional, default off). */
+  public void nikaReleaseAudioFocusForMic(boolean release) {
+    if (pipeline == null) {
+      return;
+    }
+    if (release) {
+      pipeline.setUseAudioFocus(false);
+    } else {
+      boolean nikaUseAudioFocus =
+          getBooleanPref(R.string.pref_use_audio_focus_key, R.bool.pref_use_audio_focus_default);
+      pipeline.setUseAudioFocus(nikaUseAudioFocus);
+    }
+  }
+
   private boolean getBooleanPref(int prefKeyResId, int prefDefaultResId) {
     return SharedPreferencesUtils.getBooleanPref(
         prefs, getResources(), prefKeyResId, prefDefaultResId);

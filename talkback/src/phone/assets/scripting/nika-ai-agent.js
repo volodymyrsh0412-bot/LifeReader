@@ -40,6 +40,16 @@ export const manifest = {
       "id": "createPlugin",
       "title": "Створити плагін з опису",
       "menu": true
+    },
+    {
+      "id": "adaptFile",
+      "title": "Переробити скрипт з файлу або буфера",
+      "menu": true
+    },
+    {
+      "id": "shareScreenshot",
+      "title": "Поділитися знімком екрана",
+      "menu": true
     }
   ],
   "settings": [
@@ -1246,7 +1256,7 @@ const PLUGIN_PROMPT = [
   'Manifest fields: id (required, lowercase letters, digits, dots, dashes, underscores, starts with a letter or digit), name (required), author (required, write "Nika user"), version (text, "1.0"), description (one or two sentences), apps (optional list of package names; leave it out for a plugin that works in every app), permissions (list), commands (list), settings (optional list).',
   'Permissions, ask only for what is needed: screen (read the screen, the focused item, the app in front), actions (click, type, scroll), speech (backtalk.speak, changing what is spoken), input (commands, gestures), network (fetch, https only), clipboard, system (back, home, notifications, openApp), notifications (the onNotification hook), dialogs (backtalk.ui).',
   'Commands: { id: "name", title: "Title", menu: true }. Every command must have menu: true so the user can start it from the Nika menu; a gesture can be added with gesture: "twoFingerTap" (optional). Handle it with backtalk.onCommand("name", (event) => { ... }); event.node is the focused item. A plugin with commands needs the input permission.',
-  'API: backtalk.speak(text, { interrupt: true }); backtalk.onAppEnter((info) => ...) with info = { package, activity, window }; backtalk.onFocus((node, text) => ...) may return a text to say instead; backtalk.onNotification((info, text) => ...) with info = { package, title, text }, may return a text or false for silence; backtalk.screen.focused(), backtalk.screen.root(), backtalk.screen.find({ textContains: "..." }), backtalk.screen.findAll(query, limit); an item has text, contentDescription, id, className, clickable, editable, parent, children and the methods click(), longClick(), setText(text), focus(); backtalk.storage.get(key, fallback), backtalk.storage.set(key, value); backtalk.settings.get(key); await backtalk.ui.prompt(title, { hint }) gives text or null; await backtalk.ui.confirm(message) gives true or false; await backtalk.ui.alert(message); await backtalk.ui.choose(title, options); backtalk.clipboard.get(), backtalk.clipboard.set(text); backtalk.system.openApp(packageName), back(), home(), notifications(); fetch(url, { method, headers, body }) with https only, response.json() and response.text(); setTimeout, setInterval; backtalk.playTone(frequency, ms); backtalk.vibrate(ms).',
+  'API: backtalk.speak(text, { interrupt: true }); backtalk.onAppEnter((info) => ...) with info = { package, activity, window }; backtalk.onFocus((node, text) => ...) may return a text to say instead; backtalk.onNotification((info, text) => ...) with info = { package, title, text }, may return a text or false for silence; backtalk.screen.focused(), backtalk.screen.root(), backtalk.screen.find({ textContains: "..." }), backtalk.screen.findAll(query, limit); an item has text, contentDescription, id, className, clickable, editable, parent, children and the methods click(), longClick(), setText(text), focus(); backtalk.storage.get(key, fallback), backtalk.storage.set(key, value); backtalk.settings.get(key); await backtalk.ui.prompt(title, { hint }) gives text or null; await backtalk.ui.confirm(message) gives true or false; await backtalk.ui.alert(message); await backtalk.ui.choose(title, options); backtalk.clipboard.get(), backtalk.clipboard.set(text); backtalk.system.openApp(packageName), back(), home(), notifications(), shareScreenshot() (takes a screenshot and opens the system share sheet); fetch(url, { method, headers, body }) with https only, response.json() and response.text(); setTimeout, setInterval; backtalk.playTone(frequency, ms); backtalk.vibrate(ms).',
   'Settings, optional: { key: "name", type: "switch" | "text" | "number" | "list", title: "Title", default: value }. A script can only read them with backtalk.settings.get(key).',
   'Rules for the code: keep it short and simple; wrap risky calls in try/catch and say the error with backtalk.speak; never ask for or store passwords; never send the screen or the user data over the network unless the user asked for exactly that.',
   'Write the names, titles, descriptions and spoken texts of the plugin in the language of the user request.',
@@ -1365,11 +1375,11 @@ function repairCode(code) {
 }
 
 let pluginBusy = false;
-async function createPlugin(byVoice) {
+async function createPlugin(byVoice, presetWish) {
   if (pluginBusy) { say(P('Плагін уже створюється', 'Плагин уже создаётся', 'A plugin is already being created')); return; }
   pluginBusy = true;
   try {
-    const wish = await askPluginWish(byVoice);
+    const wish = (presetWish != null && String(presetWish).trim()) ? String(presetWish) : await askPluginWish(byVoice);
     if (!wish || !String(wish).trim()) return;
     const chosen = String(setting('pluginProvider', 'same'));
     const forced = chosen === 'same' ? '' : chosen;
@@ -1472,6 +1482,32 @@ async function createPlugin(byVoice) {
     pluginBusy = false;
   }
 }
+async function adaptFromClipboard() {
+  if (pluginBusy) { say(P('Плагін уже створюється', 'Плагин уже создаётся', 'A plugin is already being created')); return; }
+  let src = '';
+  try { src = (backtalk.clipboard.get() || '').toString().trim(); } catch (e) { src = ''; }
+  if (!src || src.length < 10) {
+    say(P('Немає скрипта для переробки. Відкрийте налаштування, Скрипти, «Переробити скрипт з файлу» і виберіть файл.',
+          'Нет скрипта для переделки. Откройте настройки, Скрипты, «Переделать скрипт из файла» и выберите файл.',
+          'No script to adapt. Open settings, Scripts, "Adapt a script from a file" and choose a file.'));
+    return;
+  }
+  const wish = P('Нижче скрипт з іншого скрінрідера або інструмента. Переробіть його на плагін Ніки (backtalk), щоб він робив те саме. Не відмовляйтеся через відсутність Java чи Lua.',
+                 'Ниже скрипт из другого скринридера или инструмента. Переделайте его в плагин Ники (backtalk), чтобы он делал то же самое. Не отказывайтесь из-за отсутствия Java или Lua.',
+                 'Below is a script from another screen reader or tool. Rewrite it as a Nika plugin (backtalk) that does the same thing. Do not refuse because there is no Java or Lua.')
+    + '\n\n' + src;
+  createPlugin(false, wish);
+}
+async function shareScreenshot() {
+  try {
+    say(P('Роблю знімок екрана', 'Делаю снимок экрана', 'Taking a screenshot'));
+    await backtalk.system.shareScreenshot();
+  } catch (e) {
+    say(P('Не вдалося поділитися знімком екрана: ', 'Не удалось поделиться снимком экрана: ', 'Could not share the screenshot: ') + (e && e.message ? e.message : e));
+  }
+}
+backtalk.onCommand('adaptFile', () => { setTimeout(() => adaptFromClipboard(), 0); });
+backtalk.onCommand('shareScreenshot', () => { setTimeout(() => shareScreenshot(), 0); });
 backtalk.onCommand('createPlugin', () => { setTimeout(() => createPlugin(false), 0); });
 
 const toggle = (byVoice) => {

@@ -354,6 +354,46 @@ class ScriptRuntime(
         args.optString("package").ifEmpty { apiError("openApp needs a package name") }
       promise { settle -> manager.feedback.openApp(packageName) { settle(true, it) } }
     }
+    on("system.shareScreenshot", SYSTEM) {
+      promise { settle ->
+        com.google.android.accessibility.utils.screencapture.ScreenshotCapture.takeScreenshot(
+          manager.service
+        ) { bitmap, _ ->
+          if (bitmap == null) {
+            settle(false, "screenshot not available")
+          } else {
+            try {
+              val nikaDir = manager.service.externalCacheDir
+              if (nikaDir == null) {
+                settle(false, "no storage for the screenshot")
+              } else {
+                val shareDir = java.io.File(nikaDir, "nika-share")
+                shareDir.mkdirs()
+                val shot = java.io.File(shareDir, "nika-screenshot.png")
+                java.io.FileOutputStream(shot).use {
+                  bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                }
+                val shotUri = androidx.core.content.FileProvider.getUriForFile(
+                  manager.service,
+                  manager.service.packageName + ".providers.FileProvider",
+                  shot,
+                )
+                val send = android.content.Intent(android.content.Intent.ACTION_SEND)
+                  .setType("image/png")
+                  .putExtra(android.content.Intent.EXTRA_STREAM, shotUri)
+                  .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                val chooser = android.content.Intent.createChooser(send, null)
+                  .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                manager.service.startActivity(chooser)
+                settle(true, true)
+              }
+            } catch (e: Exception) {
+              settle(false, (e.message ?: "share failed"))
+            }
+          }
+        }
+      }
+    }
     on("voice.listen", SYSTEM) { args ->
       val seconds = args.optInt("seconds", 12).coerceIn(3, 30)
       val input = speechInput ?: ScriptVoice(manager.service).also { speechInput = it }

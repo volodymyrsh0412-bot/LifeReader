@@ -82,6 +82,9 @@ public class VoiceActionMonitor implements VoiceActionDelegate {
         public void onMicrophoneActivated() {
           com.google.android.accessibility.utils.NikaBeep.mic(
               service, true, mediaRecorderMonitor.isVoiceRecognitionActive());
+          if (nikaMicReleaseFocus()) {
+            service.nikaReleaseAudioFocusForMic(true);
+          }
           if (isHeadphoneOn()) {
             return;
           }
@@ -95,6 +98,9 @@ public class VoiceActionMonitor implements VoiceActionDelegate {
         @Override
         public void onMicrophoneDeactivated() {
           com.google.android.accessibility.utils.NikaBeep.mic(service, false, false);
+          if (nikaMicReleaseFocus()) {
+            service.nikaReleaseAudioFocusForMic(false);
+          }
         }
       };
 
@@ -194,6 +200,14 @@ public class VoiceActionMonitor implements VoiceActionDelegate {
         service.getResources(),
         R.string.pref_mute_speech_while_recording_key,
         R.bool.pref_mute_speech_while_recording_default);
+  }
+
+  private boolean nikaMicReleaseFocus() {
+    return SharedPreferencesUtils.getBooleanPref(
+        SharedPreferencesUtils.getSharedPreferences(service),
+        service.getResources(),
+        R.string.pref_nika_mic_release_focus_key,
+        R.bool.pref_nika_mic_release_focus_default);
   }
 
   /**

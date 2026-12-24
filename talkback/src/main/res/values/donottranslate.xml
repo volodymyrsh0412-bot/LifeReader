@@ -1578,6 +1578,8 @@
     <bool name="pref_vibration_default">true</bool>
     <bool name="pref_soundback_default">true</bool>
     <bool name="pref_use_audio_focus_default">true</bool>
+    <string name="pref_nika_mic_release_focus_key">pref_nika_mic_release_focus</string>
+    <bool name="pref_nika_mic_release_focus_default">false</bool>
     <string name="pref_soundback_volume_default">50</string>
     <bool name="pref_intonation_default">true</bool>
     <string name="pref_keyboard_echo_default" translatable="false">0</string>

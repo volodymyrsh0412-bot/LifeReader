@@ -32,6 +32,11 @@ class ScriptsFragment : ScriptInstallFragment() {
       uri?.let(::importScript)
     }
 
+  private val adaptScript =
+    registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+      uri?.let(::adaptFromFile)
+    }
+
   public override fun getTitle(): CharSequence = getText(R.string.title_pref_scripts)
 
   override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -96,6 +101,9 @@ class ScriptsFragment : ScriptInstallFragment() {
     screen.action(getString(R.string.nika_plugin_paste), getString(R.string.nika_plugin_paste_summary)) {
       pasteScript()
     }
+    screen.action(getString(R.string.nika_adapt_file), getString(R.string.nika_adapt_file_summary)) {
+      adaptScript.launch(arrayOf("*/*"))
+    }
     screen.item(Preference(requireContext()), getString(R.string.script_sources)) {
       fragment = ScriptSourcesFragment::class.java.name
     }
@@ -136,6 +144,29 @@ class ScriptsFragment : ScriptInstallFragment() {
       return
     }
     read { text.toByteArray(Charsets.UTF_8) }
+  }
+
+  private fun adaptFromFile(uri: Uri) {
+    val resolver = requireContext().contentResolver
+    val bytes =
+      try {
+        resolver.openInputStream(uri)?.use { it.readAtMost(ScriptPackage.MAX_BYTES + 1) }
+      } catch (e: Exception) {
+        null
+      }
+    val text = bytes?.toString(Charsets.UTF_8)?.trim().orEmpty()
+    if (text.length < 10) {
+      toast(getString(R.string.nika_plugin_paste_empty))
+      return
+    }
+    val manager =
+      requireContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE)
+        as android.content.ClipboardManager
+    manager.setPrimaryClip(android.content.ClipData.newPlainText("nika-adapt", text))
+    val started = LazyScriptHost.instance?.runCommandById("ai-agent", "adaptFile") == true
+    if (!started) {
+      toast(getString(R.string.nika_plugin_create_off))
+    }
   }
 
   private fun importScript(uri: Uri) {
