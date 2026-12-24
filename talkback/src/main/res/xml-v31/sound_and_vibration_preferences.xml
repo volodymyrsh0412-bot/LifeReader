@@ -27,6 +27,11 @@
       android:title="@string/title_pref_use_audio_focus"
       android:summary="@string/summary_audio_ducking" />
   <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+      android:defaultValue="@bool/pref_nika_mic_release_focus_default"
+      android:key="@string/pref_nika_mic_release_focus_key"
+      android:title="@string/nika_mic_release_focus_title"
+      android:summary="@string/nika_mic_release_focus_summary" />
+  <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
       android:defaultValue="@bool/pref_proximity_default"
       android:key="@string/pref_proximity_key"
       android:title="@string/title_pref_cover_proximity_sensor" />

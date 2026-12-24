@@ -83,7 +83,7 @@ public class VoiceActionMonitor implements VoiceActionDelegate {
           com.google.android.accessibility.utils.NikaBeep.mic(
               service, true, mediaRecorderMonitor.isVoiceRecognitionActive());
           if (nikaMicReleaseFocus()) {
-            service.nikaReleaseAudioFocusForMic(true);
+            com.google.android.accessibility.talkback.nikafocus.NikaMicFocus.mic(service, true);
           }
           if (isHeadphoneOn()) {
             return;
@@ -99,7 +99,7 @@ public class VoiceActionMonitor implements VoiceActionDelegate {
         public void onMicrophoneDeactivated() {
           com.google.android.accessibility.utils.NikaBeep.mic(service, false, false);
           if (nikaMicReleaseFocus()) {
-            service.nikaReleaseAudioFocusForMic(false);
+            com.google.android.accessibility.talkback.nikafocus.NikaMicFocus.mic(service, false);
           }
         }
       };
