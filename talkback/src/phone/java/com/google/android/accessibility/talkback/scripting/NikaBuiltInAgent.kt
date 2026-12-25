@@ -48,6 +48,12 @@ object NikaBuiltInAgent {
     }
   }
 
+  /** Nika 835: puts back the agent that the person removed. */
+  fun reinstall(context: Context, store: ScriptStore) {
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY).apply()
+    ensureInstalled(context, store)
+  }
+
   private fun install(context: Context, store: ScriptStore, asset: String, key: String) {
     val bytes = context.assets.open(asset).use { it.readBytes() }
     val pkg = ScriptPackage.read(bytes)

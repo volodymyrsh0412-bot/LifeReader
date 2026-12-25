@@ -247,7 +247,7 @@ object NikaVoiceCmds {
     return sb.toString()
   }
 
-  private fun scoreFor(said: String, phrase: String): Double {
+  internal fun scoreFor(said: String, phrase: String): Double {
     // The longer phrase that is really said wins, so "Открой" does not hide "Открой Телеграм".
     if (said == phrase) return 2.0 + phrase.length / 1000.0
     if (" $said ".contains(" $phrase ")) return 1.5 + phrase.length / 1000.0
@@ -306,7 +306,7 @@ object NikaVoiceCmds {
 
   // ---------------------------------------------------------------- running
 
-  private fun say(service: TalkBackService, text: String) {
+  internal fun say(service: TalkBackService, text: String) {
     try {
       service.speechController.speak(
         text,
@@ -361,8 +361,12 @@ object NikaVoiceCmds {
 
   /** Handles the words that were said. Returns false if no command fits. */
   private fun handle(service: TalkBackService, said: String): Boolean {
-    val cmd = match(service, said)
+    val watch = com.google.android.accessibility.talkback.watch.NikaWatch
+    val found = match(service, said)
+    // "Call ..." goes to the contacts, unless the person has a command with these very words.
+    val cmd = if (found != null && watch.wantsCall(said) && found.phrases.none { watch.wantsCall(it) }) null else found
     if (cmd == null) {
+      if (watch.understand(service, said)) return true
       say(service, service.getString(R.string.nika_vc_unknown, said))
       return false
     }
@@ -373,6 +377,8 @@ object NikaVoiceCmds {
   /** Says hello with the name, then a beep, then listens once and runs the command that was said. */
   @JvmStatic
   fun listen(service: TalkBackService) {
+    if (com.google.android.accessibility.talkback.watch.NikaWatch.lockedAloud(service)) return
+    if (com.google.android.accessibility.talkback.watch.NikaWatch.askMicrophone(service)) return
     handler.post {
       if (busy) return@post
       busy = true
@@ -535,13 +541,14 @@ object NikaVoiceCmds {
   // ---------------------------------------------------------------- recognition
 
   /** [done] gets true and the text (maybe empty), or false and a message. Runs on the main thread. */
-  private fun recognize(service: TalkBackService, seconds: Int, doneOuter: (Boolean, String) -> Unit) {
+  internal fun recognize(service: TalkBackService, seconds: Int, doneOuter: (Boolean, String) -> Unit) {
     NikaBeep.setOwnMic(true)
     val done: (Boolean, String) -> Unit = { ok, text ->
       NikaBeep.setOwnMic(false)
       doneOuter(ok, text)
     }
     val engine = engine(service)
+    if (com.google.android.accessibility.talkback.watch.NikaWatch.systemSpeech(service, engine, seconds, done)) return
     if (engine == NikaVoiceEngines.ANDROID) {
       recognizeAndroid(service, seconds, done)
       return

@@ -111,6 +111,12 @@
       android:key="@string/pref_category_apps_key"
       android:title="@string/title_pref_category_apps">
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+        android:fragment="com.google.android.accessibility.talkback.preference.base.NikaWatchFragment"
+        android:key="pref_nika_watch"
+        android:summary="@string/nika_wa_summary"
+        android:title="@string/nika_wa_title"
+        app:isPreferenceVisible="@bool/nika_wa_visible" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:fragment="com.google.android.accessibility.talkback.preference.base.NikaMoreFragment"
         android:key="pref_nika_more"
         android:summary="@string/nika_more_summary"

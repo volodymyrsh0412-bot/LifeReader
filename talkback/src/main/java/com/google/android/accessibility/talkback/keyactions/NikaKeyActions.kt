@@ -374,6 +374,16 @@ class NikaKeyActions(private val service: TalkBackService) {
 
   /** A short press of a volume key with no action of its own still changes the volume. */
   private fun fallback(code: Int) {
+    when (code) {
+      KeyEvent.KEYCODE_BACK -> {
+        service.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+        return
+      }
+      KeyEvent.KEYCODE_STEM_PRIMARY -> {
+        service.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME)
+        return
+      }
+    }
     val direction =
       when (code) {
         KeyEvent.KEYCODE_VOLUME_UP -> AudioManager.ADJUST_RAISE

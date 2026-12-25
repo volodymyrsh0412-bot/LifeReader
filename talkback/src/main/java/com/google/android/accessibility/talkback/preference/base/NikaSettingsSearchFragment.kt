@@ -210,7 +210,11 @@ class NikaSettingsSearchFragment : TalkbackBaseFragment(R.xml.nika_search_prefer
       try {
         var ev = p.eventType
         while (ev != XmlPullParser.END_DOCUMENT) {
-          if (ev == XmlPullParser.START_TAG && p.name != "PreferenceScreen") {
+          val otherDevice =
+            ev == XmlPullParser.START_TAG &&
+              p.getAttributeValue(androidNs, "key") == "pref_nika_watch" &&
+              !com.google.android.accessibility.talkback.watch.NikaWatch.isWatch()
+          if (ev == XmlPullParser.START_TAG && p.name != "PreferenceScreen" && !otherDevice) {
             val title = attr(p, "title")
             var summary = attr(p, "summary")
             if (summary.contains("%s")) summary = ""

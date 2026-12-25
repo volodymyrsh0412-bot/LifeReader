@@ -26,6 +26,8 @@ import com.google.android.accessibility.talkback.R
 import java.io.File
 import java.io.IOException
 
+private const val AGENT = "ai-agent"
+
 class ScriptsFragment : ScriptInstallFragment() {
   private val openScript =
     registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -93,10 +95,7 @@ class ScriptsFragment : ScriptInstallFragment() {
       openScript.launch(arrayOf("*/*"))
     }
     screen.action(getString(R.string.nika_plugin_create), getString(R.string.nika_plugin_create_summary)) {
-      val started = LazyScriptHost.instance?.runCommandById("ai-agent", "createPlugin") == true
-      if (!started) {
-        toast(getString(R.string.nika_plugin_create_off))
-      }
+      startAgent("createPlugin")
     }
     screen.action(getString(R.string.nika_plugin_paste), getString(R.string.nika_plugin_paste_summary)) {
       pasteScript()
@@ -163,10 +162,54 @@ class ScriptsFragment : ScriptInstallFragment() {
       requireContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE)
         as android.content.ClipboardManager
     manager.setPrimaryClip(android.content.ClipData.newPlainText("nika-adapt", text))
-    val started = LazyScriptHost.instance?.runCommandById("ai-agent", "adaptFile") == true
-    if (!started) {
-      toast(getString(R.string.nika_plugin_create_off))
+    startAgent("adaptFile")
+  }
+
+  private fun runAgent(command: String): Boolean =
+    com.google.android.accessibility.talkback.macros.NikaScriptCmds.runner?.invoke(AGENT, command) == true
+
+  private fun startAgent(command: String) {
+    if (runAgent(command)) return
+    val act = activity ?: return
+    val agent = store.find(AGENT)
+    com.google.android.accessibility.utils.NikaDiag.log(
+      "script",
+      "the agent does not answer: installed " + (agent != null) + ", on " + agent?.enabled + ", all off " + store.allOff,
+    )
+    android.app.AlertDialog.Builder(act)
+      .setTitle(R.string.nika_agent_off_title)
+      .setMessage(R.string.nika_agent_off_message)
+      .setPositiveButton(R.string.nika_agent_off_yes) { _, _ -> wakeAgent(command) }
+      .setNegativeButton(android.R.string.cancel, null)
+      .show()
+  }
+
+  /** Turns the agent on with its permissions, starts it again and runs the command as soon as it is ready. */
+  private fun wakeAgent(command: String) {
+    val context = context?.applicationContext ?: return
+    if (store.find(AGENT) == null) NikaBuiltInAgent.reinstall(context, store)
+    store.allOff = false
+    store.find(AGENT)?.let { agent ->
+      agent.manifest.permissions.filterNot { agent.has(it) }.forEach { store.setGranted(AGENT, it, true) }
     }
+    store.setEnabled(AGENT, false)
+    store.setEnabled(AGENT, true)
+    val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    var tries = 0
+    val again =
+      object : Runnable {
+        override fun run() {
+          if (runAgent(command)) return
+          tries++
+          if (tries < 12) {
+            handler.postDelayed(this, 500)
+          } else {
+            com.google.android.accessibility.utils.NikaDiag.log("script", "the agent did not start")
+            android.widget.Toast.makeText(context, R.string.nika_agent_failed, android.widget.Toast.LENGTH_LONG).show()
+          }
+        }
+      }
+    handler.postDelayed(again, 700)
   }
 
   private fun importScript(uri: Uri) {

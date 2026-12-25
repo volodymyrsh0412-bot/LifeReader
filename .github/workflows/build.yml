@@ -652,3 +652,23 @@ jobs:
           else
             gh release create "$tag" nika.apk nika-wear.apk nika-nogms.apk backtalk.apk backtalk-wear.apk backtalk-nogms.apk --prerelease --target "$GITHUB_SHA" --title "$title" --notes-file release-notes.md
           fi
+
+      - name: Publish the build to the public releases repository
+        # The usual release is done already, so a trouble here does not fail the build.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then echo "No RELEASES_TOKEN, skipped."; exit 0; fi
+          repo="${GITHUB_REPOSITORY}-releases"
+          count=$(head -n 1 release-notes.md | sed 's/build: //')
+          title="Development build $count (${GITHUB_SHA:0:7})"
+          files="nika.apk nika-wear.apk nika-nogms.apk backtalk.apk backtalk-wear.apk backtalk-nogms.apk"
+          if [ -f nika-knowledge.txt ]; then files="$files nika-knowledge.txt"; fi
+          if gh release view dev --repo "$repo" > /dev/null 2>&1; then
+            gh release upload dev $files --repo "$repo" --clobber
+            gh release edit dev --repo "$repo" --title "$title" --notes-file release-notes.md --prerelease
+          else
+            gh release create dev $files --repo "$repo" --prerelease --title "$title" --notes-file release-notes.md
+          fi

@@ -453,6 +453,14 @@ class VoiceCommandsFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) 
       names.add(getString(a.labelRes))
       values.add(a.value)
     }
+    for (a in com.google.android.accessibility.talkback.macros.NikaMediaActions.ACTIONS) {
+      names.add(getString(a.labelRes))
+      values.add(a.value)
+    }
+    for (a in NikaMacroActions.CALLS) {
+      names.add(getString(a.labelRes))
+      values.add(a.value)
+    }
     for (a in NikaClockActions.ACTIONS) {
       names.add(getString(a.labelRes))
       values.add(a.value)

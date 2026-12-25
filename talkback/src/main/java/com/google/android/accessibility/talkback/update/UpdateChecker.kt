@@ -56,7 +56,8 @@ data class UpdateInfo(
  */
 object UpdateChecker {
   private const val TAG = "UpdateChecker"
-  private const val RELEASES_URL = "https://api.github.com/repos/volodymyrsh0412-bot/LifeReader/releases/tags/"
+  private const val RELEASES_URL = "https://api.github.com/repos/volodymyrsh0412-bot/LifeReader-releases/releases/tags/"
+  private const val OLD_RELEASES_URL = "https://api.github.com/repos/volodymyrsh0412-bot/LifeReader/releases/tags/"
 
   /** The pre-release for the old app ID com.android.talkback. */
   const val OLD_CHANNEL = "latest"
@@ -116,8 +117,12 @@ object UpdateChecker {
 
   /** Returns the release with the [tag] as JSON, or null if GitHub has no such release. */
   @WorkerThread
-  private fun fetchRelease(context: Context, tag: String): String? {
-    val connection = openConnection(context, RELEASES_URL + tag)
+  private fun fetchRelease(context: Context, tag: String): String? =
+    fetchFrom(context, RELEASES_URL + tag) ?: fetchFrom(context, OLD_RELEASES_URL + tag)
+
+  @WorkerThread
+  private fun fetchFrom(context: Context, url: String): String? {
+    val connection = openConnection(context, url)
     try {
       connection.setRequestProperty("Accept", "application/vnd.github+json")
       val code = connection.responseCode

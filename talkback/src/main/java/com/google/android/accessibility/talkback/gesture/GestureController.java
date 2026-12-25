@@ -280,6 +280,9 @@ public class GestureController {
       analytics.onShortcutActionEvent(actionEvent);
     }
 
+    if (com.google.android.accessibility.talkback.watch.NikaWatch.blocked(service, action)) {
+      return;
+    }
     maybeInterruptAllFeedback(action);
     // Version 169: "All apps" opens the list of Nika Launcher when it is the home app.
     if (action.equals(service.getString(R.string.shortcut_value_all_apps))

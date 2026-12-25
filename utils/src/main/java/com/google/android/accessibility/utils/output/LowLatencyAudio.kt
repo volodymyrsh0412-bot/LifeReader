@@ -731,7 +731,7 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
   }
 
   private fun idleLimit(): Int =
-    sampleRate * (if (microphoneInUse) MICROPHONE_IDLE_MS else IDLE_MS) / 1000
+    sampleRate * (if (isMicrophoneInUse()) MICROPHONE_IDLE_MS else IDLE_MS) / 1000
 
   /** Mixes the next burst of every sound and the speech stream at the head of the queue. */
   private fun mix(out: FloatArray) {
@@ -995,7 +995,20 @@ class LowLatencyAudio private constructor(context: Context, private val attribut
      * some apps, such as Gemini, don't hear the user while the accessibility service itself plays
      * audio, but do while the speech engine plays it.
      */
-    @JvmStatic fun isMicrophoneInUse(): Boolean = microphoneInUse
+    @JvmStatic fun isMicrophoneInUse(): Boolean = microphoneInUse || voiceKeyFocused
+
+    /**
+     * Nika 835: whether the focus is on the microphone key of the keyboard. The recording starts right after it, and
+     * the fast track still working then makes some keyboards start the voice input twice.
+     */
+    @Volatile private var voiceKeyFocused = false
+
+    @JvmStatic fun isVoiceKeyFocused(): Boolean = voiceKeyFocused
+
+    @JvmStatic
+    fun setVoiceKeyFocused(focused: Boolean) {
+      voiceKeyFocused = focused
+    }
 
     /**
      * Tells the players whether an app is recording from the microphone, so that while one is,

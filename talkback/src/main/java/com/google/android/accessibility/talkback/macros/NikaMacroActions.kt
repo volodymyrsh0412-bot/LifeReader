@@ -85,11 +85,12 @@ object NikaMacroActions {
 
   @JvmStatic
   fun isAction(value: String?): Boolean =
-    value != null && (NikaOpenApps.isAction(value) || NikaScriptCmds.isAction(value) || com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.isAction(value) || value.startsWith(PREFIX) || (FIXED + CALLS).any { it.value == value } || NikaVoiceCmds.isCmdAction(value))
+    value != null && (NikaMediaActions.isAction(value) || NikaOpenApps.isAction(value) || NikaScriptCmds.isAction(value) || com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.isAction(value) || value.startsWith(PREFIX) || (FIXED + CALLS).any { it.value == value } || NikaVoiceCmds.isCmdAction(value))
 
   @JvmStatic
   fun label(context: Context, value: String?): String? {
     if (value == null) return null
+    NikaMediaActions.label(context, value)?.let { return it }
     NikaOpenApps.label(context, value)?.let { return it }
     NikaScriptCmds.label(context, value)?.let { return it }
     com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.label(context, value)?.let { return it }
@@ -119,6 +120,7 @@ object NikaMacroActions {
         NikaVoiceCmds.isCmdAction(value) -> NikaVoiceCmds.performCmd(service, value)
         com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.isAction(value) -> com.google.android.accessibility.talkback.nikafocus.NikaSpeechTweaks.perform(service, value)
         NikaScriptCmds.isAction(value) -> NikaScriptCmds.perform(service, value)
+        NikaMediaActions.isAction(value) -> NikaMediaActions.perform(service, value)
         NikaOpenApps.isAction(value) -> NikaOpenApps.perform(service, value)
         value.startsWith(PREFIX) -> start(service, value.removePrefix(PREFIX))
         else -> return false

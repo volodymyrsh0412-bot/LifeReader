@@ -259,7 +259,7 @@ class NikaClock private constructor(private val service: TalkBackService) {
     val cal = Calendar.getInstance()
     // Up to a minute late is still the scheduled minute; later than that says the real time.
     cal.timeInMillis = if (now - target <= 60_000L) target else now
-    if (!inQuiet(cal.get(Calendar.HOUR_OF_DAY))) {
+    if (!inQuiet(cal.get(Calendar.HOUR_OF_DAY)) && !com.google.android.accessibility.talkback.watch.NikaWatch.locked(service)) {
       speak(timeAndBattery(cal), false)
     }
     scheduleClock()

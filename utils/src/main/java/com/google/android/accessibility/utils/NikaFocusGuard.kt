@@ -36,9 +36,45 @@ object NikaFocusGuard {
   private var am: AudioManager? = null
   private var quiet = 0
 
+  /**
+   * Nika 834: says whether the speech must leave the sound to the voice input now (the switch "Free the sound during
+   * voice input" is on and the keyboard is on the screen or the microphone works).
+   */
+  @JvmField @Volatile var forVoiceInput: java.util.function.BooleanSupplier? = null
+  private var lastFree = false
+
+  private fun voiceInputNow(): Boolean {
+    val free =
+      try {
+        forVoiceInput?.asBoolean == true
+      } catch (e: RuntimeException) {
+        false
+      }
+    if (free != lastFree) {
+      lastFree = free
+      NikaDiag.log("focus", "nika834 the keyboard is on the screen, Nika speaks without taking the sound: " + free)
+    }
+    return free
+  }
+
+  /** Nika 834: gives the focus back if Nika still holds it when the keyboard appears. */
+  @JvmStatic
+  fun freeForVoiceInput() {
+    val g = giveBack ?: return
+    if (!voiceInputNow()) return
+    released()
+    NikaDiag.log("focus", "nika834 the sound is given back for the voice input")
+    try {
+      g.run()
+    } catch (e: RuntimeException) {
+      // nothing more to do
+    }
+  }
+
   /** True: speak without taking the focus (the screen is off and another app plays sound). */
   @JvmStatic
   fun skipFocus(context: Context, audioManager: AudioManager): Boolean {
+    if (voiceInputNow()) return true
     try {
       val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
       if (pm.isInteractive) return false
