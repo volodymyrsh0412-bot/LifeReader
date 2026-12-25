@@ -96,7 +96,9 @@ public final class SystemActionPerformer {
     } else {
       return service.performGlobalAction(id);
     }
-    return false;
+    // Nika 839: a watch does not have this action, and nothing happened without a word.
+    return id == AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS
+        && com.google.android.accessibility.talkback.watch.NikaWatch.notifications();
   }
 
   public void setActorState(ActorStateWritable actorState) {

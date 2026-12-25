@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_sg_faces">Faces</string>
+  <string name="nika_sg_hearts">Hearts and feelings</string>
+  <string name="nika_sg_hands">Hand gestures</string>
+  <string name="nika_sg_people">People</string>
+  <string name="nika_sg_animals">Animals and nature</string>
+  <string name="nika_sg_food">Food</string>
+  <string name="nika_sg_travel">Travel and weather</string>
+  <string name="nika_sg_holidays">Holidays and sport</string>
+  <string name="nika_sg_objects">Objects</string>
+  <string name="nika_sg_symbols">Symbols</string>
+  <string name="nika_sg_flags">Flags</string>
+  <string name="nika_sg_punct">Punctuation</string>
+  <string name="nika_sg_money">Money</string>
+  <string name="nika_sg_math">Mathematics</string>
+  <string name="nika_sg_other">Other signs</string>
+  <string name="nika_sg_search">Search</string>
+  <string name="nika_sg_search_hint">For example: heart</string>
+  <string name="nika_sg_nothing">Nothing found: %1$s</string>
+  <string name="nika_sg_to_auto">Mode: I scroll myself. Switch to: Nika says the names</string>
+  <string name="nika_sg_to_list">Mode: Nika says the names. Switch to: I scroll myself</string>
+  <string name="nika_sg_pause">Pause between the names: %1$d s</string>
+  <string name="nika_sg_typed">Typed: %1$s</string>
+  <string name="nika_sg_not_typed">Could not type it here</string>
+  <string name="nika_sg_previous">Previous</string>
+  <string name="nika_sg_next">Next</string>
+  <string name="nika_sg_closed">The list is closed</string>
+  <string name="nika_lk_title">Send the keys to the watch</string>
+  <string name="nika_lk_summary">The keys of GPT, Gemini and other services go to Nika on the watch</string>
+  <string name="nika_lk_no_keys">There is no key in Nika on the phone yet</string>
+  <string name="nika_lk_no_watch">The watch was not found. Check that it is connected and has the same version of Nika</string>
+  <string name="nika_lk_sent">Sent: %1$s. Confirm on the watch %2$s</string>
+  <string name="nika_lk_ask_title">Keys from the phone</string>
+  <string name="nika_lk_ask">Accept the keys: %1$s?</string>
+  <string name="nika_lk_yes">Yes</string>
+  <string name="nika_lk_no">No</string>
+  <string name="nika_lk_got">Keys received: %1$s</string>
+  <string name="nika_lk_done">The watch received the keys</string>
+  <string name="nika_lk_volume">Phone: %1$d per cent</string>
+  <string name="nika_wa_button_n">Button %1$d</string>
+  <string name="nika_wa_button_app2">Nika: button 2</string>
+  <string name="nika_wa_button_app3">Nika: button 3</string>
+  <string name="nika_wa_music">Whose music the commands control</string>
+  <string name="nika_wa_music_auto">Automatic: where it plays</string>
+  <string name="nika_wa_music_watch">The watch</string>
+  <string name="nika_wa_music_phone">The phone</string>
+  <string name="nika_wa_notif">Access to notifications</string>
+  <string name="nika_wa_notif_note">With it Nika reads the notifications aloud</string>
+  <string name="nika_wa_notif_none">This watch does not have such a setting</string>
+  <string name="nika_wa_notif_fail">The notifications did not open. Give Nika access to them on the page “Nika on the watch”</string>
+  <string name="nika_wa_keys">Keys of the AI services</string>
+  <string name="nika_wa_keys_note">Send them from the phone: settings of Nika, “Other settings”, “Send the keys to the watch”</string>
+  <string name="nika_wa_describe">Describe the screen</string>
+  <string-array name="nika_sg_punct_names">
+    <item>full stop</item>
+    <item>comma</item>
+    <item>question mark</item>
+    <item>exclamation mark</item>
+    <item>colon</item>
+    <item>semicolon</item>
+    <item>dash</item>
+    <item>hyphen</item>
+    <item>ellipsis</item>
+    <item>opening angle quote</item>
+    <item>closing angle quote</item>
+    <item>quotation mark</item>
+    <item>apostrophe</item>
+    <item>opening bracket</item>
+    <item>closing bracket</item>
+    <item>opening square bracket</item>
+    <item>closing square bracket</item>
+    <item>opening brace</item>
+    <item>closing brace</item>
+    <item>slash</item>
+    <item>backslash</item>
+    <item>underscore</item>
+  </string-array>
+  <string-array name="nika_sg_money_names">
+    <item>hryvnia</item>
+    <item>euro</item>
+    <item>dollar</item>
+    <item>pound</item>
+    <item>zloty</item>
+  </string-array>
+  <string-array name="nika_sg_math_names">
+    <item>plus</item>
+    <item>minus</item>
+    <item>multiply</item>
+    <item>divide</item>
+    <item>equals</item>
+    <item>per cent</item>
+    <item>less than</item>
+    <item>greater than</item>
+    <item>plus or minus</item>
+    <item>degree</item>
+    <item>one half</item>
+    <item>one quarter</item>
+    <item>squared</item>
+    <item>cubed</item>
+  </string-array>
+  <string-array name="nika_sg_other_names">
+    <item>at sign</item>
+    <item>hash</item>
+    <item>number sign</item>
+    <item>ampersand</item>
+    <item>asterisk</item>
+    <item>tilde</item>
+    <item>caret</item>
+    <item>vertical bar</item>
+    <item>section</item>
+    <item>copyright</item>
+    <item>registered</item>
+    <item>trademark</item>
+    <item>bullet</item>
+    <item>right arrow</item>
+    <item>left arrow</item>
+    <item>up arrow</item>
+    <item>down arrow</item>
+    <item>check mark</item>
+  </string-array>
+</resources>

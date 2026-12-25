@@ -37,8 +37,8 @@
   <string name="nika_wa_term_f">No end date</string>
   <string name="nika_wa_button">Action of the button</string>
   <string name="nika_wa_button_how">How to set the button</string>
-  <string name="nika_wa_button_how_text">On a Galaxy Watch: settings of the watch, Advanced features, Customize buttons, Double press. Choose the program “Nika: button”.</string>
-  <string name="nika_wa_button_app">Nika: button</string>
+  <string name="nika_wa_button_how_text">On a Galaxy Watch: settings of the watch, “Buttons and gestures”. On some versions: “Advanced features”, “Customize keys”. Choose how to press and the program “Nika: button 1”, “2” or “3”. The action of each one is chosen here.</string>
+  <string name="nika_wa_button_app">Nika: button 1</string>
   <string name="nika_wa_say">What you can say</string>
   <string name="nika_wa_say_text">Volume up, volume down, next song, previous song, pause, what time is it, battery, go home, go back, notifications, answer, decline, call and a name, open and a program. Your own phrases: Other settings, Voice commands.</string>
   <string name="nika_wa_allow">Permissions</string>

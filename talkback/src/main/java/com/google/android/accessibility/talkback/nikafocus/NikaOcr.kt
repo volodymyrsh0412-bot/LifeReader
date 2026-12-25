@@ -142,7 +142,12 @@ object NikaOcr {
       // The recognition of Vivo reads Cyrillic as strange Latin letters: for such languages Tesseract is used.
       val vivoLatin = !forceAi && engine != "offline" && wantsCyrillic(service) && chooseProvider(service) == "vivo"
       if (vivoLatin) NikaDiag.log("ocr", "Vivo reads only Latin letters: Tesseract is used")
-      val text = if ((engine == "offline" || vivoLatin) && !forceAi) offline(service, bmp) else online(service, bmp, forceAi)
+      // Nika 839: it is hard to type a key on a watch, so without one the text is read by the watch itself.
+      val noKeyOnWatch =
+        com.google.android.accessibility.talkback.watch.NikaWatch.isWatch() &&
+          chooseProvider(service).let { it.isEmpty() || keyOf(service, it).isEmpty() }
+      if (noKeyOnWatch) NikaDiag.log("ocr", "no key on the watch: Tesseract is used")
+      val text = if (noKeyOnWatch || (engine == "offline" || vivoLatin) && !forceAi) offline(service, bmp) else online(service, bmp, forceAi)
       finish(service, text, null)
     } catch (e: Exception) {
       finish(service, null, e)

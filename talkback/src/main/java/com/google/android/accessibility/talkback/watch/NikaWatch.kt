@@ -45,6 +45,10 @@ import com.google.android.accessibility.utils.SharedPreferencesUtils
 object NikaWatch {
   const val PREF_BUTTON = "nika_wa_button"
   private const val PREF_SEEDED = "nika_wa_seeded"
+  private const val PREF_SEEDED_839 = "nika_wa_seeded_839"
+  /** Nika 839: whose music the commands control: "auto", "watch" or "phone". */
+  const val PREF_MUSIC = "nika_wa_music"
+  private const val MUSIC_HERE_MS = 10 * 60_000L
   private const val SPEECH_ACTIVITY = "com.google.android.accessibility.talkback.watch.NikaSpeechActivity"
   private const val LICENSE_CACHE_MS = 60_000L
   private const val LICENSE_CHECK_MS = 30 * 60_000L
@@ -71,7 +75,11 @@ object NikaWatch {
       )
       if (!prefs(service).getBoolean(PREF_SEEDED, false)) {
         restoreCommands(service)
-        prefs(service).edit().putBoolean(PREF_SEEDED, true).apply()
+        prefs(service).edit().putBoolean(PREF_SEEDED, true).putBoolean(PREF_SEEDED_839, true).apply()
+      } else if (!prefs(service).getBoolean(PREF_SEEDED_839, false)) {
+        // Only the new command: the ones that the person removed do not come back.
+        restoreCommands(service, setOf("wa_screen"))
+        prefs(service).edit().putBoolean(PREF_SEEDED_839, true).apply()
       }
     } catch (e: RuntimeException) {
       NikaDiag.log("watch", "start: $e")
@@ -170,25 +178,113 @@ object NikaWatch {
     )
   }
 
+  /** Nika 839: there are three programs "Nika: button", so that every way to press can have its own action. */
   @JvmStatic
-  fun buttonAction(context: Context): String =
-    prefs(context).getString(PREF_BUTTON, NikaVoiceCmds.ACTION_LISTEN) ?: NikaVoiceCmds.ACTION_LISTEN
+  fun buttonPref(number: Int): String = if (number <= 1) PREF_BUTTON else PREF_BUTTON + number
 
-  /** The program "Nika: button": the watch opens it by a double press of its button. */
   @JvmStatic
-  fun button(): Boolean {
+  fun buttonAction(context: Context, number: Int): String {
+    val usual =
+      when (number) {
+        2 -> NikaMediaActions.UP
+        3 -> NikaMediaActions.DOWN
+        else -> NikaVoiceCmds.ACTION_LISTEN
+      }
+    return prefs(context).getString(buttonPref(number), usual) ?: usual
+  }
+
+  /** The program "Nika: button": the watch opens it by a press of its button. */
+  @JvmStatic
+  fun button(number: Int): Boolean {
     val service = TalkBackService.getInstance() ?: return false
-    val action = buttonAction(service)
-    NikaDiag.log("watch", "button: $action")
+    val action = buttonAction(service, number)
+    NikaDiag.log("watch", "button $number: $action")
     // The window of the button closes first, so that the action goes to the screen below it.
     handler.postDelayed({ service.performNikaKeyAction(action) }, 400)
     return true
   }
 
+  // ---------------------------------------------------------------- the music and the notifications (Nika 839)
+
+  private var musicHereAt = 0L
+
+  /** Whether a command for the music goes to the phone. Never on a phone. */
+  @JvmStatic
+  fun musicOnPhone(context: Context): Boolean {
+    if (!isWatch()) return false
+    return when (prefs(context).getString(PREF_MUSIC, "auto")) {
+      "watch" -> false
+      "phone" -> true
+      else -> {
+        val now = SystemClock.elapsedRealtime()
+        val active = context.getSystemService(android.media.AudioManager::class.java)?.isMusicActive == true
+        if (active) musicHereAt = now
+        // The music of the watch that was just paused is still the music of the watch.
+        !active && (musicHereAt == 0L || now - musicHereAt > MUSIC_HERE_MS)
+      }
+    }
+  }
+
+  /**
+   * A watch has no action "Notifications" for a screen reader. With the access Nika reads them; without it she opens the
+   * list as a finger does, and says so if nothing changed. False on a phone: there the usual action works.
+   */
+  @JvmStatic
+  fun notifications(): Boolean {
+    if (!isWatch()) return false
+    val service = TalkBackService.getInstance() ?: return false
+    if (com.google.android.accessibility.talkback.notificationlist.NotificationList.isAccessGranted(service)) {
+      com.google.android.accessibility.talkback.nikafocus.NikaReadNotifs.perform(service)
+      return true
+    }
+    service.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME)
+    handler.postDelayed(
+      {
+        val before = screen(service)
+        swipeToNotifications(service)
+        handler.postDelayed(
+          {
+            val same = screen(service) == before
+            NikaDiag.log("watch", "notifications by a swipe, the screen changed: " + !same)
+            if (same) NikaVoiceCmds.say(service, service.getString(R.string.nika_wa_notif_fail))
+          },
+          1500L,
+        )
+      },
+      1000L,
+    )
+    return true
+  }
+
+  private fun screen(service: TalkBackService): String {
+    val root = service.rootInActiveWindow ?: return ""
+    return root.packageName.toString() + root.windowId +
+      com.google.android.accessibility.talkback.nikafocus.NikaQuickActions.nodes(root).joinToString("|") {
+        (it.contentDescription ?: it.text ?: "").toString()
+      }
+  }
+
+  /** On a Galaxy Watch the notifications are to the left of the face, on the others below it. */
+  private fun swipeToNotifications(service: TalkBackService) {
+    val size = service.resources.displayMetrics
+    val w = size.widthPixels.toFloat()
+    val h = size.heightPixels.toFloat()
+    val path = android.graphics.Path()
+    if (android.os.Build.MANUFACTURER.equals("samsung", ignoreCase = true)) {
+      path.moveTo(w * 0.15f, h * 0.5f)
+      path.lineTo(w * 0.9f, h * 0.5f)
+    } else {
+      path.moveTo(w * 0.5f, h * 0.95f)
+      path.lineTo(w * 0.5f, h * 0.2f)
+    }
+    val stroke = android.accessibilityservice.GestureDescription.StrokeDescription(path, 0L, 250L)
+    service.dispatchGesture(android.accessibilityservice.GestureDescription.Builder().addStroke(stroke).build(), null, null)
+  }
+
   // ---------------------------------------------------------------- the ready commands
 
   /** Adds the ready commands that are not in the list. The commands of the person stay. */
-  fun restoreCommands(context: Context) {
+  fun restoreCommands(context: Context, only: Set<String>? = null) {
     val list = NikaVoiceCmds.load(context)
     val have = list.map { it.id }.toSet()
     fun s(id: Int) = context.getString(id)
@@ -205,12 +301,13 @@ object NikaWatch {
         Triple("wa_back", s(R.string.shortcut_value_back), "назад; go back"),
         Triple("wa_notif", s(R.string.shortcut_value_notifications), "сповіщення; уведомления; notifications"),
         Triple("wa_quick", s(R.string.shortcut_value_quick_settings), "швидкі налаштування; быстрые настройки; quick settings"),
+        Triple("wa_screen", "nika_ocr_screen", "що на екрані; опиши екран; прочитай екран; візуальний помічник; что на экране; опиши экран; прочитай экран; what is on the screen; describe the screen"),
         Triple("wa_answer", NikaCallActions.ACTION, "відповісти; прийняти дзвінок; прийняти виклик; ответить; принять вызов; answer"),
         Triple("wa_decline", NikaCallActions.DECLINE, "відхилити; відхилити дзвінок; отклонить; отклонить вызов; decline"),
         Triple("wa_end", NikaCallActions.HANGUP, "закінчити дзвінок; завершити дзвінок; покласти трубку; завершить звонок; положить трубку; hang up"),
       )
     for ((id, action, phrases) in ready) {
-      if (id in have) continue
+      if (id in have || (only != null && id !in only)) continue
       val words = phrases.split(";").map { it.trim() }
       list.add(NikaVoiceCmds.Cmd(id, words, NikaVoiceCmds.KIND_ACTION, action, label(context, action) ?: words[0]))
     }

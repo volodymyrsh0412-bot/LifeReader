@@ -446,6 +446,16 @@
             android:taskAffinity="com.google.android.accessibility.talkback.NotificationListAffinity"
             android:theme="@style/NotificationListTheme" />
 
+        <!-- Nika 839: messages of Nika on the other device (the phone or the watch), from Google Play services. -->
+        <service
+            android:name="com.google.android.accessibility.talkback.watch.NikaLinkService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.MESSAGE_RECEIVED" />
+                <data android:scheme="wear" android:host="*" android:pathPrefix="/nika" />
+            </intent-filter>
+        </service>
+
         <!-- Receives notifications for that list while the user has given notification access. -->
         <service
             android:name="com.google.android.accessibility.talkback.notificationlist.NotificationListService"

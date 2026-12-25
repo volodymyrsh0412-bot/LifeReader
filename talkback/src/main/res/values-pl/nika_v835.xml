@@ -35,8 +35,8 @@
   <string name="nika_wa_term_f">Bezterminowo</string>
   <string name="nika_wa_button">Działanie przycisku</string>
   <string name="nika_wa_button_how">Jak ustawić przycisk</string>
-  <string name="nika_wa_button_how_text">Na Galaxy Watch: ustawienia zegarka, Funkcje zaawansowane, Dostosuj przyciski, Podwójne naciśnięcie. Wybierz program „Nika: przycisk”.</string>
-  <string name="nika_wa_button_app">Nika: przycisk</string>
+  <string name="nika_wa_button_how_text">Na Galaxy Watch: ustawienia zegarka, „Przyciski i gesty”. W niektórych wersjach: „Funkcje zaawansowane”, „Dostosuj przyciski”. Wybierz naciśnięcie i program „Nika: przycisk 1”, „2” lub „3”. Działanie każdego wybiera się tutaj.</string>
+  <string name="nika_wa_button_app">Nika: przycisk 1</string>
   <string name="nika_wa_say">Co można powiedzieć</string>
   <string name="nika_wa_say_text">volume up, volume down, next song, previous song, pause, battery, go home, go back, notifications, answer, decline, „call” i imię, „open” i nazwa programu. Własne frazy: Inne ustawienia, Polecenia głosowe.</string>
   <string name="nika_wa_allow">Uprawnienia</string>

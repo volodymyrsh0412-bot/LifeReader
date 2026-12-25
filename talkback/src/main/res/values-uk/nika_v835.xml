@@ -35,8 +35,8 @@
   <string name="nika_wa_term_f">Безстроково</string>
   <string name="nika_wa_button">Дія кнопки</string>
   <string name="nika_wa_button_how">Як налаштувати кнопку</string>
-  <string name="nika_wa_button_how_text">На Galaxy Watch: налаштування годинника, «Додаткові функції», «Налаштувати кнопки», «Подвійне натискання». Виберіть програму «Ніка: кнопка».</string>
-  <string name="nika_wa_button_app">Ніка: кнопка</string>
+  <string name="nika_wa_button_how_text">На Galaxy Watch: налаштування годинника, «Кнопки й жести». На деяких версіях: «Додаткові функції», «Налаштувати кнопки». Виберіть натискання і програму «Ніка: кнопка 1», «2» або «3». Дія кожної вибирається тут.</string>
+  <string name="nika_wa_button_app">Ніка: кнопка 1</string>
   <string name="nika_wa_say">Що можна сказати</string>
   <string name="nika_wa_say_text">Голосніше, тихіше, наступна пісня, попередня пісня, пауза, котра година, заряд, додому, назад, сповіщення, відповісти, відхилити, «подзвони» та ім’я, «відкрий» і назва програми. Свої фрази: «Інші налаштування», «Голосові команди».</string>
   <string name="nika_wa_allow">Дозволи</string>

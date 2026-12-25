@@ -704,4 +704,8 @@
         android:key="pref_nika_smart_voice"
         android:summary="@string/nika_smv_menu_summary"
         android:title="@string/nika_smv_title" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+        android:key="pref_nika_watch_keys"
+        android:summary="@string/nika_lk_summary"
+        android:title="@string/nika_lk_title" />
 </PreferenceScreen>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <!-- A watch has no camera: the action describes the screen there. -->
+  <string name="nika_act_gem_visual">Describe the screen</string>
+  <string name="nika_act_gem_visual_start">Describe the screen now</string>
+</resources>

@@ -2,8 +2,8 @@
 <resources>
   <string name="nika_act_send">Send the message</string>
   <string name="nika_act_space">Type a space</string>
-  <string name="nika_act_kb_emoji">Keyboard: emoji</string>
-  <string name="nika_act_kb_symbols">Keyboard: symbols and digits</string>
+  <string name="nika_act_kb_emoji">Emoji</string>
+  <string name="nika_act_kb_symbols">Signs and symbols</string>
   <string name="nika_act_btn_remember">Remember this button</string>
   <string name="nika_act_btn_press">Press the remembered button</string>
   <string name="nika_act_share_item">Share the picture of the focused item</string>

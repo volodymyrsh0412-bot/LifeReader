@@ -59,4 +59,6 @@ android {
 dependencies {
     implementation("com.google.mlkit:translate:17.0.3")
     implementation("com.google.mlkit:language-id:17.0.6")
+    // Nika 839: the link between the phone and the watch.
+    implementation("com.google.android.gms:play-services-wearable:18.2.0")
 }

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_sg_faces">Twarze</string>
+  <string name="nika_sg_hearts">Serca i uczucia</string>
+  <string name="nika_sg_hands">Gesty dłoni</string>
+  <string name="nika_sg_people">Ludzie</string>
+  <string name="nika_sg_animals">Zwierzęta i przyroda</string>
+  <string name="nika_sg_food">Jedzenie</string>
+  <string name="nika_sg_travel">Podróże i pogoda</string>
+  <string name="nika_sg_holidays">Święta i sport</string>
+  <string name="nika_sg_objects">Przedmioty</string>
+  <string name="nika_sg_symbols">Symbole</string>
+  <string name="nika_sg_flags">Flagi</string>
+  <string name="nika_sg_punct">Interpunkcja</string>
+  <string name="nika_sg_money">Pieniądze</string>
+  <string name="nika_sg_math">Matematyka</string>
+  <string name="nika_sg_other">Inne znaki</string>
+  <string name="nika_sg_search">Szukaj</string>
+  <string name="nika_sg_search_hint">Na przykład: serce</string>
+  <string name="nika_sg_nothing">Nic nie znaleziono: %1$s</string>
+  <string name="nika_sg_to_auto">Tryb: przewijam sam. Przełącz: Nika czyta nazwy</string>
+  <string name="nika_sg_to_list">Tryb: Nika czyta nazwy. Przełącz: przewijam sam</string>
+  <string name="nika_sg_pause">Przerwa między nazwami: %1$d s</string>
+  <string name="nika_sg_typed">Wstawiono: %1$s</string>
+  <string name="nika_sg_not_typed">Nie udało się tu wstawić</string>
+  <string name="nika_sg_previous">Poprzedni</string>
+  <string name="nika_sg_next">Następny</string>
+  <string name="nika_sg_closed">Lista zamknięta</string>
+  <string name="nika_lk_title">Wyślij klucze na zegarek</string>
+  <string name="nika_lk_summary">Klucze GPT, Gemini i innych usług trafią do Niki na zegarku</string>
+  <string name="nika_lk_no_keys">W Nice na telefonie nie ma jeszcze żadnego klucza</string>
+  <string name="nika_lk_no_watch">Nie znaleziono zegarka. Sprawdź, czy jest połączony i ma tę samą wersję Niki</string>
+  <string name="nika_lk_sent">Wysłano: %1$s. Potwierdź na zegarku %2$s</string>
+  <string name="nika_lk_ask_title">Klucze z telefonu</string>
+  <string name="nika_lk_ask">Przyjąć klucze: %1$s?</string>
+  <string name="nika_lk_yes">Tak</string>
+  <string name="nika_lk_no">Nie</string>
+  <string name="nika_lk_got">Otrzymano klucze: %1$s</string>
+  <string name="nika_lk_done">Zegarek otrzymał klucze</string>
+  <string name="nika_lk_volume">Telefon: %1$d procent</string>
+  <string name="nika_wa_button_n">Przycisk %1$d</string>
+  <string name="nika_wa_button_app2">Nika: przycisk 2</string>
+  <string name="nika_wa_button_app3">Nika: przycisk 3</string>
+  <string name="nika_wa_music">Czyją muzyką sterują polecenia</string>
+  <string name="nika_wa_music_auto">Automatycznie: tam, gdzie gra</string>
+  <string name="nika_wa_music_watch">Zegarka</string>
+  <string name="nika_wa_music_phone">Telefonu</string>
+  <string name="nika_wa_notif">Dostęp do powiadomień</string>
+  <string name="nika_wa_notif_note">Z nim Nika czyta powiadomienia na głos</string>
+  <string name="nika_wa_notif_none">Ten zegarek nie ma takiego ustawienia</string>
+  <string name="nika_wa_notif_fail">Powiadomienia się nie otworzyły. Daj Nice dostęp na stronie „Nika na zegarku”</string>
+  <string name="nika_wa_keys">Klucze usług AI</string>
+  <string name="nika_wa_keys_note">Wyślij je z telefonu: ustawienia Niki, „Inne ustawienia”, „Wyślij klucze na zegarek”</string>
+  <string name="nika_wa_describe">Opis ekranu</string>
+  <string-array name="nika_sg_punct_names">
+    <item>kropka</item>
+    <item>przecinek</item>
+    <item>pytajnik</item>
+    <item>wykrzyknik</item>
+    <item>dwukropek</item>
+    <item>średnik</item>
+    <item>myślnik</item>
+    <item>łącznik</item>
+    <item>wielokropek</item>
+    <item>otwórz cudzysłów ostrokątny</item>
+    <item>zamknij cudzysłów ostrokątny</item>
+    <item>cudzysłów prosty</item>
+    <item>apostrof</item>
+    <item>otwórz nawias</item>
+    <item>zamknij nawias</item>
+    <item>otwórz nawias kwadratowy</item>
+    <item>zamknij nawias kwadratowy</item>
+    <item>otwórz nawias klamrowy</item>
+    <item>zamknij nawias klamrowy</item>
+    <item>ukośnik</item>
+    <item>ukośnik wsteczny</item>
+    <item>podkreślenie</item>
+  </string-array>
+  <string-array name="nika_sg_money_names">
+    <item>hrywna</item>
+    <item>euro</item>
+    <item>dolar</item>
+    <item>funt</item>
+    <item>złoty</item>
+  </string-array>
+  <string-array name="nika_sg_math_names">
+    <item>plus</item>
+    <item>minus</item>
+    <item>razy</item>
+    <item>podzielić</item>
+    <item>równa się</item>
+    <item>procent</item>
+    <item>mniejsze</item>
+    <item>większe</item>
+    <item>plus minus</item>
+    <item>stopień</item>
+    <item>jedna druga</item>
+    <item>jedna czwarta</item>
+    <item>do kwadratu</item>
+    <item>do sześcianu</item>
+  </string-array>
+  <string-array name="nika_sg_other_names">
+    <item>małpa</item>
+    <item>hasz</item>
+    <item>numer</item>
+    <item>ampersand</item>
+    <item>gwiazdka</item>
+    <item>tylda</item>
+    <item>daszek</item>
+    <item>kreska pionowa</item>
+    <item>paragraf</item>
+    <item>prawa autorskie</item>
+    <item>zastrzeżony</item>
+    <item>znak towarowy</item>
+    <item>punktor</item>
+    <item>strzałka w prawo</item>
+    <item>strzałka w lewo</item>
+    <item>strzałka w górę</item>
+    <item>strzałka w dół</item>
+    <item>ptaszek</item>
+  </string-array>
+</resources>

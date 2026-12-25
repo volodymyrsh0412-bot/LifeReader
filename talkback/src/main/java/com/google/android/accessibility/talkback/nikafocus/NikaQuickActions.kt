@@ -42,11 +42,6 @@ object NikaQuickActions {
   private const val MAX_NODES = 3000
   private val ALL = setOf(SEND, SPACE, EMOJI, SYMBOLS, REMEMBER, PRESS, SHARE_ITEM, LOCATION, NFC)
 
-  private val EMOJI_WORDS = Regex("emoji|емодз|эмодз|эмодж|емодж|смайл|smiley|emotikon|buźk", RegexOption.IGNORE_CASE)
-  private val SYMBOL_WORDS =
-    Regex("символ|сімвал|symbol|^[!?]?123$|^[!?]#1$|^12#$", RegexOption.IGNORE_CASE)
-  private val LETTER_WORDS =
-    Regex("літер|букв|алфав|алфаў|letter|alphabet|liter|^abc$|^абв$|^абг$", RegexOption.IGNORE_CASE)
   private val SPACE_WORDS = setOf("space", "пробіл", "пробел", "прабел", "spacja", "spacebar", "space bar")
 
   @JvmStatic fun isAction(value: String?): Boolean = value != null && value in ALL
@@ -59,8 +54,8 @@ object NikaQuickActions {
       when (value) {
         SEND -> NikaSmartVoice.send(service)
         SPACE -> space(service)
-        EMOJI -> key(service, R.string.nika_kb_emoji_said, EMOJI_WORDS, null)
-        SYMBOLS -> key(service, R.string.nika_kb_symbols_said, SYMBOL_WORDS, LETTER_WORDS)
+        EMOJI -> NikaSignPicker.open(service, true)
+        SYMBOLS -> NikaSignPicker.open(service, false)
         REMEMBER -> remember(service)
         PRESS -> pressRemembered(service)
         SHARE_ITEM -> shareItem(service)
@@ -127,82 +122,42 @@ object NikaQuickActions {
     return service.dispatchGesture(GestureDescription.Builder().addStroke(stroke).build(), null, null)
   }
 
-  /** The key of the keyboard: the shortest name that has the word, the lowest one of the same length. */
-  private fun find(root: AccessibilityNodeInfo, words: Regex): AccessibilityNodeInfo? {
-    val r = Rect()
-    return nodes(root)
-      .filter { !it.isEditable }
-      .map { it to (it.contentDescription ?: it.text ?: "").toString().trim() }
-      .filter { (_, name) -> name.length in 1..45 && words.containsMatchIn(name) }
-      .minWithOrNull(
-        compareBy({ (_, name) -> name.length }, { (n, _) ->
-          n.getBoundsInScreen(r)
-          -r.bottom
-        })
-      )
-      ?.first
-  }
-
-  private fun key(service: TalkBackService, said: Int, words: Regex, back: Regex?) {
-    val root = keyboard(service)
-    if (root == null) {
-      say(service, service.getString(R.string.nika_kb_none))
-      return
-    }
-    // With no keys of letters it is the page of the signs already: back to the letters.
-    val letters = nodes(root).count { n -> (n.contentDescription ?: n.text ?: "").let { it.length == 1 && it[0].isLetter() } }
-    var node: AccessibilityNodeInfo? = null
-    var text = service.getString(said)
-    if (back != null && letters < 10) {
-      node = find(root, back)
-      if (node != null) text = service.getString(R.string.nika_kb_letters_said)
-    }
-    if (node == null) node = find(root, words)
-    if (node == null) {
-      NikaDiag.log("quick", "the key is not found in " + root.packageName + ": " + nodes(root).map { label(it) }.filter { it.length > 1 }.distinct().take(40))
-      say(service, service.getString(R.string.nika_kb_not_found))
-      return
-    }
-    val name = label(node)
-    val ok = press(service, node)
-    NikaDiag.log("quick", "the key \"$name\" of " + root.packageName + ": " + ok)
-    say(service, if (ok) text else service.getString(R.string.nika_btn_failed, name))
-  }
-
-  private fun field(service: TalkBackService): AccessibilityNodeInfo? =
+  internal fun field(service: TalkBackService): AccessibilityNodeInfo? =
     listOf(
         service.findFocus(AccessibilityNodeInfo.FOCUS_INPUT),
         service.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY),
       )
       .firstOrNull { it != null && it.isEditable }
 
-  /** A space at the cursor. The text of a password is hidden, so there the key of the keyboard is pressed. */
+  /** Puts [text] at the cursor. Not for a password: its text is hidden and would be lost. */
+  internal fun insertText(node: AccessibilityNodeInfo, text: String): Boolean {
+    if (node.isPassword) return false
+    val old = NikaSmartEdit.realText(node)
+    val a = if (old.isEmpty() || node.textSelectionStart < 0) old.length else node.textSelectionStart
+    val b = if (old.isEmpty() || node.textSelectionEnd < 0) old.length else node.textSelectionEnd
+    val s = minOf(a, b).coerceIn(0, old.length)
+    val e = maxOf(a, b).coerceIn(0, old.length)
+    val args = Bundle()
+    args.putCharSequence(
+      AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
+      old.substring(0, s) + text + old.substring(e),
+    )
+    if (!node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) return false
+    val sel = Bundle()
+    sel.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, s + text.length)
+    sel.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, s + text.length)
+    node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, sel)
+    return true
+  }
+
+  /** A space at the cursor. In a password the key of the keyboard is pressed. */
   private fun space(service: TalkBackService) {
     val node = field(service)
     if (node == null) {
       say(service, service.getString(R.string.nika_dict_nofield))
       return
     }
-    var ok = false
-    if (!node.isPassword) {
-      val old = NikaSmartEdit.realText(node)
-      val a = if (old.isEmpty() || node.textSelectionStart < 0) old.length else node.textSelectionStart
-      val b = if (old.isEmpty() || node.textSelectionEnd < 0) old.length else node.textSelectionEnd
-      val s = minOf(a, b).coerceIn(0, old.length)
-      val e = maxOf(a, b).coerceIn(0, old.length)
-      val args = Bundle()
-      args.putCharSequence(
-        AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE,
-        old.substring(0, s) + " " + old.substring(e),
-      )
-      ok = node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
-      if (ok) {
-        val sel = Bundle()
-        sel.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, s + 1)
-        sel.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_END_INT, s + 1)
-        node.performAction(AccessibilityNodeInfo.ACTION_SET_SELECTION, sel)
-      }
-    }
+    var ok = insertText(node, " ")
     if (!ok) {
       val bar =
         nodes(keyboard(service)).firstOrNull {

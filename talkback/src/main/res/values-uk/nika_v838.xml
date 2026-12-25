@@ -2,8 +2,8 @@
 <resources>
   <string name="nika_act_send">Надіслати повідомлення</string>
   <string name="nika_act_space">Поставити пробіл</string>
-  <string name="nika_act_kb_emoji">Клавіатура: смайлики</string>
-  <string name="nika_act_kb_symbols">Клавіатура: символи й цифри</string>
+  <string name="nika_act_kb_emoji">Смайлики</string>
+  <string name="nika_act_kb_symbols">Знаки й символи</string>
   <string name="nika_act_btn_remember">Запам\'ятати цю кнопку</string>
   <string name="nika_act_btn_press">Натиснути запам\'ятану кнопку</string>
   <string name="nika_act_share_item">Поділитися знімком елемента у фокусі</string>

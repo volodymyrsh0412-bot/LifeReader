@@ -63,8 +63,17 @@ class NikaWatchFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
       row(getString(R.string.nika_wa_ask), getString(R.string.nika_wa_ask_note)) { askTerm() }
     }
     row(getString(R.string.nika_wa_enter), null) { enterKey() }
-    row(getString(R.string.nika_wa_button), actionName(NikaWatch.buttonAction(ctx))) { chooseButton() }
+    for (n in 1..3) row(getString(R.string.nika_wa_button_n, n), actionName(NikaWatch.buttonAction(ctx, n))) { chooseButton(n) }
     row(getString(R.string.nika_wa_button_how), getString(R.string.nika_wa_button_how_text)) {}
+    row(getString(R.string.nika_wa_music), musicName(ctx)) { chooseMusic() }
+    row(getString(R.string.nika_wa_notif), getString(R.string.nika_wa_notif_note)) {
+      try {
+        startActivity(android.content.Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+      } catch (e: RuntimeException) {
+        toast(getString(R.string.nika_wa_notif_none))
+      }
+    }
+    row(getString(R.string.nika_wa_keys), getString(R.string.nika_wa_keys_note)) {}
     row(getString(R.string.nika_wa_say), getString(R.string.nika_wa_say_text)) {}
     row(getString(R.string.nika_wa_allow), getString(R.string.nika_wa_allow_note)) {
       PermissionUtils.requestPermissions(
@@ -165,22 +174,46 @@ class NikaWatchFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) {
 
   private fun actionName(value: String): String {
     val ctx = context ?: return ""
+    if (value == "nika_ocr_screen") return getString(R.string.nika_wa_describe)
     if (value == NikaVoiceCmds.ACTION_LISTEN) return getString(R.string.nika_act_vc_listen)
     return NikaMacroActions.label(ctx, value) ?: NikaClockActions.label(ctx, value) ?: value
   }
 
-  private fun chooseButton() {
+  private val musicValues = listOf("auto", "watch", "phone")
+
+  private fun musicNames() =
+    listOf(R.string.nika_wa_music_auto, R.string.nika_wa_music_watch, R.string.nika_wa_music_phone).map { getString(it) }
+
+  private fun musicName(ctx: android.content.Context): String {
+    val now = SharedPreferencesUtils.getSharedPreferences(ctx).getString(NikaWatch.PREF_MUSIC, "auto")
+    return musicNames()[musicValues.indexOf(now).coerceAtLeast(0)]
+  }
+
+  private fun chooseMusic() {
+    val act = activity ?: return
+    AlertDialog.Builder(act)
+      .setTitle(R.string.nika_wa_music)
+      .setItems(musicNames().toTypedArray()) { _, which ->
+        SharedPreferencesUtils.getSharedPreferences(act).edit().putString(NikaWatch.PREF_MUSIC, musicValues[which]).apply()
+        rebuild()
+      }
+      .setNegativeButton(android.R.string.cancel, null)
+      .show()
+  }
+
+  private fun chooseButton(number: Int) {
     val act = activity ?: return
     val values = ArrayList<String>()
     values.add(NikaVoiceCmds.ACTION_LISTEN)
     for (a in NikaMediaActions.ACTIONS) values.add(a.value)
     values.add("nika_clock_say")
+    values.add("nika_ocr_screen")
     for (c in NikaMacroActions.CALLS) values.add(c.value)
     for (m in NikaMacros.load(act)) values.add(NikaMacroActions.actionOf(m.id))
     AlertDialog.Builder(act)
-      .setTitle(R.string.nika_wa_button)
+      .setTitle(getString(R.string.nika_wa_button_n, number))
       .setItems(values.map { actionName(it) }.toTypedArray()) { _, which ->
-        SharedPreferencesUtils.getSharedPreferences(act).edit().putString(NikaWatch.PREF_BUTTON, values[which]).apply()
+        SharedPreferencesUtils.getSharedPreferences(act).edit().putString(NikaWatch.buttonPref(number), values[which]).apply()
         rebuild()
       }
       .setNegativeButton(android.R.string.cancel, null)

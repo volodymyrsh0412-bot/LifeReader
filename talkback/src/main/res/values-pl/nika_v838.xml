@@ -2,8 +2,8 @@
 <resources>
   <string name="nika_act_send">Wyślij wiadomość</string>
   <string name="nika_act_space">Wstaw spację</string>
-  <string name="nika_act_kb_emoji">Klawiatura: emotikony</string>
-  <string name="nika_act_kb_symbols">Klawiatura: symbole i cyfry</string>
+  <string name="nika_act_kb_emoji">Emotikony</string>
+  <string name="nika_act_kb_symbols">Znaki i symbole</string>
   <string name="nika_act_btn_remember">Zapamiętaj ten przycisk</string>
   <string name="nika_act_btn_press">Naciśnij zapamiętany przycisk</string>
   <string name="nika_act_share_item">Udostępnij obraz elementu z fokusem</string>

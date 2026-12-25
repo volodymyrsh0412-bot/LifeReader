@@ -49,24 +49,36 @@ object NikaMediaActions {
 
   @JvmStatic
   fun perform(service: TalkBackService, value: String): Boolean {
-    val audio = service.getSystemService(AudioManager::class.java) ?: return false
-    when (value) {
-      UP -> volume(service, audio, AudioManager.ADJUST_RAISE)
-      DOWN -> volume(service, audio, AudioManager.ADJUST_LOWER)
-      PLAY -> key(audio, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
-      NEXT -> key(audio, KeyEvent.KEYCODE_MEDIA_NEXT)
-      PREVIOUS -> key(audio, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
-      else -> return false
+    if (!isAction(value)) return false
+    val here = { local(service, value)?.let { NikaVoiceCmds.say(service, "$it%") } }
+    // Nika 839: on a watch the music usually plays on the phone, and only Nika there can control it.
+    if (com.google.android.accessibility.talkback.watch.NikaWatch.musicOnPhone(service)) {
+      com.google.android.accessibility.talkback.watch.NikaLink.media(service, value) { here() }
+    } else {
+      here()
     }
     return true
   }
 
-  private fun volume(service: TalkBackService, audio: AudioManager, direction: Int) {
+  /** Does the action on this device. The new volume in per cent for the actions of the volume, else null. */
+  fun local(context: Context, value: String): Int? {
+    val audio = context.getSystemService(AudioManager::class.java) ?: return null
+    when (value) {
+      UP -> return volume(audio, AudioManager.ADJUST_RAISE)
+      DOWN -> return volume(audio, AudioManager.ADJUST_LOWER)
+      PLAY -> key(audio, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+      NEXT -> key(audio, KeyEvent.KEYCODE_MEDIA_NEXT)
+      PREVIOUS -> key(audio, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+    }
+    return null
+  }
+
+  private fun volume(audio: AudioManager, direction: Int): Int {
     audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, direction, 0)
     val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
     val now = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
     NikaDiag.log("media", "volume $now of $max")
-    NikaVoiceCmds.say(service, (now * 100 / max).toString() + "%")
+    return now * 100 / max
   }
 
   private fun key(audio: AudioManager, code: Int) {

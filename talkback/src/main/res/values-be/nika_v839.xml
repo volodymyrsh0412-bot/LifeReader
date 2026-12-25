@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_sg_faces">Твары</string>
+  <string name="nika_sg_hearts">Сэрцы і пачуцці</string>
+  <string name="nika_sg_hands">Жэсты рук</string>
+  <string name="nika_sg_people">Людзі</string>
+  <string name="nika_sg_animals">Жывёлы і прырода</string>
+  <string name="nika_sg_food">Ежа</string>
+  <string name="nika_sg_travel">Падарожжы і надвор\'е</string>
+  <string name="nika_sg_holidays">Святы і спорт</string>
+  <string name="nika_sg_objects">Прадметы</string>
+  <string name="nika_sg_symbols">Сімвалы</string>
+  <string name="nika_sg_flags">Сцягі</string>
+  <string name="nika_sg_punct">Знакі прыпынку</string>
+  <string name="nika_sg_money">Грошы</string>
+  <string name="nika_sg_math">Матэматыка</string>
+  <string name="nika_sg_other">Іншыя знакі</string>
+  <string name="nika_sg_search">Пошук</string>
+  <string name="nika_sg_search_hint">Напрыклад: сэрца</string>
+  <string name="nika_sg_nothing">Нічога не знойдзена: %1$s</string>
+  <string name="nika_sg_to_auto">Рэжым: гартаю сам. Пераключыць: Ніка называе сама</string>
+  <string name="nika_sg_to_list">Рэжым: Ніка называе сама. Пераключыць: гартаю сам</string>
+  <string name="nika_sg_pause">Паўза паміж назвамі: %1$d с</string>
+  <string name="nika_sg_typed">Устаўлена: %1$s</string>
+  <string name="nika_sg_not_typed">Сюды ўставіць не ўдалося</string>
+  <string name="nika_sg_previous">Папярэдні</string>
+  <string name="nika_sg_next">Наступны</string>
+  <string name="nika_sg_closed">Спіс закрыты</string>
+  <string name="nika_lk_title">Перадаць ключы на гадзіннік</string>
+  <string name="nika_lk_summary">Ключы GPT, Gemini і іншых сэрвісаў трапяць у Ніку на гадзінніку</string>
+  <string name="nika_lk_no_keys">У Ніцы на тэлефоне яшчэ няма ніводнага ключа</string>
+  <string name="nika_lk_no_watch">Гадзіннік не знойдзены. Праверце, ці злучаны ён з тэлефонам і ці стаіць на ім Ніка той самай версіі</string>
+  <string name="nika_lk_sent">Адпраўлена: %1$s. Пацвердзіце на гадзінніку %2$s</string>
+  <string name="nika_lk_ask_title">Ключы з тэлефона</string>
+  <string name="nika_lk_ask">Прыняць ключы: %1$s?</string>
+  <string name="nika_lk_yes">Так</string>
+  <string name="nika_lk_no">Не</string>
+  <string name="nika_lk_got">Ключы атрыманы: %1$s</string>
+  <string name="nika_lk_done">Гадзіннік атрымаў ключы</string>
+  <string name="nika_lk_volume">Тэлефон: %1$d працэнтаў</string>
+  <string name="nika_wa_button_n">Кнопка %1$d</string>
+  <string name="nika_wa_button_app2">Ніка: кнопка 2</string>
+  <string name="nika_wa_button_app3">Ніка: кнопка 3</string>
+  <string name="nika_wa_music">Чыёй музыкай кіруюць каманды</string>
+  <string name="nika_wa_music_auto">Аўтаматычна: дзе грае</string>
+  <string name="nika_wa_music_watch">Гадзінніка</string>
+  <string name="nika_wa_music_phone">Тэлефона</string>
+  <string name="nika_wa_notif">Доступ да апавяшчэнняў</string>
+  <string name="nika_wa_notif_note">З ім Ніка чытае апавяшчэнні ўслых</string>
+  <string name="nika_wa_notif_none">На гэтым гадзінніку такой налады няма</string>
+  <string name="nika_wa_notif_fail">Апавяшчэнні не адкрыліся. Дайце Ніцы доступ да іх на старонцы «Ніка на гадзінніку»</string>
+  <string name="nika_wa_keys">Ключы сэрвісаў ШІ</string>
+  <string name="nika_wa_keys_note">Перадайце іх з тэлефона: налады Нікі, «Іншыя налады», «Перадаць ключы на гадзіннік»</string>
+  <string name="nika_wa_describe">Апісанне экрана</string>
+  <string-array name="nika_sg_punct_names">
+    <item>кропка</item>
+    <item>коска</item>
+    <item>пытальнік</item>
+    <item>клічнік</item>
+    <item>двукроп\'е</item>
+    <item>кропка з коскай</item>
+    <item>працяжнік</item>
+    <item>злучок</item>
+    <item>шматкроп\'е</item>
+    <item>адкрыць двукоссе</item>
+    <item>закрыць двукоссе</item>
+    <item>прамыя двукоссі</item>
+    <item>апостраф</item>
+    <item>адкрыць дужку</item>
+    <item>закрыць дужку</item>
+    <item>адкрыць квадратную дужку</item>
+    <item>закрыць квадратную дужку</item>
+    <item>адкрыць фігурную дужку</item>
+    <item>закрыць фігурную дужку</item>
+    <item>касая рыса</item>
+    <item>адваротная касая рыса</item>
+    <item>падкрэсліванне</item>
+  </string-array>
+  <string-array name="nika_sg_money_names">
+    <item>грыўня</item>
+    <item>еўра</item>
+    <item>долар</item>
+    <item>фунт</item>
+    <item>злоты</item>
+  </string-array>
+  <string-array name="nika_sg_math_names">
+    <item>плюс</item>
+    <item>мінус</item>
+    <item>памножыць</item>
+    <item>падзяліць</item>
+    <item>роўна</item>
+    <item>працэнт</item>
+    <item>менш</item>
+    <item>больш</item>
+    <item>плюс-мінус</item>
+    <item>градус</item>
+    <item>адна другая</item>
+    <item>адна чацвёртая</item>
+    <item>у квадраце</item>
+    <item>у кубе</item>
+  </string-array>
+  <string-array name="nika_sg_other_names">
+    <item>слімак</item>
+    <item>рашотка</item>
+    <item>нумар</item>
+    <item>амперсанд</item>
+    <item>зорачка</item>
+    <item>тыльда</item>
+    <item>каптурок</item>
+    <item>вертыкальная рыса</item>
+    <item>параграф</item>
+    <item>капірайт</item>
+    <item>зарэгістравана</item>
+    <item>гандлёвая марка</item>
+    <item>маркер спіса</item>
+    <item>стрэлка ўправа</item>
+    <item>стрэлка ўлева</item>
+    <item>стрэлка ўверх</item>
+    <item>стрэлка ўніз</item>
+    <item>птушачка</item>
+  </string-array>
+</resources>

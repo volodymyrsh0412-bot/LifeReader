@@ -30,6 +30,30 @@
             android:label="@string/talkback_preferences_title"
             android:theme="@style/TalkBackSettings">
         </activity>
+        <activity
+            android:name="com.google.android.accessibility.talkback.watch.NikaButton2Activity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/nika_wa_button_app2"
+            android:taskAffinity="ua.nika.button"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.google.android.accessibility.talkback.watch.NikaButton3Activity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/nika_wa_button_app3"
+            android:taskAffinity="ua.nika.button"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
         <!-- Nika 835: the watch opens it by a double press of its button. -->
         <activity
             android:name="com.google.android.accessibility.talkback.watch.NikaButtonActivity"

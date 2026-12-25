@@ -23,4 +23,18 @@ class NikaMoreFragment : NikaKeysBaseFragment(R.xml.nika_more_preferences) {
   override val collapseSections: Boolean = true
 
   override fun getTitle(): CharSequence = getText(R.string.nika_more_title)
+
+  /** Nika 839: "Send the keys to the watch". On the watch itself it is not shown. */
+  override fun onCreatePreferences(savedInstanceState: android.os.Bundle?, rootKey: String?) {
+    super.onCreatePreferences(savedInstanceState, rootKey)
+    val keys = findPreference<androidx.preference.Preference>("pref_nika_watch_keys") ?: return
+    keys.isVisible = !com.google.android.accessibility.talkback.watch.NikaWatch.isWatch()
+    keys.setOnPreferenceClickListener {
+      val app = requireContext().applicationContext
+      com.google.android.accessibility.talkback.watch.NikaLink.sendKeys(app) { text ->
+        android.widget.Toast.makeText(app, text, android.widget.Toast.LENGTH_LONG).show()
+      }
+      true
+    }
+  }
 }
