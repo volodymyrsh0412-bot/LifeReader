@@ -69,6 +69,15 @@ public class ScreenshotCapture {
    */
   public static void takeScreenshot(
       AccessibilityService service, CaptureListener listener, Executor executor) {
+    // Nika 843: under the hidden screen the windows are photographed by themselves.
+    if (com.google.android.accessibility.utils.widget.DialogUtils.nikaCurtain) {
+      NikaShot.take(
+          service,
+          /* windowId= */ -1,
+          executor,
+          (picture, state) -> listener.onScreenCaptureFinished(picture, picture != null));
+      return;
+    }
     takeScreenshot(service, listener, executor, WINDOW_ID_NONE);
   }
 

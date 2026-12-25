@@ -106,6 +106,7 @@ object NikaSmartEdit {
 
   private fun show(d: AlertDialog) {
     d.window?.let { com.google.android.accessibility.utils.widget.DialogUtils.setWindowTypeToDialog(it) }
+    com.google.android.accessibility.utils.widget.DialogUtils.nikaHide(d.window) // Nika 843
     d.show()
   }
 

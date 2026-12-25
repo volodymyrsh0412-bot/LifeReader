@@ -71,9 +71,7 @@ class NikaAskFragment : TalkbackBaseFragment() {
       val n = NikaKeys.count(NikaGptSettings.keysRaw(context))
       screen.addPreference(
         item(context, R.string.nika_gpt_set_keys, if (n == 0) getString(R.string.nika_ask_key_none) else getString(R.string.nika_gpt_keys_count, n)) {
-          textDialog(R.string.nika_gpt_set_keys, NikaGptSettings.keysRaw(context), false, R.string.nika_keys_hint) {
-            NikaAskSettings.prefs(context).edit().putString(NikaGptSettings.P_KEYS, it).apply()
-          }
+          NikaAiKeysFragment.open(context, "openai")
         }
       )
       screen.addPreference(
@@ -122,7 +120,8 @@ class NikaAskFragment : TalkbackBaseFragment() {
 
     screen.addPreference(
       item(context, R.string.nika_ask_set_key, if (GeminiApiKey.userKey(prefs).isNotEmpty() || NikaAskSettings.apiKey(context).isNotEmpty()) getString(R.string.nika_ask_key_set) else getString(R.string.nika_ask_key_none)) {
-        keyDialog()
+        // Nika 843: the keys are in one place, "AI keys".
+        NikaAiKeysFragment.open(context, "gemini")
       }
     )
 
@@ -328,12 +327,6 @@ class NikaAskFragment : TalkbackBaseFragment() {
       }
       .setNegativeButton(android.R.string.cancel, null)
       .show()
-  }
-
-  private fun keyDialog() {
-    val act = activity ?: return
-    val prefs = SharedPreferencesUtils.getSharedPreferences(act)
-    textDialog(R.string.nika_ask_set_key, GeminiApiKey.userKeyRaw(prefs), false, R.string.nika_keys_hint) { GeminiApiKey.setUserKey(prefs, it) }
   }
 
   private fun extraDialog() {

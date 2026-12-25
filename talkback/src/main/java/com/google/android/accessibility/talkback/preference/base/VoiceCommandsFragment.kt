@@ -18,7 +18,6 @@ package com.google.android.accessibility.talkback.preference.base
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.text.InputType
@@ -29,6 +28,7 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
 import com.google.android.accessibility.talkback.R
 import com.google.android.accessibility.talkback.TalkBackService
+import com.google.android.accessibility.talkback.ask.NikaAiKeys
 import com.google.android.accessibility.talkback.clock.NikaClockActions
 import com.google.android.accessibility.talkback.macros.NikaKeepAlive
 import com.google.android.accessibility.talkback.macros.NikaMacroActions
@@ -112,19 +112,9 @@ class VoiceCommandsFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) 
       }
       row(group, getString(R.string.nika_vc_lang), languageName(NikaVoiceCmds.language(ctx))) { chooseLanguage() }
       if (engine.id != NikaVoiceEngines.ANDROID) {
-        val has = NikaVoiceCmds.key(ctx, engine.id).isNotEmpty()
-        row(group, getString(R.string.nika_vc_key), getString(if (has) R.string.nika_vc_key_set else R.string.nika_vc_key_empty)) {
-          askText(R.string.nika_vc_key, "") { text ->
-            NikaVoiceCmds.setKey(ctx, engine.id, text)
-            rebuild()
-          }
-        }
-        row(group, getString(R.string.nika_vc_getkey), engine.keyUrl) {
-          try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(engine.keyUrl)))
-          } catch (e: RuntimeException) {
-            Toast.makeText(ctx, R.string.nika_ka_cannot_open, Toast.LENGTH_LONG).show()
-          }
+        // Nika 843: the keys are in one place, "AI keys".
+        row(group, getString(R.string.nika_ak_title), NikaAiKeysFragment.useSummary(ctx, NikaAiKeys.COMMANDS)) {
+          NikaAiKeysFragment.open(ctx, engine.id)
         }
       }
     }
@@ -285,6 +275,7 @@ class VoiceCommandsFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) 
       .setTitle(R.string.nika_vc_engine)
       .setItems(all.map { getString(it.titleRes) + ". " + getString(it.noteRes) }.toTypedArray()) { _, which ->
         pref().edit().putString(NikaVoiceCmds.PREF_ENGINE, all[which].id).apply()
+        NikaAiKeys.makeFirst(act, NikaAiKeys.COMMANDS, all[which].id)
         rebuild()
       }
       .setNegativeButton(android.R.string.cancel, null)

@@ -30,6 +30,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.preference.PreferenceManager
 import com.google.android.accessibility.talkback.R
 import com.google.android.accessibility.talkback.TalkBackService
+import com.google.android.accessibility.talkback.ask.NikaAiKeys
 import com.google.android.accessibility.talkback.macros.NikaVoiceCmds
 import com.google.android.accessibility.utils.NikaDiag
 import com.google.android.accessibility.utils.NikaSilence
@@ -223,28 +224,34 @@ object NikaSmartVoice {
       default
     }
 
-  /**
-   * The API key of the service: its own key here (version 142); the one key of versions 137-141 for the service that was
-   * chosen then; else the key of this service from the settings of the translator.
-   */
-  private fun keyOf(context: Context, provider: String): String {
-    val mine = str(context, keyPref(provider), "").trim()
-    if (mine.isNotEmpty()) return mine.filter { it in '!'..'~' }
-    val old = str(context, PREF_KEY, "").trim()
-    if (old.isNotEmpty() && provider == str(context, PREF_PROVIDER, "auto")) return old.filter { it in '!'..'~' }
-    if (provider == "server") return ""
-    return if (provider == "gemini") pref(context, "nika_tr_gemini_key", "pref_gemini_api_key") else pref(context, "nika_tr_" + provider + "_key")
+  /** The token of the own server. Nika 843: the keys of the services are in one place, "AI keys". */
+  private fun serverToken(context: Context): String {
+    val mine = str(context, keyPref("server"), "").trim()
+    val old = if (str(context, PREF_PROVIDER, "auto") == "server") str(context, PREF_KEY, "").trim() else ""
+    return mine.ifEmpty { old }.filter { it in '!'..'~' }
   }
+
+  private fun order(context: Context): List<String> = NikaAiKeys.order(context, NikaAiKeys.SMART).filter { it in AI }
 
   private fun serverUrl(context: Context): String = str(context, PREF_SERVER, "").trim()
 
-  /** The chosen service, or (auto) the first one that has a key; "" when there is none. */
+  /** The first service that is asked: the own server when it is chosen, or the first one of "AI keys"; "" when there is none. */
   private fun provider(context: Context): String {
     val chosen = str(context, PREF_PROVIDER, "auto")
     if (chosen == "none") return ""
-    if (chosen in AI) return chosen
-    for (p in AI) if (keyOf(context, p).isNotEmpty() && (p != "server" || serverUrl(context).isNotEmpty())) return p
-    return ""
+    if (chosen == "server") return chosen
+    return order(context).firstOrNull() ?: if (serverUrl(context).isNotEmpty()) "server" else ""
+  }
+
+  /** Asks the services of "AI keys" one after another. */
+  private fun askServices(context: Context, ask: String): String {
+    val first = provider(context)
+    return NikaAiKeys.run(context, NikaAiKeys.SMART, { (it as? NikaHttpException)?.code ?: 0 }) { p, key ->
+      if (p !in AI) throw NikaHttpException(404, p)
+      val answer = sendPrompt(context, p, p == first, key, ask)
+      if (answer.isBlank()) throw NikaHttpException(500, "$p: empty answer")
+      answer
+    }
   }
 
   private fun say(service: TalkBackService, text: String) {
@@ -413,7 +420,7 @@ object NikaSmartVoice {
     worker.execute {
       val result =
         try {
-          if (edit && provider != "server") sendPrompt(service, provider, keyOf(service, provider), editOnlyPrompt(service, current, source))
+          if (edit && provider != "server") askServices(service, editOnlyPrompt(service, current, source))
           else correct(service, provider, source, current)
         } catch (e: Exception) {
           NikaDiag.log("smartvoice", provider + " failed: " + e)
@@ -566,21 +573,13 @@ object NikaSmartVoice {
   }
 
   private fun correct(service: Context, provider: String, text: String, current: String = ""): String {
-    val key = keyOf(service, provider)
-    if (key.isEmpty()) throw IllegalStateException("no key for " + provider)
-    if (provider == "server") return askServer(service, key, text, current)
-    val ask = if (current.isBlank()) prompt(service, text) else editPrompt(service, current, text)
-    return sendPrompt(service, provider, key, ask)
+    if (provider == "server") return askServer(service, serverToken(service), text, current)
+    return askServices(service, if (current.isBlank()) prompt(service, text) else editPrompt(service, current, text))
   }
 
   /** Version 143: the request itself, with the final text of the question. */
-  private fun sendPrompt(service: Context, provider: String, key: String, ask: String): String {
-    val own = cleanModel(str(service, PREF_MODEL, "")).let { if (provider == "openai") NikaModels.alive(it) else it }
-    val model =
-      own.ifEmpty { if (provider == "gemini") cleanModel(pref(service, "nika_tr_gemini_model")) else "" }
-        .ifEmpty { MODELS[provider].orEmpty() }
-    return NikaRetry.run("smartvoice", model, provider == "gemini") { request(provider, key, ask, it) }
-  }
+  private fun sendPrompt(service: Context, provider: String, first: Boolean, key: String, ask: String): String =
+    NikaRetry.run("smartvoice", modelOf(service, provider, first), provider == "gemini") { request(provider, key, ask, it) }
 
   private fun request(provider: String, key: String, ask: String, model: String): String {
     val out = StringBuilder()
@@ -767,8 +766,9 @@ object NikaSmartVoice {
   /** The result of the check of the connection, for the settings. */
   class Check(val ok: Boolean, val provider: String, val model: String, val keyFrom: String, val text: String)
 
-  private fun modelOf(context: Context, provider: String): String {
-    val own = cleanModel(str(context, PREF_MODEL, "")).let { if (provider == "openai") NikaModels.alive(it) else it }
+  /** The model that the person chose is for the first service: the others do not know it. */
+  private fun modelOf(context: Context, provider: String, first: Boolean = true): String {
+    val own = (if (first) cleanModel(str(context, PREF_MODEL, "")) else "").let { if (provider == "openai") NikaModels.alive(it) else it }
     return own.ifEmpty { if (provider == "gemini") cleanModel(pref(context, "nika_tr_gemini_model")) else "" }
       .ifEmpty { MODELS[provider].orEmpty() }
   }
@@ -786,10 +786,7 @@ object NikaSmartVoice {
         if (provider.isEmpty()) {
           Check(false, "", "", "", "")
         } else {
-          val own =
-            str(app, keyPref(provider), "").isNotBlank() ||
-              (str(app, PREF_KEY, "").trim().isNotEmpty() && provider == str(app, PREF_PROVIDER, "auto"))
-          val keyFrom = if (keyOf(app, provider).isEmpty()) "" else if (own) "own" else "translator"
+          val keyFrom = "own"
           val model = if (provider == "server") serverUrl(app) else modelOf(app, provider)
           try {
             val answer = correct(app, provider, "привіт як справи кома це перевірка зв'язку")
@@ -817,13 +814,11 @@ object NikaSmartVoice {
       try {
         val provider = provider(app)
         if (provider.isEmpty()) {
-          error = app.getString(R.string.nika_smv_test_noservice)
+          error = app.getString(R.string.nika_ak_need)
         } else {
-          val key = keyOf(app, provider)
-          if (key.isEmpty()) throw IllegalStateException("no key for " + provider)
           answer =
-            if (provider == "server") askServer(app, key, question, "")
-            else sendPrompt(app, provider, key, question)
+            if (provider == "server") askServer(app, serverToken(app), question, "")
+            else askServices(app, question)
           NikaDiag.log("smartvoice", "ask " + provider + ": " + answer.take(200))
         }
       } catch (e: Exception) {

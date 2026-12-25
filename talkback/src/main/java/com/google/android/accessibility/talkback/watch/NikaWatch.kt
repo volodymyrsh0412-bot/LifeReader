@@ -162,6 +162,8 @@ object NikaWatch {
         action.startsWith(NikaMacroActions.actionOf("")) ||
         NikaVoiceCmds.isCmdAction(action) ||
         NikaTranslatorActions.isAction(action) ||
+        action == com.google.android.accessibility.talkback.nikafocus.NikaOcr.PICTURE ||
+        action == com.google.android.accessibility.talkback.nikafocus.NikaOcr.DESCRIBE ||
         NikaClockActions.isAction(action)
     return paid && lockedAloud(service)
   }

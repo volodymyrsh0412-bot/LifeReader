@@ -183,7 +183,7 @@ class ScriptStore private constructor(private val context: Context) {
   fun settingJson(script: InstalledScript, key: String): String? =
     script.manifest.settings
       .firstOrNull { it.key == key && it.type.hasValue }
-      ?.let { dataPrefs(script.id).getString(SETTING + key, null) ?: it.defaultJson }
+      ?.let { NikaAgentKeys.value(context, script.id, key) ?: dataPrefs(script.id).getString(SETTING + key, null) ?: it.defaultJson }
 
   fun settingsJson(script: InstalledScript): JSONObject =
     JSONObject().apply {
@@ -194,6 +194,7 @@ class ScriptStore private constructor(private val context: Context) {
 
   fun setSetting(id: String, key: String, json: String) {
     dataPrefs(id).edit { putString(SETTING + key, json) }
+    NikaAgentKeys.changed(context, id, key, json)
     notify { it.onSettingChanged(id, key) }
   }
 

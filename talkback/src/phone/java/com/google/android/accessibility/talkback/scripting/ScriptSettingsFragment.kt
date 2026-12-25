@@ -40,7 +40,13 @@ class ScriptSettingsFragment : ScriptScreenFragment() {
 
   override fun build(screen: PreferenceScreen) {
     val script = orClose(store.find(scriptId)) ?: return
-    script.manifest.settings.forEach { screen.addSetting(script, it) }
+    // Nika 843: the keys of the services are not here any more, only the way to them.
+    if (scriptId == NikaAgentKeys.AGENT) {
+      screen.action(getString(R.string.nika_ak_title), getString(R.string.nika_ak_moved)) {
+        com.google.android.accessibility.talkback.preference.base.NikaAiKeysFragment.open(requireContext())
+      }
+    }
+    script.manifest.settings.filterNot { NikaAgentKeys.isCommon(scriptId, it.key) }.forEach { screen.addSetting(script, it) }
   }
 
   private fun PreferenceGroup.addSetting(script: InstalledScript, setting: ScriptSetting) {

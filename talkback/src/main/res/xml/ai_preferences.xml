@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
+  <!-- Nika 843: the keys are in one place. -->
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+        android:fragment="com.google.android.accessibility.talkback.preference.base.NikaAiKeysFragment"
+        android:key="pref_nika_ai_keys"
+        android:summary="@string/nika_ak_summary"
+        android:title="@string/nika_ak_title" />
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:fragment="com.google.android.accessibility.talkback.scripting.NikaAgentFragment"
         android:key="pref_nika_ai_agent"

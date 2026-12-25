@@ -26,6 +26,13 @@ object NikaExtraActions {
       "nika_read_notifs",
       "nika_link_actions",
       "nika_repeat_notif",
+      // Nika 843
+      NikaOcr.PICTURE,
+      NikaOcr.DESCRIBE,
+      NikaBeMyEyes.ITEM,
+      NikaBeMyEyes.SCREEN,
+      NikaBeMyEyes.CALL,
+      NikaTouchGuard.ACTION,
     )
 
   @JvmStatic fun isExtra(value: String?): Boolean = value != null && (VALUES.contains(value) || NikaQuickActions.isAction(value))

@@ -17,7 +17,6 @@ package com.google.android.accessibility.talkback.ask
 
 import android.content.Context
 import android.content.SharedPreferences
-import com.google.android.accessibility.talkback.actor.gemini.GeminiApiKey
 import com.google.android.accessibility.talkback.actor.gemini.GeminiModel
 import com.google.android.accessibility.utils.SharedPreferencesUtils
 
@@ -45,17 +44,7 @@ object NikaAskSettings {
   fun prefs(context: Context): SharedPreferences = SharedPreferencesUtils.getSharedPreferences(context)
 
   /** The Gemini keys of the person as written (several can be separated by commas), or an empty string. */
-  fun apiKeyRaw(context: Context): String {
-    var key = GeminiApiKey.userKeyRaw(prefs(context))
-    if (key.isEmpty()) {
-      try {
-        key = GeminiApiKey.userKeyRaw(android.preference.PreferenceManager.getDefaultSharedPreferences(context))
-      } catch (e: RuntimeException) {
-        // the second place is optional
-      }
-    }
-    return key
-  }
+  fun apiKeyRaw(context: Context): String = NikaAiKeys.rawFor(context, "gemini", NikaAiKeys.TALK)
 
   /** The Gemini key of the person to use now (the same as for the other AI features), or an empty string. */
   fun apiKey(context: Context): String = NikaKeys.pick(apiKeyRaw(context))

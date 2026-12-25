@@ -251,7 +251,10 @@ object NikaSpeechCloud {
     val code = conn.responseCode
     val stream = if (code in 200..299) conn.inputStream else conn.errorStream
     val text = stream?.bufferedReader()?.use { it.readText() } ?: ""
-    if (code !in 200..299) throw IOException("HTTP $code " + text.take(160))
+    // Nika 843: the code is needed to ask the next key or service.
+    if (code !in 200..299) {
+      throw com.google.android.accessibility.talkback.nikafocus.NikaHttpException(code, "HTTP $code " + text.take(160))
+    }
     return text
   }
 }

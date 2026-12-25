@@ -4,7 +4,7 @@
 export const manifest = {
   "id": "ai-agent",
   "name": "Nika AI",
-  "version": "2.6",
+  "version": "2.7",
   "author": "Nika",
   "description": "Виконує задачу на телефоні: ШІ читає екран і по одній дії натискає, вводить текст, прокручує й відкриває програми. Перед кожною дією питає підтвердження. Працює з Claude, Gemini, GPT, Grok, DeepSeek, Mistral, Groq, OpenRouter, власним сервісом і Vivo. Потрібен ключ вибраного сервісу.",
   "permissions": [
@@ -115,7 +115,7 @@ export const manifest = {
       "type": "list",
       "title": "ШІ для створення плагінів",
       "default": "same",
-      "summary": "Окремо від агента. Наприклад, агент працює на телефоні без інтернету, а плагіни пише GPT чи Gemini з вашим ключем. Ключ вводиться в налаштуваннях вибраного сервісу нижче",
+      "summary": "Окремо від агента. Наприклад, агент працює на телефоні без інтернету, а плагіни пише GPT чи Gemini з вашим ключем. Ключі вписуються в «Ключах ШІ»",
       "options": [
         {
           "value": "same",
@@ -639,7 +639,9 @@ async function httpJson(url, options, what) {
     if (parsed && parsed.error) detail = typeof parsed.error === 'string' ? parsed.error : (parsed.error.message || JSON.stringify(parsed.error));
     else if (parsed && parsed.msg) detail = parsed.msg;
     else detail = clip(raw, 200);
-    throw new Error(what + ': помилка ' + response.status + '. ' + clip(detail, 300));
+    const failed = new Error(what + ': помилка ' + response.status + '. ' + clip(detail, 300));
+    failed.status = response.status;
+    throw failed;
   }
   if (parsed === null) throw new Error(what + ': відповідь не схожа на JSON. ' + clip(raw, 200));
   return parsed;
@@ -752,8 +754,33 @@ const PROVIDERS = {
   },
 };
 
+// Version 843: the services of "AI keys" are asked one after another, each with all its keys.
 async function askModel(system, user, forced) {
   const id = String(forced || setting('provider', 'claude'));
+  let list = [id];
+  if (id !== 'local' && !forced) {
+    try { list = backtalk.ai.services(); } catch (e) { list = [id]; }
+    if (!list.length) list = [id];
+  }
+  let first = null;
+  for (const service of list) {
+    for (let attempt = 0; attempt < 10; attempt += 1) {
+      try {
+        return await askService(service, system, user);
+      } catch (e) {
+        if (first === null) first = e;
+        const code = (e && e.status) || 0;
+        if (!code) throw first;
+        const aboutKey = code === 400 || code === 401 || code === 402 || code === 403 || code === 429;
+        let more = false;
+        if (aboutKey) { try { more = backtalk.ai.refused(service, code); } catch (x) { more = false; } }
+        if (!more) break;
+      }
+    }
+  }
+  throw first;
+}
+function askService(id, system, user) {
   if (id === 'claude' || id === 'gemini' || id === 'vivo' || id === 'local') return PROVIDERS[id](system, user);
   if (id === 'custom' || OPENAI_BASES[id]) return PROVIDERS.openaiLike(id, system, user);
   throw new Error('Невідомий сервіс: ' + id);
@@ -1454,9 +1481,9 @@ async function offerCloud(reason) {
   const cloud = CLOUD_ORDER.find((id) => String(setting(id + 'Key', '')).trim());
   if (!cloud) {
     await tellPlugin(reason + '\n\n' + P(
-      'Краще створювати плагіни через Gemini, там є безкоштовний ключ. Налаштування Ніки, «Штучний інтелект», «Nika AI (агент)», «Налаштування»: виберіть Gemini в пункті «ШІ для створення плагінів» і впишіть «Ключ: Gemini».',
-      'Лучше создавать плагины через Gemini, там есть бесплатный ключ. Настройки Ники, «Искусственный интеллект», «Nika AI (агент)», «Настройки»: выберите Gemini в пункте «ШІ для створення плагінів» и впишите «Ключ: Gemini».',
-      'It is better to create plugins with Gemini, it has a free key. Nika settings, the AI agent, Settings: choose Gemini as the AI for plugins and enter its key.'));
+      'Краще створювати плагіни через Gemini, там є безкоштовний ключ. Впишіть його в налаштуваннях Ніки: «Штучний інтелект», «Ключі ШІ», «Gemini».',
+      'Лучше создавать плагины через Gemini, там есть бесплатный ключ. Впишите его в настройках Ники: «Искусственный интеллект», «Ключи ИИ», «Gemini».',
+      'It is better to create plugins with Gemini, it has a free key. Enter it in the Nika settings: Artificial intelligence, AI keys, Gemini.'));
     return '';
   }
   const name = PROVIDER_NAMES[cloud];

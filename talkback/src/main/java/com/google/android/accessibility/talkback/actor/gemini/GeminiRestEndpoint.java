@@ -98,7 +98,11 @@ public class GeminiRestEndpoint implements GeminiEndpoint {
    * a key entered in settings works at once.
    */
   private String apiKey() {
-    return GeminiApiKey.effectiveKey(prefs, builtInApiKey);
+    // Nika 843: Gemini is used for pictures only when it is marked for them in "AI keys".
+    String key =
+        com.google.android.accessibility.talkback.ask.NikaAiKeys.pick(
+            context, "gemini", com.google.android.accessibility.talkback.ask.NikaAiKeys.VISION);
+    return key.isEmpty() ? GeminiApiKey.clean(builtInApiKey) : key;
   }
 
   /** Looked up for each request, so that a model entered in settings is used at once. */

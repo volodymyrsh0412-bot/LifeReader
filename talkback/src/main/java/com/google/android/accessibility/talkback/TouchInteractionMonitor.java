@@ -359,6 +359,8 @@ public class TouchInteractionMonitor
   // Whether this monitor is waiting for a state transition.
   // Motion events will be queued and sent to listeners after the transition has taken place.
   private boolean stateChangeRequested = false;
+  // Nika 843: when the change of the state was asked for.
+  private long nikaStateAskedAt = 0;
   // This is used to monitor whether all 1-finger gesture detectors have failed(cancelled).
   // If the condition met, we can request touch control for touch explore state transition.
   // Before it happens, if
@@ -701,6 +703,18 @@ public class TouchInteractionMonitor
     } else {
       LogUtils.e(LOG_TAG, "Event is null.");
       return;
+    }
+    // Nika 843: a first finger comes down only after all the fingers were lifted. If the end of the old touch was lost (the
+    // screen went dark at the ear), the old touch must not swallow the new one.
+    if (event.getActionMasked() == ACTION_DOWN) {
+      if (followingHeldTouch) {
+        followingHeldTouch = false;
+        com.google.android.accessibility.utils.NikaDiag.log("guard", "the end of a held touch was lost");
+      }
+      if (stateChangeRequested && SystemClock.uptimeMillis() - nikaStateAskedAt > 1500) {
+        com.google.android.accessibility.talkback.nikafocus.NikaTouchGuard.hanging(
+            "the answer of Android about the touch did not come");
+      }
     }
     if (followingHeldTouch) {
       followHeldTouch(event);
@@ -1570,6 +1584,7 @@ public class TouchInteractionMonitor
   }
 
   private void trackStateChangeRequest(int state, String caller) {
+    nikaStateAskedAt = SystemClock.uptimeMillis();
     CallerInfo newComer = new CallerInfo(state, caller, Thread.currentThread().getId());
     synchronized (callerInfos) {
       callerInfos.add(newComer);

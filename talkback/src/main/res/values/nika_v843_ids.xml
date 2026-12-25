@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="nika_links_item" type="id" />
+    <item name="nika_describe_screen" type="id" />
+    <item name="nika_bme_item" type="id" />
+    <item name="nika_bme_screen" type="id" />
+    <item name="nika_bme_call" type="id" />
+</resources>

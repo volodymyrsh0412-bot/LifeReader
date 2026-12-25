@@ -26,6 +26,8 @@ import android.os.PowerManager
 import androidx.annotation.StringRes
 import com.google.android.accessibility.talkback.R
 import com.google.android.accessibility.talkback.TalkBackService
+import com.google.android.accessibility.talkback.ask.NikaAiKeys
+import com.google.android.accessibility.talkback.nikafocus.NikaHttpException
 import com.google.android.accessibility.talkback.utils.SpeechRecognizerPerformer
 import com.google.android.accessibility.talkback.utils.SpeechRecognizerPerformer.SpeechRecognizerRequester
 import com.google.android.accessibility.utils.NikaBeep
@@ -130,16 +132,8 @@ object NikaVoiceCmds {
 
   fun keyPref(engine: String): String = "nika_vc_key_$engine"
 
-  fun key(context: Context, engine: String): String {
-    val p = prefs(context)
-    val own = (p.getString(keyPref(engine), "") ?: "").filter { it in '!'..'~' }
-    if (own.isNotEmpty() || engine != NikaVoiceEngines.GEMINI) return own
-    return (p.getString("pref_gemini_api_key", "") ?: "").filter { it in '!'..'~' }
-  }
-
-  fun setKey(context: Context, engine: String, value: String) {
-    prefs(context).edit().putString(keyPref(engine), value.filter { it in '!'..'~' }).apply()
-  }
+  /** Nika 843: the keys are in one place, "AI keys". */
+  fun key(context: Context, engine: String): String = NikaAiKeys.pick(context, engine, NikaAiKeys.COMMANDS)
 
   // ---------------------------------------------------------------- commands
 
@@ -554,9 +548,8 @@ object NikaVoiceCmds {
       recognizeAndroid(service, seconds, done)
       return
     }
-    val key = key(service, engine)
-    if (key.isEmpty()) {
-      done(false, service.getString(R.string.nika_vc_nokey))
+    if (NikaAiKeys.order(service, NikaAiKeys.COMMANDS).isEmpty()) {
+      done(false, service.getString(R.string.nika_ak_need))
       return
     }
     Thread {
@@ -565,7 +558,10 @@ object NikaVoiceCmds {
         try {
           val wav = NikaSpeechCloud.recordWav(service, seconds * 1000)
           if (wav != null) {
-            result = NikaSpeechCloud.transcribe(engine, key, "", language(service), wav)
+            result =
+              NikaAiKeys.run(service, NikaAiKeys.COMMANDS, { (it as? NikaHttpException)?.code ?: 0 }) { s, key ->
+                NikaSpeechCloud.transcribe(s, key, "", language(service), wav)
+              }
           }
         } catch (e: Exception) {
           ok = false

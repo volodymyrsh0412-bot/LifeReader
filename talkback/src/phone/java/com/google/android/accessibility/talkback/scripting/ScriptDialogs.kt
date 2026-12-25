@@ -213,5 +213,6 @@ class ScriptDialogs(private val context: Context) {
     }
     open = Open(owner, id, dialog, form())
     dialog.show()
+    DialogUtils.nikaHide(dialog.window) // Nika 843
   }
 }

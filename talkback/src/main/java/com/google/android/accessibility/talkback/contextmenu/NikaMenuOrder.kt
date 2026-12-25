@@ -17,6 +17,7 @@
 package com.google.android.accessibility.talkback.contextmenu
 
 import android.content.Context
+import com.google.android.accessibility.talkback.R
 import com.google.android.accessibility.utils.SharedPreferencesUtils
 
 /**
@@ -61,6 +62,57 @@ object NikaMenuOrder {
       arrayOf("pref_show_context_menu_inspect_item_setting_key", "pref_show_context_menu_inspect_item_default", "shortcut_inspect_item", "inspect_item"),
       arrayOf("pref_show_context_menu_copy_screen_tree_setting_key", "pref_show_context_menu_copy_screen_tree_default", "shortcut_copy_screen_tree", "copy_screen_tree"),
     )
+
+  /** Nika 843: the item for links, numbers and cards. Its title in the menu changes, in the settings it is always the same. */
+  private const val LINKS = "i:nika_links_item"
+  private const val OLD_LINKS = "i:nika_link_item"
+
+  /** Nika 843: the functions that wait in "Can be added" until the person puts them into the menu. */
+  private val OPTIONAL =
+    linkedMapOf(
+      "i:nika_describe_screen" to R.string.nika_act_describe_screen,
+      "i:nika_bme_item" to R.string.nika_act_bme_item,
+      "i:nika_bme_screen" to R.string.nika_act_bme_screen,
+      "i:nika_bme_call" to R.string.nika_act_bme_call,
+    )
+
+  /** True for the functions of Nika and for the commands of scripts; the usual items of the menu come and go by themselves. */
+  private fun isNew(key: String): Boolean = key != LINKS && (key.startsWith("t:") || key.startsWith("i:nika_"))
+
+  /** Puts the items of version 843 into the lists, once. */
+  private fun prepare(context: Context) {
+    val order = load(context, ORDER_KEY)
+    val gone = load(context, DELETED_KEY)
+    val hidden = load(context, HIDDEN_KEY)
+    val titles = loadTitles(context)
+    var changed = false
+    for ((key, title) in OPTIONAL) {
+      if (key !in order && key !in gone) {
+        gone.add(key)
+        changed = true
+      }
+      val text = context.getString(title)
+      if (titles[key] != text) {
+        titles[key] = text
+        changed = true
+      }
+    }
+    if (LINKS !in order && LINKS !in gone) {
+      // Links were one item with the pictures: they stay where it was; if it was taken away, the links wait too.
+      val at = order.indexOf(OLD_LINKS)
+      if (OLD_LINKS in gone || OLD_LINKS in hidden) gone.add(LINKS) else if (at >= 0) order.add(at + 1, LINKS) else order.add(LINKS)
+      changed = true
+    }
+    val links = context.getString(R.string.nika_links_title)
+    if (titles[LINKS] != links) {
+      titles[LINKS] = links
+      changed = true
+    }
+    if (!changed) return
+    save(context, ORDER_KEY, order)
+    save(context, DELETED_KEY, gone)
+    saveTitles(context, titles)
+  }
 
   private fun prefs(context: Context) = SharedPreferencesUtils.getSharedPreferences(context)
 
@@ -159,6 +211,7 @@ object NikaMenuOrder {
   /** The list for the settings screen: the saved order plus the items that are switched on. One row for one title. */
   @JvmStatic
   fun listForScreen(context: Context): List<Pair<String, String>> {
+    prepare(context)
     val order = load(context, ORDER_KEY)
     val titles = loadTitles(context)
     val old = "i:script_command"
@@ -201,7 +254,12 @@ object NikaMenuOrder {
   @JvmStatic
   fun apply(context: Context, items: MutableList<ContextMenuItem>) {
     try {
+      // A new phone: what comes with Nika stays in the menu as before.
+      val fresh = load(context, ORDER_KEY).isEmpty()
+      prepare(context)
       val stored = load(context, ORDER_KEY)
+      val gone = load(context, DELETED_KEY)
+      var goneChanged = false
       val hidden = load(context, HIDDEN_KEY).toHashSet()
       hidden.addAll(load(context, DELETED_KEY))
       val titles = loadTitles(context)
@@ -213,17 +271,24 @@ object NikaMenuOrder {
         items.map { item ->
           val k = keyOf(context, item)
           val title = titleOfItem(item)
-          if (known.contains(k) || title.isEmpty()) k else (known.firstOrNull { it != k && titles[it] == title } ?: k)
+          if (known.contains(k) || title.isEmpty() || k == LINKS) k else (known.firstOrNull { it != k && titles[it] == title } ?: k)
         }
       var titlesChanged = false
       var changed = false
       for ((i, k) in keys.withIndex()) {
         val t = titleOfItem(items[i])
-        if (t.isNotEmpty() && titles[k] != t) {
+        if (t.isNotEmpty() && titles[k] != t && k != LINKS) {
           titles[k] = t
           titlesChanged = true
         }
         if (stored.contains(k) || hidden.contains(k)) continue
+        if (!fresh && isNew(k)) {
+          // Nika 843: a new function or a new script does not go into the menu by itself: it waits in "Can be added".
+          gone.add(k)
+          hidden.add(k)
+          goneChanged = true
+          continue
+        }
         var at = -1
         for (j in i + 1 until keys.size) {
           val idx = stored.indexOf(keys[j])
@@ -237,6 +302,7 @@ object NikaMenuOrder {
       }
       if (titlesChanged) saveTitles(context, titles)
       if (changed) save(context, ORDER_KEY, stored)
+      if (goneChanged) save(context, DELETED_KEY, gone)
       val custom = isCustom(context)
       val pairs = items.indices.map { Pair(items[it], keys[it]) }
       val sorted = if (custom) pairs.sortedBy { val p = stored.indexOf(it.second); if (p < 0) Int.MAX_VALUE else p } else pairs

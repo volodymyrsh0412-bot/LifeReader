@@ -48,7 +48,7 @@ object NikaFocusActions {
       Action(NikaDictation.VALUE, R.string.nika_act_dictate),
       Action(NikaReadNotifs.VALUE, R.string.nika_act_readnotifs),
       Action(NikaRepeatNotif.VALUE, R.string.nika_act_repeatnotif),
-      Action(NikaLinkActions.VALUE, R.string.nika_act_links),
+      Action(NikaLinkActions.VALUE, R.string.nika_links_title),
       Action(NikaTapActions.SINGLE, R.string.nika_act_toggle_single_tap),
       Action(NikaTapActions.DIRECT, R.string.nika_act_toggle_direct_click),
       Action(NikaVoiceCmds.ACTION_LISTEN, R.string.nika_act_vc_listen),
@@ -61,6 +61,12 @@ object NikaFocusActions {
       Action(NikaQuickActions.SHARE_ITEM, R.string.nika_act_share_item),
       Action(NikaQuickActions.LOCATION, R.string.nika_act_location),
       Action(NikaQuickActions.NFC, R.string.nika_act_nfc),
+      Action(NikaOcr.PICTURE, R.string.nika_act_describe_item),
+      Action(NikaOcr.DESCRIBE, R.string.nika_act_describe_screen),
+      Action(NikaBeMyEyes.ITEM, R.string.nika_act_bme_item),
+      Action(NikaBeMyEyes.SCREEN, R.string.nika_act_bme_screen),
+      Action(NikaBeMyEyes.CALL, R.string.nika_act_bme_call),
+      Action(NikaTouchGuard.ACTION, R.string.nika_act_touch_restart),
       Action(NikaV129Actions.LAST_APP, R.string.nika_act_last_app),
       Action(NikaV129Actions.RECENT_NEXT, R.string.nika_act_recent_next),
       Action(NikaV129Actions.RECENT_PREV, R.string.nika_act_recent_prev),
@@ -73,6 +79,8 @@ object NikaFocusActions {
       Action(NikaValueActions.CURSOR_RIGHT, R.string.nika_act_cursor_right),
       Action(NikaValueActions.CURSOR_LEFT, R.string.nika_act_cursor_left),
     )
+      // Nika 843: there is no Be My Eyes on a watch.
+      .filter { !NikaBeMyEyes.isAction(it.value) || !com.google.android.accessibility.talkback.watch.NikaWatch.isWatch() }
 
   private fun find(value: String?): Action? = ACTIONS.firstOrNull { it.value == value }
 
@@ -100,6 +108,10 @@ object NikaFocusActions {
     if (NikaV115Actions.isAction(value)) return NikaV115Actions.perform(service, value)
     if (NikaV129Actions.isAction(value)) return NikaV129Actions.perform(service, value)
     if (NikaQuickActions.isAction(value)) return NikaQuickActions.perform(service, value)
+    // Nika 843: the descriptions of pictures were in the group "Translator".
+    if (value == NikaOcr.PICTURE || value == NikaOcr.DESCRIBE) return NikaOcr.perform(service, value)
+    if (NikaBeMyEyes.isAction(value)) return NikaBeMyEyes.perform(service, value)
+    if (value == NikaTouchGuard.ACTION) return NikaTouchGuard.perform(service)
     if (value != "nika_focus_toggle") return false
     try {
       toggle(service)

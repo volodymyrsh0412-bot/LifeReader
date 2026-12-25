@@ -15,10 +15,7 @@
  */
 package com.google.android.accessibility.talkback.ask
 
-import android.accessibilityservice.AccessibilityService
 import android.graphics.Bitmap
-import android.os.Build
-import android.view.Display
 import android.view.accessibility.AccessibilityNodeInfo
 import com.google.android.accessibility.talkback.TalkBackService
 import java.io.ByteArrayOutputStream
@@ -30,39 +27,8 @@ object NikaAskScreen {
 
   /** Takes a screenshot (Android 11 and newer). [done] is called on a worker thread, with null when it failed. */
   fun shoot(service: TalkBackService, done: (Bitmap?) -> Unit) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-      done(null)
-      return
-    }
-    try {
-      service.takeScreenshot(
-        Display.DEFAULT_DISPLAY,
-        worker,
-        object : AccessibilityService.TakeScreenshotCallback {
-          override fun onSuccess(result: AccessibilityService.ScreenshotResult) {
-            var soft: Bitmap? = null
-            try {
-              val hw = Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
-              soft = hw?.copy(Bitmap.Config.ARGB_8888, false)
-            } catch (e: Exception) {
-              soft = null
-            }
-            try {
-              result.hardwareBuffer.close()
-            } catch (e: Exception) {
-              // skip
-            }
-            done(soft)
-          }
-
-          override fun onFailure(errorCode: Int) {
-            done(null)
-          }
-        },
-      )
-    } catch (e: RuntimeException) {
-      done(null)
-    }
+    // Nika 843: also under the hidden screen.
+    com.google.android.accessibility.utils.screencapture.NikaShot.take(service, -1, worker) { picture, _ -> done(picture) }
   }
 
   /** The picture as JPEG, not bigger than [maxSide] pixels on the long side. */

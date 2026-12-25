@@ -218,6 +218,7 @@ object NikaMyMenus {
           }
           .create()
       dialog.window?.let { com.google.android.accessibility.utils.widget.DialogUtils.setWindowTypeToDialog(it) }
+      com.google.android.accessibility.utils.widget.DialogUtils.nikaHide(dialog.window) // Nika 843
       handler.postDelayed(
         {
           try {

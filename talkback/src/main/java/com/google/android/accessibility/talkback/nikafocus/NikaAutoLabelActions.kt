@@ -74,6 +74,7 @@ object NikaAutoLabelActions {
           .setNegativeButton(service.getString(R.string.nika_autolabel_cancel), null)
           .create()
       d.window?.let { com.google.android.accessibility.utils.widget.DialogUtils.setWindowTypeToDialog(it) }
+      com.google.android.accessibility.utils.widget.DialogUtils.nikaHide(d.window) // Nika 843
       d.show()
     } catch (e: RuntimeException) {
       say(service, service.getString(R.string.nika_autolabel_nofocus))

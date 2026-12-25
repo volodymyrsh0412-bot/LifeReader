@@ -199,6 +199,7 @@ public class DimScreenActor implements OnConfigurationChangedListener {
 
     if (!isDimmed) {
       isDimmed = true;
+      DialogUtils.nikaCurtain = true;
       initView();
       addExitInstructionView();
       FocusIndicatorUtils.setAccessibilityFocusAppearance(
@@ -378,6 +379,7 @@ public class DimScreenActor implements OnConfigurationChangedListener {
       isDimmed = false;
       nikaRemoveStrip();
       DialogUtils.nikaDimBrightness = -1f;
+      DialogUtils.nikaCurtain = false;
       isInstructionDisplayed = false;
 
       windowManager.removeViewImmediate(view);

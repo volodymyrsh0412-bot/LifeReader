@@ -1029,6 +1029,7 @@ public class TalkBackService extends AccessibilityServiceCompat
       otherTouchExplorers.stop();
       otherTouchExplorers = null;
     }
+    com.google.android.accessibility.talkback.nikafocus.NikaTouchGuard.stop(this);
     if (shouldUseTalkbackGestureDetection()) {
       unregisterGestureDetection();
     }
@@ -1179,6 +1180,7 @@ public class TalkBackService extends AccessibilityServiceCompat
   public void onAccessibilityEvent(AccessibilityEvent event) {
     if (event != null && event.getEventType() == AccessibilityEvent.TYPE_TOUCH_INTERACTION_START) { com.google.android.accessibility.talkback.ask.NikaAskSession.hush(); }
     com.google.android.accessibility.talkback.nikafocus.NikaSelectionSpeak.onEvent(this, event);
+    boolean nikaQuiet = com.google.android.accessibility.talkback.nikafocus.NikaTouchGuard.onEvent(event);
     if (com.google.android.accessibility.talkback.macros.NikaUnlock.ready(this)) { com.google.android.accessibility.talkback.nikafocus.NikaExtras.onCopyEvent(this, event); }
     com.google.android.accessibility.talkback.nikafocus.NikaStickyHeader.onEvent(event);
     com.google.android.accessibility.utils.NikaDiag.event(this, event);
@@ -1204,6 +1206,9 @@ public class TalkBackService extends AccessibilityServiceCompat
       scriptHost.onAccessibilityEvent(event);
     }
     if (com.google.android.accessibility.talkback.macros.NikaV189.isRepeatedWindowEvent(event)) {
+      return;
+    }
+    if (nikaQuiet) {
       return;
     }
     if (audioDeviceRouter != null) {
@@ -2203,6 +2208,8 @@ public class TalkBackService extends AccessibilityServiceCompat
       registerGestureDetection();
       setSupportClickableLinks(true);
     }
+    com.google.android.accessibility.talkback.ask.NikaAiKeys.migrate(this);
+    com.google.android.accessibility.talkback.nikafocus.NikaTouchGuard.start(this);
 
     Intent intent = new Intent(INTENT_TALKBACK_ENABLED);
     intent.setPackage(getPackageName());
@@ -4765,6 +4772,42 @@ public class TalkBackService extends AccessibilityServiceCompat
     TouchInteractionMonitor touchInteractionMonitor =
         displayIdToTouchInteractionMonitors.get(Display.DEFAULT_DISPLAY);
     return touchInteractionMonitor != null && touchInteractionMonitor.isReadyForDirectClick();
+  }
+
+  /**
+   * Nika 843: stops and starts the listening to the touches, as when the service is turned off and on. A touch that has
+   * not ended is forgotten by Android and by the detector of the gestures. False when Nika does not listen to touches now.
+   */
+  public boolean nikaRestartTouch() {
+    Boolean on = isTouchExplorationEnabled();
+    if (!isServiceActive() || !supportsTouchScreen || on == null || !on || PauseController.isPaused() || isBrailleKeyboardActivated()) {
+      return false;
+    }
+    isTouchInteracting = false;
+    requestTouchExploration(false);
+    new Handler(getMainLooper())
+        .postDelayed(
+            () -> {
+              if (isServiceActive()) {
+                restoreTouchExploration();
+                if (directTouchController != null) {
+                  // The areas of direct touch are forgotten together with the touch.
+                  directTouchController.setPaused(false);
+                }
+              }
+            },
+            120);
+    // The touches must never stay with Android because of a failure on the way.
+    new Handler(getMainLooper())
+        .postDelayed(
+            () -> {
+              if (isServiceActive() && Boolean.FALSE.equals(isTouchExplorationEnabled())) {
+                com.google.android.accessibility.utils.NikaDiag.log("guard", "the touches were not on, once more");
+                restoreTouchExploration();
+              }
+            },
+            900);
+    return true;
   }
 
   /**

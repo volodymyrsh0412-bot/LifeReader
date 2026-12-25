@@ -11,24 +11,21 @@ package com.google.android.accessibility.talkback.watch
 
 import android.app.AlertDialog
 import android.content.Context
-import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
 import android.view.ContextThemeWrapper
-import androidx.preference.PreferenceManager
 import com.google.android.accessibility.talkback.R
 import com.google.android.accessibility.talkback.TalkBackService
+import com.google.android.accessibility.talkback.ask.NikaAiKeys
 import com.google.android.accessibility.talkback.ask.NikaKeys
 import com.google.android.accessibility.talkback.macros.NikaMediaActions
 import com.google.android.accessibility.talkback.macros.NikaVoiceCmds
 import com.google.android.accessibility.utils.NikaDiag
-import com.google.android.accessibility.utils.SharedPreferencesUtils
 import com.google.android.gms.tasks.Tasks
 import com.google.android.gms.wearable.Wearable
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import org.json.JSONObject
-import org.json.JSONTokener
 
 /**
  * Nika 839: Nika on the phone and Nika on the watch talk to each other: the keys of the services go to the watch, the
@@ -78,38 +75,11 @@ object NikaLink {
 
   // ------------------------------------------------------------ the keys
 
-  private fun stores(context: Context): List<SharedPreferences> {
-    val mine = SharedPreferencesUtils.getSharedPreferences(context)
-    return listOf(mine, PreferenceManager.getDefaultSharedPreferences(context)).distinct()
-  }
-
-  private fun read(context: Context, name: String): String {
-    for (s in stores(context)) {
-      val v = try { s.getString(name, null) } catch (e: ClassCastException) { null }
-      if (!v.isNullOrBlank()) return NikaKeys.split(v).firstOrNull().orEmpty()
-    }
-    return ""
-  }
-
-  /** The key that the person gave only to the helper Nika AI. */
-  private fun agentKey(context: Context, service: String): String =
-    try {
-      val raw =
-        context.applicationContext.getSharedPreferences("backtalk_script_ai-agent", Context.MODE_PRIVATE)
-          .getString("setting/" + service + "Key", null)
-      if (raw == null) "" else (JSONTokener(raw).nextValue() as? String).orEmpty().trim()
-    } catch (e: Exception) {
-      ""
-    }
-
   private fun collect(context: Context): JSONObject {
     val out = JSONObject()
+    // Nika 843: from "AI keys". One key of every service: an older Nika on the watch does not know several.
     for (s in NAMES.keys) {
-      val places = arrayListOf("nika_tr_" + s + "_key", "nika_smv_key_$s")
-      if (s == "gemini") places.add("pref_gemini_api_key")
-      if (s == "openai") places.add("nika_gpt_keys")
-      if (s == "groq") places.add(NikaVoiceCmds.keyPref("groq"))
-      val key = places.firstNotNullOfOrNull { p -> read(context, p).ifEmpty { null } } ?: agentKey(context, s)
+      val key = NikaKeys.pick(NikaAiKeys.raw(context, s))
       if (key.isNotEmpty()) out.put(s, key)
     }
     return out
@@ -151,22 +121,14 @@ object NikaLink {
         .setNegativeButton(R.string.nika_lk_no, null)
         .create()
     dialog.window?.let { com.google.android.accessibility.utils.widget.DialogUtils.setWindowTypeToDialog(it) }
+    com.google.android.accessibility.utils.widget.DialogUtils.nikaHide(dialog.window) // Nika 843
     dialog.show()
   }
 
   private fun save(context: Context, keys: JSONObject) {
-    val all = stores(context)
     for (s in NAMES.keys) {
       val key = keys.optString(s)
-      if (key.isEmpty()) continue
-      val places = arrayListOf("nika_tr_" + s + "_key")
-      if (s == "groq") places.add(NikaVoiceCmds.keyPref("groq"))
-      for ((i, store) in all.withIndex()) {
-        val editor = store.edit()
-        // An old key in the other store would win, so it is changed too.
-        for (p in places) if (i == 0 || store.contains(p)) editor.putString(p, key)
-        editor.apply()
-      }
+      if (key.isNotEmpty()) NikaAiKeys.setKeys(context, s, key)
     }
   }
 

@@ -92,7 +92,7 @@ class NikaGptActivity : Activity() {
     front = NikaGptSettings.camera(this) == "front"
     buildUi()
     if (!NikaGptSettings.hasKey(this)) {
-      endReason = getString(R.string.nika_gpt_no_key)
+      endReason = getString(R.string.nika_ak_need)
       finishNow()
       return
     }

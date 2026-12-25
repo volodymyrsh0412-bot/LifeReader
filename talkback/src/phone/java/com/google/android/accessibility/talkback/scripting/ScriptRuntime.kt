@@ -313,6 +313,11 @@ class ScriptRuntime(
       }
     }
     on("ai.cancel", NETWORK) { com.google.android.accessibility.talkback.nikafocus.NikaLocalAi.cancel() }
+    // Nika 843: the helper Nika AI asks its services one after another, with all their keys.
+    on("ai.services") { JSONArray(if (id == NikaAgentKeys.AGENT) NikaAgentKeys.order(manager.service) else emptyList<String>()) }
+    on("ai.refused") {
+      id == NikaAgentKeys.AGENT && NikaAgentKeys.refused(manager.service, it.optString("service"), it.optInt("code"))
+    }
     // Nika 836: the helper Nika AI tells that it writes a plugin, for the screen "Scripts".
     on("plugin.progress") {
       if (id == "ai-agent") {

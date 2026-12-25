@@ -276,6 +276,7 @@ object NikaScreenTargets {
 
   private fun showDialog(d: AlertDialog) {
     d.window?.let { com.google.android.accessibility.utils.widget.DialogUtils.setWindowTypeToDialog(it) }
+    com.google.android.accessibility.utils.widget.DialogUtils.nikaHide(d.window) // Nika 843
     d.show()
   }
 
@@ -407,22 +408,20 @@ object NikaScreenTargets {
       return
     }
     say(service, service.getString(R.string.nika_tg_recognizing))
-    try {
-      service.takeScreenshot(
-        Display.DEFAULT_DISPLAY,
-        worker,
-        object : AccessibilityService.TakeScreenshotCallback {
-          override fun onSuccess(result: AccessibilityService.ScreenshotResult) {
+    // Nika 843: also under the hidden screen.
+    com.google.android.accessibility.utils.screencapture.NikaShot.take(service, -1, worker) { picture, state ->
             var lines: List<Pair<Rect, String>> = emptyList()
             var error: Exception? = null
+            if (picture == null) {
+              val why =
+                if (state == com.google.android.accessibility.utils.screencapture.NikaShot.FAILED) R.string.nika_tg_ocr_fail
+                else NikaBeMyEyes.noPicture(state)
+              handler.post { say(service, service.getString(why)) }
+              return@take
+            }
             try {
-              val hw = Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
-              val soft = hw?.copy(Bitmap.Config.ARGB_8888, false)
-              result.hardwareBuffer.close()
-              if (soft != null) {
-                lines = NikaOcr.lines(service, soft)
-                soft.recycle()
-              }
+              lines = NikaOcr.lines(service, picture)
+              picture.recycle()
             } catch (e: Exception) {
               error = e
               NikaDiag.log("targets", "recognition failed: " + e)
@@ -447,17 +446,6 @@ object NikaScreenTargets {
               NikaDiag.log("targets", "recognized elements: " + found.size)
               say(service, service.getString(R.string.nika_tg_ocr_open, found.size))
             }
-          }
-
-          override fun onFailure(errorCode: Int) {
-            NikaDiag.log("targets", "screenshot error " + errorCode)
-            handler.post { say(service, service.getString(R.string.nika_tg_ocr_fail)) }
-          }
-        },
-      )
-    } catch (e: RuntimeException) {
-      NikaDiag.log("targets", "screenshot failed: " + e)
-      say(service, service.getString(R.string.nika_tg_ocr_fail))
     }
   }
 

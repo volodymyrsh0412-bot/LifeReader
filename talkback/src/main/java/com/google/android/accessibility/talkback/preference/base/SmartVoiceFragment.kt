@@ -24,6 +24,7 @@ import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
 import com.google.android.accessibility.talkback.R
+import com.google.android.accessibility.talkback.ask.NikaAiKeys
 import com.google.android.accessibility.talkback.nikafocus.NikaSmartVoice
 import com.google.android.accessibility.utils.SharedPreferencesUtils
 
@@ -50,11 +51,13 @@ class SmartVoiceFragment : TalkbackBaseFragment(R.xml.smart_voice_preferences) {
     val service = ListPreference(ctx)
     service.key = NikaSmartVoice.PREF_PROVIDER
     service.title = getString(R.string.nika_smv_provider)
-    service.entries = resources.getStringArray(R.array.nika_smv_provider_entries)
-    service.entryValues = NikaSmartVoice.PROVIDERS.toTypedArray()
+    // Nika 843: the services with keys are in "AI keys"; here is only whether AI is used, and the own server.
+    val all = resources.getStringArray(R.array.nika_smv_provider_entries)
+    service.entries = arrayOf(getString(R.string.nika_ak_by_keys), all[NikaSmartVoice.PROVIDERS.indexOf("none")], all[NikaSmartVoice.PROVIDERS.indexOf("server")])
+    service.entryValues = arrayOf("auto", "none", "server")
     service.isPersistent = false
     service.isIconSpaceReserved = false
-    service.value = prefs.getString(NikaSmartVoice.PREF_PROVIDER, "auto") ?: "auto"
+    service.value = (prefs.getString(NikaSmartVoice.PREF_PROVIDER, "auto") ?: "auto").takeIf { it == "none" || it == "server" } ?: "auto"
     service.summary = "%s"
     service.setOnPreferenceChangeListener { _, value ->
       prefs.edit().putString(NikaSmartVoice.PREF_PROVIDER, value as String).apply()
@@ -64,35 +67,22 @@ class SmartVoiceFragment : TalkbackBaseFragment(R.xml.smart_voice_preferences) {
     group.addPreference(service)
 
     // Version 142: every service has its own API key; the item is for the chosen service.
-    val chosen = prefs.getString(NikaSmartVoice.PREF_PROVIDER, "auto") ?: "auto"
-    val old = prefs.getString(NikaSmartVoice.PREF_KEY, "")?.trim().orEmpty()
-    if (old.isNotEmpty() && chosen != "auto" && chosen != "none" &&
-      prefs.getString(NikaSmartVoice.keyPref(chosen), "").isNullOrBlank()
-    ) {
-      prefs.edit().putString(NikaSmartVoice.keyPref(chosen), old).remove(NikaSmartVoice.PREF_KEY).apply()
-    }
-    val names = resources.getStringArray(R.array.nika_smv_provider_entries)
-    val idx = NikaSmartVoice.PROVIDERS.indexOf(chosen)
-    val name = if (idx >= 0 && idx < names.size) names[idx] else chosen
-    if (chosen == "auto" || chosen == "none") {
-      val hint = Preference(ctx)
-      hint.title = getString(R.string.nika_smv_key_title, "…")
-      hint.setSummary(R.string.nika_smv_key_choose)
-      hint.isPersistent = false
-      hint.isIconSpaceReserved = false
-      group.addPreference(hint)
+    val first = NikaAiKeys.order(ctx, NikaAiKeys.SMART).firstOrNull()
+    val chosen = service.value.let { if (it == "auto") first ?: "auto" else it }
+    if (service.value == "server") {
+      textItem(group, NikaSmartVoice.PREF_SERVER, getString(R.string.nika_smv_server), R.string.nika_smv_server_help, "", false)
+      textItem(group, NikaSmartVoice.keyPref("server"), getString(R.string.nika_smv_token_title), R.string.nika_smv_server_help, "", true)
     } else {
-      if (chosen == "server") {
-        textItem(group, NikaSmartVoice.PREF_SERVER, getString(R.string.nika_smv_server), R.string.nika_smv_server_help, "", false)
+      val keys = Preference(ctx)
+      keys.title = getString(R.string.nika_ak_title)
+      keys.summary = NikaAiKeysFragment.useSummary(ctx, NikaAiKeys.SMART)
+      keys.isPersistent = false
+      keys.isIconSpaceReserved = false
+      keys.setOnPreferenceClickListener {
+        NikaAiKeysFragment.open(ctx)
+        true
       }
-      textItem(
-        group,
-        NikaSmartVoice.keyPref(chosen),
-        getString(if (chosen == "server") R.string.nika_smv_token_title else R.string.nika_smv_key_title, name),
-        R.string.nika_smv_key_help,
-        "",
-        true,
-      )
+      group.addPreference(keys)
     }
     if (chosen != "server") {
       // Version 169: a list of models of the chosen service, and "Own name…".
@@ -134,13 +124,13 @@ class SmartVoiceFragment : TalkbackBaseFragment(R.xml.smart_voice_preferences) {
         val name = if (idx >= 0 && idx < names.size) names[idx] else r.provider
         val from =
           when (r.keyFrom) {
-            "own" -> getString(R.string.nika_smv_test_key_own)
+            "own" -> getString(R.string.nika_ak_title)
             "translator" -> getString(R.string.nika_smv_test_key_tr)
             else -> ""
           }
         val msg =
           when {
-            r.provider.isEmpty() -> getString(R.string.nika_smv_test_noservice)
+            r.provider.isEmpty() -> getString(R.string.nika_ak_need)
             r.keyFrom.isEmpty() -> getString(R.string.nika_smv_test_nokey, name)
             r.ok -> getString(R.string.nika_smv_test_ok, name, r.model, from, r.text)
             else -> getString(R.string.nika_smv_test_fail, name, r.model, from, r.text)

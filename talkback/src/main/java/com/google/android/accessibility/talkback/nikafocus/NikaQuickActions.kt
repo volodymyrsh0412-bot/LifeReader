@@ -23,7 +23,7 @@ import com.google.android.accessibility.utils.Performance
 import com.google.android.accessibility.utils.SharedPreferencesUtils
 import com.google.android.accessibility.utils.output.FeedbackItem
 import com.google.android.accessibility.utils.output.SpeechController
-import com.google.android.accessibility.utils.screencapture.ScreenshotCapture
+import com.google.android.accessibility.utils.screencapture.NikaShot
 import org.json.JSONObject
 
 /** Nika 838: actions for one hand: send the message, a space, the keys of the keyboard, a remembered button, share the item. */
@@ -104,7 +104,7 @@ object NikaQuickActions {
     service.windows.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }?.root
 
   /** The press of the node itself, of its parent, or a touch on its middle. */
-  private fun press(service: TalkBackService, node: AccessibilityNodeInfo): Boolean {
+  internal fun press(service: TalkBackService, node: AccessibilityNodeInfo): Boolean {
     var target: AccessibilityNodeInfo? = node
     var up = 0
     while (target != null && !target.isClickable && up < 4) {
@@ -168,7 +168,7 @@ object NikaQuickActions {
     say(service, service.getString(if (ok) R.string.nika_space_said else R.string.nika_space_failed))
   }
 
-  private fun focused(service: TalkBackService): AccessibilityNodeInfo? {
+  internal fun focused(service: TalkBackService): AccessibilityNodeInfo? {
     for (w in service.windows) {
       w.root?.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY)?.let { return it }
     }
@@ -233,30 +233,37 @@ object NikaQuickActions {
     }
     val bounds = Rect()
     node.getBoundsInScreen(bounds)
-    ScreenshotCapture.takeScreenshot(service) { whole, _ ->
-      try {
-        val picture = if (whole == null) null else NikaShareShot.crop(whole, bounds)
-        val folder = service.externalCacheDir
-        if (picture == null || folder == null) {
-          say(service, service.getString(R.string.nika_share_failed))
-          return@takeScreenshot
-        }
-        val dir = java.io.File(folder, "nika-share")
-        dir.mkdirs()
-        val file = java.io.File(dir, "nika-item.png")
-        java.io.FileOutputStream(file).use { picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-        val uri = androidx.core.content.FileProvider.getUriForFile(service, service.packageName + ".providers.FileProvider", file)
-        val send =
-          Intent(Intent.ACTION_SEND)
-            .setType("image/png")
-            .putExtra(Intent.EXTRA_STREAM, uri)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        send.clipData = android.content.ClipData.newRawUri("", uri)
-        NikaShareShot.send(service, send, "")
-      } catch (e: Exception) {
-        NikaDiag.log("quick", "the item was not shared: $e")
-        say(service, service.getString(R.string.nika_share_failed))
+    // Nika 843: also with the hidden screen.
+    NikaShot.take(service, node.windowId, service.mainExecutor) { whole, state ->
+      if (whole == null) {
+        say(service, service.getString(NikaBeMyEyes.noPicture(state)))
+        return@take
       }
+      val picture = NikaShareShot.crop(whole, bounds)
+      if (picture == null || !share(service, picture, "")) say(service, service.getString(R.string.nika_share_failed))
+    }
+  }
+
+  /** Gives the picture to [app], or shows the list "Share" when it is empty. */
+  internal fun share(service: TalkBackService, picture: android.graphics.Bitmap, app: String): Boolean {
+    try {
+      val folder = service.externalCacheDir ?: return false
+      val dir = java.io.File(folder, "nika-share")
+      dir.mkdirs()
+      val file = java.io.File(dir, "nika-item.png")
+      java.io.FileOutputStream(file).use { picture.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+      val uri = androidx.core.content.FileProvider.getUriForFile(service, service.packageName + ".providers.FileProvider", file)
+      val send =
+        Intent(Intent.ACTION_SEND)
+          .setType("image/png")
+          .putExtra(Intent.EXTRA_STREAM, uri)
+          .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      send.clipData = android.content.ClipData.newRawUri("", uri)
+      NikaShareShot.send(service, send, app)
+      return true
+    } catch (e: Exception) {
+      NikaDiag.log("quick", "the picture was not shared: $e")
+      return false
     }
   }
 }

@@ -23,7 +23,6 @@ import android.content.Context
  */
 object NikaGptSettings {
   const val P_PROVIDER = "nika_ask_provider" // gemini or gpt
-  const val P_KEYS = "nika_gpt_keys"
   const val P_VOICE = "nika_gpt_voice"
   const val P_CAMERA = "nika_gpt_camera" // back, front or off
   const val P_VIDEO = "nika_gpt_video" // 640x480, 1280x720 or 1920x1080
@@ -48,7 +47,7 @@ object NikaGptSettings {
 
   @JvmStatic fun gpt(context: Context): Boolean = prefs(context).getString(P_PROVIDER, null) == "gpt"
 
-  @JvmStatic fun keysRaw(context: Context): String = prefs(context).getString(P_KEYS, null)?.trim().orEmpty()
+  @JvmStatic fun keysRaw(context: Context): String = NikaAiKeys.rawFor(context, "openai", NikaAiKeys.TALK)
 
   @JvmStatic fun hasKey(context: Context): Boolean = NikaKeys.count(keysRaw(context)) > 0
 

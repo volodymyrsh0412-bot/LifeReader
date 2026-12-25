@@ -84,6 +84,13 @@ object NikaHold {
     }
   }
 
+  /** Nika 843: the end of the touch was lost, so the silence of a held finger must not go on. */
+  @JvmStatic
+  fun touchLost() {
+    touching = false
+    releaseNow("the touch was lost")
+  }
+
   private val release = Runnable {
     if (!touching) releaseNow("the finger is lifted")
   }

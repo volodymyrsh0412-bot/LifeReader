@@ -54,7 +54,7 @@ object NikaLinkActions {
   }
 
   /** A group of the menu: a number or a link with its own items (call and copy, or open and copy). */
-  class Group(val title: String, val entries: List<Entry>)
+  class Group(val title: String, val entries: List<Entry>, val asks: Boolean = false)
 
   @JvmStatic fun isAction(value: String?): Boolean = value == VALUE
 
@@ -161,8 +161,9 @@ object NikaLinkActions {
       } else if (links.size > 1) {
         result.add(
           Group(
-            service.getString(R.string.nika_la_group_links, links.size),
-            links.map { l ->
+            asks = true,
+            title = service.getString(R.string.nika_la_group_links, links.size),
+            entries = links.map { l ->
               Entry(l) {
                 choose(
                   service,
@@ -199,8 +200,9 @@ object NikaLinkActions {
       } else if (numbers.size > 1) {
         result.add(
           Group(
-            service.getString(R.string.nika_la_group_numbers, numbers.size),
-            numbers.map { n ->
+            asks = true,
+            title = service.getString(R.string.nika_la_group_numbers, numbers.size),
+            entries = numbers.map { n ->
               Entry(n) {
                 choose(
                   service,
@@ -230,6 +232,23 @@ object NikaLinkActions {
     return result
   }
 
+  /**
+   * Nika 843: one item of the menu for everything found: a link, a number or a card by itself when it is the only one,
+   * or else the list of them, and what to do is asked after the choice.
+   */
+  @JvmStatic
+  fun oneGroup(service: TalkBackService, node: AccessibilityNodeInfo?): Group? {
+    val all = groups(service, node)
+    if (all.size < 2) return all.firstOrNull()
+    val entries = ArrayList<Entry>()
+    for (g in all) {
+      // A group with several links or numbers already asks what to do; a single one is asked about here.
+      if (g.asks) entries.addAll(g.entries)
+      else entries.add(Entry(g.title) { choose(service, g.title, g.entries.map { e -> e.title to { e.run() } }) })
+    }
+    return Group(service.getString(R.string.nika_links_title), entries)
+  }
+
   /** The action for a gesture or a key: the first link is opened, or the first number is dialed. */
   @JvmStatic
   fun perform(service: TalkBackService): Boolean {
@@ -253,6 +272,7 @@ object NikaLinkActions {
           .setNegativeButton(android.R.string.cancel, null)
           .create()
       d.window?.let { com.google.android.accessibility.utils.widget.DialogUtils.setWindowTypeToDialog(it) }
+      com.google.android.accessibility.utils.widget.DialogUtils.nikaHide(d.window) // Nika 843
       // the menu of Nika closes first
       android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
         try {

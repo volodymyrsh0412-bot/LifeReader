@@ -270,6 +270,9 @@ public abstract class BaseDialog {
     }
 
     AlertDialogUtils.safeShow(dialog);
+    if (context instanceof TalkBackService) {
+      DialogUtils.nikaHide(dialog.getWindow()); // Nika 843
+    }
 
     registerServiceDialog(isSoftInputMode);
     return dialog;

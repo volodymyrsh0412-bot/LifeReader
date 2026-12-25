@@ -247,6 +247,7 @@ object NikaSignPicker {
     auto = null
     // With the hidden screen the window keeps it dark; otherwise the screen lights up.
     d.window?.let { com.google.android.accessibility.utils.widget.DialogUtils.setWindowTypeToDialog(it) }
+    com.google.android.accessibility.utils.widget.DialogUtils.nikaHide(d.window) // Nika 843
     d.show()
   }
 

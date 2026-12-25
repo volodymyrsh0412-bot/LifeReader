@@ -627,6 +627,8 @@
       ask: async (system, user) =>
         String((await promised(call('ai.ask', { system: String(system), user: String(user) }))) ?? ''),
       cancel: () => send('ai.cancel'),
+      services: () => Array.from(call('ai.services') ?? []),
+      refused: (service, code) => call('ai.refused', { service: String(service), code: Number(code) || 0 }) === true,
     }),
     plugins: Object.freeze({
       install: (code) => call('plugin.install', { code: String(code) }) === true,
