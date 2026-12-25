@@ -116,7 +116,8 @@ public final class EventTypeNotificationStateChangedFeedbackRule {
           }
 
           // Nika: the notifications may have their own voice and volume.
-          if (com.google.android.accessibility.talkback.macros.NikaSideVoice.speak(
+          // Version 837: a short message (toast) answers what the person just did, so the main voice says it.
+          if (!isToast && com.google.android.accessibility.talkback.macros.NikaSideVoice.speak(
               context, "notif", ttsOutput == null ? "" : ttsOutput.toString(), false)) {
             ttsOutput = "";
           }

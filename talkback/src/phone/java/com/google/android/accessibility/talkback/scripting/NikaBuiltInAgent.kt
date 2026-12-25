@@ -35,6 +35,7 @@ object NikaBuiltInAgent {
       install(context, store, ASSET, KEY)
     } catch (e: Exception) {
       // The script engine works without the built-in script.
+      com.google.android.accessibility.utils.NikaDiag.log("script", "the helper Nika AI was not installed: $e")
     }
     // The other built-in scripts: each is installed on its own, so one failing does not stop the rest.
     val names = try { context.assets.list(DIR) ?: emptyArray<String>() } catch (e: Exception) { emptyArray<String>() }
@@ -43,7 +44,7 @@ object NikaBuiltInAgent {
       try {
         install(context, store, DIR + "/" + name, "builtin_" + name)
       } catch (e: Exception) {
-        // skip
+        com.google.android.accessibility.utils.NikaDiag.log("script", "the built-in script $name was not installed: $e")
       }
     }
   }

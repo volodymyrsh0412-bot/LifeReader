@@ -76,6 +76,14 @@ class NikaClock private constructor(private val service: TalkBackService) {
           when (intent?.action) {
             ACTION_CLOCK -> onClockAlarm()
             ACTION_TIMER -> onTimerAlarm()
+            ACTION_PROGRESS -> {
+              handler.removeCallbacks(progressTask)
+              progressTick()
+            }
+            Intent.ACTION_USER_PRESENT -> {
+              handler.removeCallbacks(unlockTask)
+              handler.postDelayed(unlockTask, 1_500L)
+            }
           }
         } catch (e: RuntimeException) {
           // The clock must never break the screen reader.
@@ -102,6 +110,8 @@ class NikaClock private constructor(private val service: TalkBackService) {
     val filter = IntentFilter().apply {
       addAction(ACTION_CLOCK)
       addAction(ACTION_TIMER)
+      addAction(ACTION_PROGRESS)
+      addAction(Intent.ACTION_USER_PRESENT)
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       service.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
@@ -126,6 +136,24 @@ class NikaClock private constructor(private val service: TalkBackService) {
     releaseProgressLock()
     cancel(pending(ACTION_CLOCK))
     cancel(pending(ACTION_TIMER))
+    cancel(pending(ACTION_PROGRESS))
+  }
+
+  /** Nika 837: after the unlocking: how much has passed or is left. */
+  private val unlockTask = Runnable {
+    try {
+      if (bool("nika_clock_unlock_say", false)) {
+        val parts = ArrayList<String>(2)
+        if (swStartedAt != 0L) parts.add(service.getString(R.string.nika_sw_now, durationText(stopwatchElapsed())))
+        if (timerEndAt != 0L) {
+          val left = (timerEndAt - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
+          parts.add(service.getString(R.string.nika_timer_now, durationText(left)))
+        }
+        if (parts.isNotEmpty()) speak(parts.joinToString(". "), false, if (swStartedAt != 0L) "stopwatch" else "timer")
+      }
+    } catch (e: RuntimeException) {
+      // The clock must never break the screen reader.
+    }
   }
 
   // ----- settings (the screens may write to either store) -----
@@ -179,7 +207,11 @@ class NikaClock private constructor(private val service: TalkBackService) {
   private fun pending(action: String): PendingIntent =
     PendingIntent.getBroadcast(
       service,
-      if (action == ACTION_CLOCK) 1 else 2,
+      when (action) {
+        ACTION_CLOCK -> 1
+        ACTION_PROGRESS -> 3
+        else -> 2
+      },
       Intent(action).setPackage(service.packageName),
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
@@ -362,14 +394,52 @@ class NikaClock private constructor(private val service: TalkBackService) {
       scheduleProgress()
       return
     }
-    val minutes = int("nika_clock_timer_minutes", 5).coerceIn(1, 600)
-    timerLength = minutes * 60_000L
+    startTimer(int("nika_clock_timer_minutes", 5).coerceIn(1, 600) * 60_000L, 0)
+  }
+
+  /** [repeats] is how many times the signal sounds at the end, 0 is as in the settings. */
+  private fun startTimer(length: Long, repeats: Int) {
+    timerLength = length
+    timerRepeats = repeats
+    timerPausedLeft = 0L
     timerEndAt = SystemClock.elapsedRealtime() + timerLength
     ringsLeft = 0
     setAlarm(AlarmManager.ELAPSED_REALTIME_WAKEUP, timerEndAt, pending(ACTION_TIMER))
     speak(service.getString(R.string.nika_timer_started, durationText(timerLength)), true, "timer")
     lastTimerSpoken = -1L
     scheduleProgress()
+  }
+
+  private var timerRepeats = 0
+
+  /**
+   * Nika 837: the commands of the built-in script "Timer and stopwatch". They work with this stopwatch and this timer,
+   * so they also speak with the locked screen and as often as the settings say.
+   */
+  fun script(action: String, minutes: Double, repeats: Int): Boolean {
+    start()
+    when (action) {
+      "stopwatch" -> if (stopwatchElapsed() == 0L && swStartedAt == 0L) stopwatchToggle() else stopwatchSay()
+      "stopwatch_pause" -> if (stopwatchElapsed() == 0L && swStartedAt == 0L) stopwatchSay() else stopwatchToggle()
+      "stopwatch_stop" -> {
+        val elapsed = stopwatchElapsed()
+        swAccumulated = 0L
+        swStartedAt = 0L
+        lastSwSpoken = -1L
+        speak(service.getString(R.string.nika_sw_reset_done) + if (elapsed > 0L) ". " + durationText(elapsed) else "", true, "stopwatch")
+        scheduleProgress()
+      }
+      "timer" ->
+        if (timerEndAt == 0L && timerPausedLeft == 0L) {
+          startTimer(((if (minutes > 0) minutes else 5.0) * 60_000L).toLong().coerceIn(1_000L, 36_000_000L), repeats.coerceIn(0, 20))
+        } else {
+          timerSay()
+        }
+      "timer_pause" -> timerPause()
+      "timer_stop" -> if (timerEndAt == 0L && timerPausedLeft == 0L) timerSay() else timerToggle()
+      else -> return false
+    }
+    return true
   }
 
   /** Pause and resume of the timer. The alarm is cancelled while it waits. */
@@ -436,7 +506,7 @@ class NikaClock private constructor(private val service: TalkBackService) {
     } catch (e: RuntimeException) {
       // skip
     }
-    ringsLeft = int("nika_clock_timer_repeats", 3).coerceIn(1, 20)
+    ringsLeft = if (timerRepeats > 0) timerRepeats else int("nika_clock_timer_repeats", 3).coerceIn(1, 20)
     handler.removeCallbacks(ringTask)
     handler.post(ringTask)
   }
@@ -488,8 +558,15 @@ class NikaClock private constructor(private val service: TalkBackService) {
       next = minOf(next, if (rest == 0L) timerStep else rest)
     }
     if (next == Long.MAX_VALUE) {
+      cancel(pending(ACTION_PROGRESS))
       releaseProgressLock()
       return
+    }
+    // A sleeping phone may stop the count below, so the rare announcements have an alarm too.
+    if (next >= ALARM_FROM_MS) {
+      setAlarm(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + next, pending(ACTION_PROGRESS))
+    } else {
+      cancel(pending(ACTION_PROGRESS))
     }
     try {
       if (progressLock == null) {
@@ -512,19 +589,19 @@ class NikaClock private constructor(private val service: TalkBackService) {
       val swStep = int("nika_clock_sw_progress", 0) * 1000L
       if (swStartedAt != 0L && swStep > 0L) {
         val elapsed = stopwatchElapsed()
-        val rounded = (elapsed + swStep / 2) / swStep * swStep
-        if (rounded > 0L && Math.abs(elapsed - rounded) < 400L && rounded != lastSwSpoken) {
+        val rounded = NikaClockProgress.passed(elapsed, swStep)
+        if (rounded > 0L && rounded != lastSwSpoken) {
           lastSwSpoken = rounded
-          speak(durationText(rounded), false, "stopwatch")
+          speak(durationText(if (elapsed - rounded > LATE_MS) elapsed else rounded), false, "stopwatch")
         }
       }
       val timerStep = int("nika_clock_timer_progress", 0) * 1000L
       if (timerEndAt != 0L && timerStep > 0L) {
         val left = (timerEndAt - SystemClock.elapsedRealtime()).coerceAtLeast(0L)
-        val rounded = (left + timerStep / 2) / timerStep * timerStep
-        if (rounded > 0L && Math.abs(left - rounded) < 400L && rounded != lastTimerSpoken) {
+        val rounded = NikaClockProgress.left(left, timerStep)
+        if (rounded > 0L && rounded < timerLength && left > 0L && rounded != lastTimerSpoken) {
           lastTimerSpoken = rounded
-          speak(durationText(rounded), false, "timer")
+          speak(durationText(if (rounded - left > LATE_MS) left else rounded), false, "timer")
         }
       }
     } catch (e: RuntimeException) {
@@ -569,6 +646,9 @@ class NikaClock private constructor(private val service: TalkBackService) {
   companion object {
     private const val ACTION_CLOCK = "ua.nika.app.CLOCK_TICK"
     private const val ACTION_TIMER = "ua.nika.app.TIMER_DONE"
+    private const val ACTION_PROGRESS = "ua.nika.app.PROGRESS_TICK"
+    private const val ALARM_FROM_MS = 20_000L
+    private const val LATE_MS = 1_500L
 
     @Volatile private var instance: NikaClock? = null
 

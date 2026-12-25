@@ -103,7 +103,7 @@ object NikaDiag {
     val ctx = appContext ?: return
     refresh(ctx)
     if (!on) return
-    val line = stamp.format(Date()) + " [" + tag + "] " + message.replace("\n", " | ")
+    val line = stamp.format(Date()) + " [" + tag + "] " + NikaSecrets.hide(message).replace("\n", " | ")
     executor.execute { append(line) }
   }
 

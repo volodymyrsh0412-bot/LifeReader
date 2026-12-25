@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_key_set">Введено, закінчується на %1$s</string>
+  <string name="nika_key_empty">Не введено</string>
+  <string name="nika_sw_now">Секундомір: %1$s</string>
+  <string name="nika_timer_now">Таймер, залишилось: %1$s</string>
+  <string name="nika_clock_unlock_title">Говорити час одразу після розблокування</string>
+  <string name="nika_clock_unlock_summary">Якщо працює секундомір або таймер, Ніка скаже, скільки минуло або залишилось</string>
+</resources>

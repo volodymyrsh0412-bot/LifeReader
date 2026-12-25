@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_key_set">Entered, ends with %1$s</string>
+  <string name="nika_key_empty">Not entered</string>
+  <string name="nika_sw_now">Stopwatch: %1$s</string>
+  <string name="nika_timer_now">Timer, left: %1$s</string>
+  <string name="nika_clock_unlock_title">Say the time right after unlocking</string>
+  <string name="nika_clock_unlock_summary">If the stopwatch or the timer is running, Nika says how much has passed or is left</string>
+</resources>

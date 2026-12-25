@@ -319,6 +319,13 @@ class ScriptRuntime(
         com.google.android.accessibility.talkback.nikafocus.NikaPluginWork.set(manager.service, it.optString("state"))
       }
     }
+    on("clock.script") {
+      id == "timer-stopwatch" &&
+        com.google.android.accessibility.talkback.TalkBackService.getInstance()?.let { service ->
+          com.google.android.accessibility.talkback.clock.NikaClock.get(service)
+            .script(it.optString("action"), it.optDouble("minutes", 0.0), it.optInt("repeats", 0))
+        } == true
+    }
     on("clipboard.get", CLIPBOARD) {
       manager.service
         .getSystemService(ClipboardManager::class.java)
@@ -361,11 +368,17 @@ class ScriptRuntime(
         args.optString("package").ifEmpty { apiError("openApp needs a package name") }
       promise { settle -> manager.feedback.openApp(packageName) { settle(true, it) } }
     }
-    on("system.shareScreenshot", SYSTEM) {
+    on("system.shareScreenshot", SYSTEM) { args ->
+      val nikaCrop =
+        args.optJSONObject("bounds")?.let {
+          android.graphics.Rect(it.optInt("left"), it.optInt("top"), it.optInt("right"), it.optInt("bottom"))
+        }
+      val nikaApp = args.optString("app")
       promise { settle ->
         com.google.android.accessibility.utils.screencapture.ScreenshotCapture.takeScreenshot(
           manager.service
-        ) { bitmap, _ ->
+        ) { whole, _ ->
+          val bitmap = com.google.android.accessibility.talkback.nikafocus.NikaShareShot.crop(whole, nikaCrop)
           if (bitmap == null) {
             settle(false, "screenshot not available")
           } else {
@@ -389,9 +402,7 @@ class ScriptRuntime(
                   .setType("image/png")
                   .putExtra(android.content.Intent.EXTRA_STREAM, shotUri)
                   .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                val chooser = android.content.Intent.createChooser(send, null)
-                  .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                manager.service.startActivity(chooser)
+                com.google.android.accessibility.talkback.nikafocus.NikaShareShot.send(manager.service, send, nikaApp)
                 settle(true, true)
               }
             } catch (e: Exception) {

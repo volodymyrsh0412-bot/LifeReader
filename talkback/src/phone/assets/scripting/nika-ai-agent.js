@@ -4,7 +4,7 @@
 export const manifest = {
   "id": "ai-agent",
   "name": "Nika AI",
-  "version": "2.4",
+  "version": "2.5",
   "author": "Nika",
   "description": "Виконує задачу на телефоні: ШІ читає екран і по одній дії натискає, вводить текст, прокручує й відкриває програми. Перед кожною дією питає підтвердження. Працює з Claude, Gemini, GPT, Grok, DeepSeek, Mistral, Groq, OpenRouter, власним сервісом і Vivo. Потрібен ключ вибраного сервісу.",
   "permissions": [
@@ -49,7 +49,7 @@ export const manifest = {
     {
       "id": "cancelPlugin",
       "title": "Скасувати створення плагіна",
-      "menu": false
+      "menu": true
     },
     {
       "id": "shareScreenshot",
@@ -1264,7 +1264,7 @@ const PLUGIN_PROMPT = [
   'Manifest fields: id (required, lowercase letters, digits, dots, dashes, underscores, starts with a letter or digit), name (required), author (required, write "Nika user"), version (text, "1.0"), description (one or two sentences), apps (optional list of package names; leave it out for a plugin that works in every app), permissions (list), commands (list), settings (optional list).',
   'Permissions, ask only for what is needed: screen (read the screen, the focused item, the app in front), actions (click, type, scroll), speech (backtalk.speak, changing what is spoken), input (commands, gestures), network (fetch, https only), clipboard, system (back, home, notifications, openApp), notifications (the onNotification hook), dialogs (backtalk.ui).',
   'Commands: { id: "name", title: "Title", menu: true }. Every command must have menu: true so the user can start it from the Nika menu; a gesture can be added with gesture: "twoFingerTap" (optional). Handle it with backtalk.onCommand("name", (event) => { ... }); event.node is the focused item. A plugin with commands needs the input permission.',
-  'API: backtalk.speak(text, { interrupt: true }); backtalk.onAppEnter((info) => ...) with info = { package, activity, window }; backtalk.onFocus((node, text) => ...) may return a text to say instead; backtalk.onNotification((info, text) => ...) with info = { package, title, text }, may return a text or false for silence; backtalk.screen.focused(), backtalk.screen.root(), backtalk.screen.find({ textContains: "..." }), backtalk.screen.findAll(query, limit); an item has text, contentDescription, id, className, clickable, editable, parent, children and the methods click(), longClick(), setText(text), focus(); backtalk.storage.get(key, fallback), backtalk.storage.set(key, value); backtalk.settings.get(key); await backtalk.ui.prompt(title, { hint }) gives text or null; await backtalk.ui.confirm(message) gives true or false; await backtalk.ui.alert(message); await backtalk.ui.choose(title, options); backtalk.clipboard.get(), backtalk.clipboard.set(text); backtalk.system.openApp(packageName), back(), home(), notifications(), shareScreenshot() (takes a screenshot and opens the system share sheet); fetch(url, { method, headers, body }) with https only, response.json() and response.text(); setTimeout, setInterval; backtalk.playTone(frequency, ms); backtalk.vibrate(ms).',
+  'API: backtalk.speak(text, { interrupt: true }); backtalk.onAppEnter((info) => ...) with info = { package, activity, window }; backtalk.onFocus((node, text) => ...) may return a text to say instead; backtalk.onNotification((info, text) => ...) with info = { package, title, text }, may return a text or false for silence; backtalk.screen.focused(), backtalk.screen.root(), backtalk.screen.find({ textContains: "..." }), backtalk.screen.findAll(query, limit); an item has text, contentDescription, id, className, clickable, editable, parent, children and the methods click(), longClick(), setText(text), focus(); backtalk.storage.get(key, fallback), backtalk.storage.set(key, value); backtalk.settings.get(key); await backtalk.ui.prompt(title, { hint }) gives text or null; await backtalk.ui.confirm(message) gives true or false; await backtalk.ui.alert(message); await backtalk.ui.choose(title, options); backtalk.clipboard.get(), backtalk.clipboard.set(text); backtalk.system.openApp(packageName), back(), home(), notifications(), shareScreenshot() (takes a screenshot of the whole screen and opens the system share sheet), shareScreenshot(item) (the same with the picture of only this item, for example event.node or backtalk.screen.focused(); use it when the user wants the focused element; the item must be read before the screenshot), shareScreenshot(item, { app: "com.example.app" }) (sends the picture straight to this app; item may be null for the whole screen; if the app cannot take it, the share sheet opens); fetch(url, { method, headers, body }) with https only, response.json() and response.text(); setTimeout, setInterval; backtalk.playTone(frequency, ms); backtalk.vibrate(ms).',
   'Settings, optional: { key: "name", type: "switch" | "text" | "number" | "list", title: "Title", default: value }. A script can only read them with backtalk.settings.get(key).',
   'Rules for the code: keep it short and simple; wrap risky calls in try/catch and say the error with backtalk.speak; never ask for or store passwords; never send the screen or the user data over the network unless the user asked for exactly that.',
   'Write the names, titles, descriptions and spoken texts of the plugin in the language of the user request.',

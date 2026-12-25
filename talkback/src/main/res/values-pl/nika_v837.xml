@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_key_set">Wpisany, kończy się na %1$s</string>
+  <string name="nika_key_empty">Nie wpisano</string>
+  <string name="nika_sw_now">Stoper: %1$s</string>
+  <string name="nika_timer_now">Minutnik, zostało: %1$s</string>
+  <string name="nika_clock_unlock_title">Mów czas zaraz po odblokowaniu</string>
+  <string name="nika_clock_unlock_summary">Jeśli działa stoper lub minutnik, Nika powie, ile minęło lub zostało</string>
+</resources>

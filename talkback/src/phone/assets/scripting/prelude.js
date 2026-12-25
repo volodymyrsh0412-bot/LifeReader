@@ -359,7 +359,17 @@
       'allApps',
     ].map((name) => [name, systemAction(name)]),
   );
-  system.shareScreenshot = () => promised(call('system.shareScreenshot', {}));
+  // Nika 837: with an item, the picture of one item; with { app: "package" }, straight to that app.
+  system.shareScreenshot = (item, { app } = {}) =>
+    promised(
+      call('system.shareScreenshot', {
+        ...(item ? { bounds: item.bounds || item } : {}),
+        ...(app ? { app: String(app) } : {}),
+      }),
+    );
+  // Nika 837: for the built-in script "Timer and stopwatch".
+  system.clock = (action, minutes, repeats) =>
+    call('clock.script', { action: String(action), minutes: Number(minutes) || 0, repeats: Number(repeats) || 0 }) === true;
   system.openApp = (packageName) =>
     promised(call('system.openApp', { package: String(packageName) }));
 

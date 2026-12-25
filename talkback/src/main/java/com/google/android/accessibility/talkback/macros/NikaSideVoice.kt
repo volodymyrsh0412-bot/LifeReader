@@ -122,9 +122,13 @@ object NikaSideVoice {
               failed.add(src)
               fresh.tts?.shutdown()
               slots.remove(src)
+              com.google.android.accessibility.utils.NikaDiag.log("sidevoice", "the own voice of $src did not start")
+              for ((t, _) in fresh.pending) mainVoice(t)
+              fresh.pending.clear()
               return@post
             }
             val tts = fresh.tts ?: return@post
+            tts.setOnUtteranceProgressListener(progress)
             try {
               tts.setAudioAttributes(
                 AudioAttributes.Builder()
@@ -144,6 +148,17 @@ object NikaSideVoice {
           }
         }
       fresh.tts = if (engine.isEmpty()) TextToSpeech(app, listener) else TextToSpeech(app, listener, engine)
+      // An engine that never answers must not swallow the text.
+      handler.postDelayed(
+        {
+          if (!fresh.ready && fresh.pending.isNotEmpty()) {
+            com.google.android.accessibility.utils.NikaDiag.log("sidevoice", "the own voice of $src does not answer")
+            for ((t, _) in fresh.pending) mainVoice(t)
+            fresh.pending.clear()
+          }
+        },
+        PENDING_MS,
+      )
       return
     }
     val tts = slot.tts
@@ -158,6 +173,69 @@ object NikaSideVoice {
     val params = Bundle()
     params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume(app, src) / 100f)
     counter++
-    tts.speak(text, if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, params, "nika_side_$counter")
+    val id = "nika_side_$counter"
+    val busy = try { tts.isSpeaking } catch (e: RuntimeException) { false }
+    val watched = Watched(src, text)
+    if (flush) waiting.clear()
+    waiting[id] = watched
+    val result = tts.speak(text, if (flush) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD, params, id)
+    if (result != TextToSpeech.SUCCESS) {
+      silent(id, "refused")
+      return
+    }
+    // While it still says something else the text only waits for its turn.
+    if (!busy || flush) handler.postDelayed({ silent(id, "no sound in time") }, START_MS)
+  }
+
+  // ---------------------------------------------------------------- Nika 837: a voice that keeps silent
+
+  private const val START_MS = 5_000L
+  private const val PENDING_MS = 9_000L
+
+  private class Watched(val src: String, val text: String)
+
+  private val waiting = java.util.concurrent.ConcurrentHashMap<String, Watched>()
+
+  private val progress =
+    object : android.speech.tts.UtteranceProgressListener() {
+      override fun onStart(utteranceId: String?) {
+        utteranceId?.let { waiting.remove(it) }
+      }
+
+      override fun onDone(utteranceId: String?) {
+        utteranceId?.let { waiting.remove(it) }
+      }
+
+      @Deprecated("Deprecated in Java")
+      override fun onError(utteranceId: String?) {
+        utteranceId?.let { id -> handler.post { silent(id, "error") } }
+      }
+
+      override fun onError(utteranceId: String?, errorCode: Int) {
+        utteranceId?.let { id -> handler.post { silent(id, "error $errorCode") } }
+      }
+    }
+
+  /** The own voice did not say the text [id]: the main voice says it. */
+  private fun silent(id: String, why: String) {
+    val watched = waiting.remove(id) ?: return
+    com.google.android.accessibility.utils.NikaDiag.log("sidevoice", "the own voice of " + watched.src + " is silent (" + why + ")")
+    mainVoice(watched.text)
+  }
+
+  private fun mainVoice(text: String) {
+    val service = com.google.android.accessibility.talkback.TalkBackService.getInstance() ?: return
+    try {
+      service.speechController.speak(
+        text,
+        com.google.android.accessibility.utils.output.SpeechController.QUEUE_MODE_QUEUE,
+        com.google.android.accessibility.utils.output.FeedbackItem.FLAG_NO_HISTORY or
+          com.google.android.accessibility.utils.output.FeedbackItem.FLAG_FORCE_FEEDBACK_ALL,
+        null,
+        com.google.android.accessibility.utils.Performance.EVENT_ID_UNTRACKED,
+      )
+    } catch (e: RuntimeException) {
+      // skip
+    }
   }
 }

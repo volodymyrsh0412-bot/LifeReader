@@ -63,6 +63,11 @@
           android:summary="%s"
           android:entries="@array/nika_clock_progress_entries"
           android:entryValues="@array/nika_clock_progress_values" />
+    <com.google.android.accessibility.material.preference.AccessibilitySuiteSwitchPreference
+          android:key="nika_clock_unlock_say"
+          android:defaultValue="false"
+          android:title="@string/nika_clock_unlock_title"
+          android:summary="@string/nika_clock_unlock_summary" />
     <ListPreference
           android:key="nika_clock_timer_repeats"
           android:defaultValue="3"

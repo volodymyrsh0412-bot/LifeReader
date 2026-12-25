@@ -72,7 +72,16 @@ class ScriptSettingsFragment : ScriptScreenFragment() {
     return item(EditTextPreference(context), setting.title) {
       text = if (current == JSONObject.NULL) "" else current.toString()
       dialogTitle = setting.title
-      summaryProvider = EditTextPreference.SimpleSummaryProvider.getInstance()
+      if (com.google.android.accessibility.utils.NikaSecrets.isSecretSetting(setting.key)) {
+        summaryProvider =
+          Preference.SummaryProvider<EditTextPreference> {
+            val value = it.text.orEmpty().trim()
+            if (value.isEmpty()) context.getString(R.string.nika_key_empty)
+            else context.getString(R.string.nika_key_set, value.takeLast(4))
+          }
+      } else {
+        summaryProvider = EditTextPreference.SimpleSummaryProvider.getInstance()
+      }
       if (number) setOnBindEditTextListener { it.inputType = NUMBER_INPUT }
       setOnPreferenceChangeListener { _, value ->
         val text = value as String
