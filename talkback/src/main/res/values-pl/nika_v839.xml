@@ -18,14 +18,8 @@
   <string name="nika_sg_search">Szukaj</string>
   <string name="nika_sg_search_hint">Na przykład: serce</string>
   <string name="nika_sg_nothing">Nic nie znaleziono: %1$s</string>
-  <string name="nika_sg_to_auto">Tryb: przewijam sam. Przełącz: Nika czyta nazwy</string>
-  <string name="nika_sg_to_list">Tryb: Nika czyta nazwy. Przełącz: przewijam sam</string>
-  <string name="nika_sg_pause">Przerwa między nazwami: %1$d s</string>
   <string name="nika_sg_typed">Wstawiono: %1$s</string>
   <string name="nika_sg_not_typed">Nie udało się tu wstawić</string>
-  <string name="nika_sg_previous">Poprzedni</string>
-  <string name="nika_sg_next">Następny</string>
-  <string name="nika_sg_closed">Lista zamknięta</string>
   <string name="nika_lk_title">Wyślij klucze na zegarek</string>
   <string name="nika_lk_summary">Klucze GPT, Gemini i innych usług trafią do Niki na zegarku</string>
   <string name="nika_lk_no_keys">W Nice na telefonie nie ma jeszcze żadnego klucza</string>
@@ -118,5 +112,17 @@
     <item>strzałka w górę</item>
     <item>strzałka w dół</item>
     <item>ptaszek</item>
+  </string-array>
+  <string name="nika_sg_auto_on">Tryb automatyczny: włączony</string>
+  <string name="nika_sg_auto_off">Tryb automatyczny: wyłączony</string>
+  <string name="nika_sg_end">Koniec listy. Przesuń, aby kontynuować</string>
+  <string name="nika_sg_settings">Emotikony i znaki</string>
+  <string name="nika_sg_settings_note" formatted="false">Przerwa między nazwami w trybie automatycznym: %s</string>
+  <string-array name="nika_sg_pause_entries">
+    <item>1 s</item>
+    <item>2 s</item>
+    <item>3 s</item>
+    <item>4 s</item>
+    <item>5 s</item>
   </string-array>
 </resources>

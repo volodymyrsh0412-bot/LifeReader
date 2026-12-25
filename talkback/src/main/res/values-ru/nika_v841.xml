@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_rt_waiting">Сервис занят, пробую ещё</string>
+  <string name="nika_rt_busy">%1$s сейчас перегружен. Попробуйте через минуту</string>
+  <string name="nika_rt_limit">Исчерпан лимит запросов %1$s. Попробуйте позже или выберите другой сервис</string>
+  <string name="nika_rt_key">%1$s не принял ключ. Проверьте его в настройках</string>
+  <string name="nika_rt_offline">Нет интернета</string>
+  <string name="nika_rt_slow">Сервис не ответил вовремя. Попробуйте ещё раз</string>
+  <string name="nika_rt_broken">Связь прервалась. Попробуйте ещё раз</string>
+  <string name="nika_rt_empty">Сервис дал пустой ответ</string>
+  <string name="nika_rt_without_ai">%1$s Прочитано без ИИ: %2$s</string>
+</resources>

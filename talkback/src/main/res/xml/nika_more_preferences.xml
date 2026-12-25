@@ -704,6 +704,13 @@
         android:key="pref_nika_smart_voice"
         android:summary="@string/nika_smv_menu_summary"
         android:title="@string/nika_smv_title" />
+    <ListPreference
+        android:defaultValue="2"
+        android:entries="@array/nika_sg_pause_entries"
+        android:entryValues="@array/nika_sg_pause_values"
+        android:key="nika_sign_pause_s"
+        android:summary="@string/nika_sg_settings_note"
+        android:title="@string/nika_sg_settings" />
     <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:key="pref_nika_watch_keys"
         android:summary="@string/nika_lk_summary"

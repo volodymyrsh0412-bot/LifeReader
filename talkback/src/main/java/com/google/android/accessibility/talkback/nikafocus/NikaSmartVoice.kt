@@ -549,7 +549,7 @@ object NikaSmartVoice {
           } catch (e: Exception) {
             ""
           }.ifEmpty { raw.take(200) }
-        throw IllegalStateException(name + " " + code + ": " + why.take(300))
+        throw NikaHttpException(code, name + " " + code + ": " + why.take(300))
       }
       return JSONObject(raw)
     } finally {
@@ -579,6 +579,10 @@ object NikaSmartVoice {
     val model =
       own.ifEmpty { if (provider == "gemini") cleanModel(pref(service, "nika_tr_gemini_model")) else "" }
         .ifEmpty { MODELS[provider].orEmpty() }
+    return NikaRetry.run("smartvoice", model, provider == "gemini") { request(provider, key, ask, it) }
+  }
+
+  private fun request(provider: String, key: String, ask: String, model: String): String {
     val out = StringBuilder()
     when (provider) {
       "gemini" -> {

@@ -275,7 +275,7 @@ object NikaScreenTargets {
     ContextThemeWrapper(service, android.R.style.Theme_DeviceDefault_Dialog_Alert)
 
   private fun showDialog(d: AlertDialog) {
-    d.window?.setType(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
+    d.window?.let { com.google.android.accessibility.utils.widget.DialogUtils.setWindowTypeToDialog(it) }
     d.show()
   }
 

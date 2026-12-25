@@ -147,10 +147,48 @@ object NikaOcr {
         com.google.android.accessibility.talkback.watch.NikaWatch.isWatch() &&
           chooseProvider(service).let { it.isEmpty() || keyOf(service, it).isEmpty() }
       if (noKeyOnWatch) NikaDiag.log("ocr", "no key on the watch: Tesseract is used")
-      val text = if (noKeyOnWatch || (engine == "offline" || vivoLatin) && !forceAi) offline(service, bmp) else online(service, bmp, forceAi)
+      val text = if (noKeyOnWatch || (engine == "offline" || vivoLatin) && !forceAi) offline(service, bmp) else onlineOrOffline(service, bmp, forceAi)
       finish(service, text, null)
     } catch (e: Exception) {
       finish(service, null, e)
+    }
+  }
+
+  /** Nika 841: when the service does not answer, at least the text is read by the phone itself. */
+  private fun onlineOrOffline(service: TalkBackService, bmp: Bitmap, forceAi: Boolean): String {
+    try {
+      return online(service, bmp, forceAi)
+    } catch (e: Exception) {
+      val why = reason(service, e)
+      NikaDiag.log("ocr", "the service did not help: $e")
+      // Without a key, or with a wrong one, the person must hear about it.
+      if (e is Failure || (e is NikaHttpException && !NikaRetry.busy(e.code) && e.code != 429)) throw e
+      val text =
+        try {
+          offline(service, bmp).trim()
+        } catch (second: Exception) {
+          NikaDiag.log("ocr", "nor did the phone: $second")
+          ""
+        }
+      if (text.isEmpty()) throw e
+      return service.getString(R.string.nika_rt_without_ai, why.trimEnd('.') + ".", text)
+    }
+  }
+
+  private fun reason(service: TalkBackService, e: Exception): String {
+    val name = chooseProvider(service).replaceFirstChar { it.uppercase() }.let { if (it == "Openai") "GPT" else it }
+    return when {
+      e is Failure -> e.message ?: service.getString(R.string.nika_ocr_fail)
+      e is NikaHttpException && NikaRetry.busy(e.code) -> service.getString(R.string.nika_rt_busy, name)
+      e is NikaHttpException && e.code == 429 -> service.getString(R.string.nika_rt_limit, name)
+      e is NikaHttpException && (e.code == 401 || e.code == 403) -> service.getString(R.string.nika_rt_key, name)
+      e is NikaHttpException -> e.message ?: service.getString(R.string.nika_ocr_fail)
+      e is java.net.UnknownHostException || e is java.net.ConnectException || e is java.net.NoRouteToHostException ->
+        service.getString(R.string.nika_rt_offline)
+      e is java.net.SocketTimeoutException -> service.getString(R.string.nika_rt_slow)
+      e is java.io.IOException -> service.getString(R.string.nika_rt_broken)
+      e is org.json.JSONException -> service.getString(R.string.nika_rt_empty)
+      else -> service.getString(R.string.nika_ocr_fail)
     }
   }
 
@@ -174,8 +212,7 @@ object NikaOcr {
     main.post {
       if (error != null) {
         NikaDiag.log("ocr", "failed: $error")
-        val m = if (error is Failure) error.message else null
-        say(service, m ?: service.getString(R.string.nika_ocr_fail))
+        say(service, reason(service, error))
       } else {
         val clean = text.orEmpty().replace(Regex("\\n{3,}"), "\n\n").trim()
         say(service, if (clean.isEmpty()) service.getString(R.string.nika_ocr_nothing) else clean)
@@ -374,7 +411,7 @@ object NikaOcr {
       val raw = (if (code in 200..299) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
       if (code !in 200..299) {
         NikaDiag.log("ocr", name + " " + code + ": " + raw.take(300))
-        throw Failure(service.getString(R.string.nika_ocr_http, name, code))
+        throw NikaHttpException(code, service.getString(R.string.nika_ocr_http, name, code))
       }
       return JSONObject(raw)
     } finally {
@@ -402,6 +439,25 @@ object NikaOcr {
         "without translating it. Then, if there is a picture, a photo, an icon or a chart, describe it in one or two " +
         "short sentences. Do not add any comments. Answer in the language with the code " +
         service.resources.configuration.locales.get(0).language + " (the text itself stays as it is written)."
+    return NikaRetry.run(
+      "ocr",
+      model,
+      provider == "gemini",
+      waiting = { main.post { say(service, service.getString(R.string.nika_rt_waiting)) } },
+    ) {
+      request(service, provider, key, it, data, prompt, forceAi)
+    }
+  }
+
+  private fun request(
+    service: TalkBackService,
+    provider: String,
+    key: String,
+    model: String,
+    data: String,
+    prompt: String,
+    forceAi: Boolean,
+  ): String {
     val out = StringBuilder()
     when (provider) {
       "vivo" -> {

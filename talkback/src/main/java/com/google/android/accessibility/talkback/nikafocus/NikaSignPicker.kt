@@ -13,7 +13,6 @@ import android.app.AlertDialog
 import android.app.Dialog
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
-import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -21,11 +20,9 @@ import android.text.InputType
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ArrayAdapter
 import android.widget.EditText
-import android.widget.LinearLayout
 import android.widget.TextView
 import com.google.android.accessibility.talkback.R
 import com.google.android.accessibility.talkback.TalkBackService
@@ -34,22 +31,49 @@ import com.google.android.accessibility.utils.SharedPreferencesUtils
 import org.json.JSONArray
 
 /**
- * Nika 839: the lists "Emoji" and "Signs" of Nika itself: they do not depend on the keyboard. The usual way is a list;
- * in the automatic way Nika says the names one after another and a double tap anywhere takes the one that was said.
+ * Nika 839: the lists "Emoji" and "Signs" of Nika itself: they do not depend on the keyboard. The first row is the button
+ * of the automatic mode, then the signs that are used most often, then the sections. In the automatic mode (version 840)
+ * Nika goes through the rows herself: a double tap anywhere takes the row, a swipe to the left turns her back, a swipe to
+ * the right turns her forward again. The gestures come from [onAction], so the focus never moves.
  */
 object NikaSignPicker {
   private const val PREF_AUTO = "nika_sign_auto"
-  private const val PREF_PAUSE = "nika_sign_pause"
-  private const val RECENT = 10
+  private const val PREF_PAUSE = "nika_sign_pause_s"
+  private const val OFTEN = 10
+  private const val KEPT = 100
   private const val FOUND = 60
   private const val LATE_MS = 800L
 
-  /** A row: a sign that is typed, or something that opens. */
-  private class Row(val name: String, val sign: String?, val open: (() -> Unit)?)
+  /** What is shown while the person has not used ten signs of their own yet. */
+  private const val POPULAR_EMOJI = "\uD83D\uDE02 \u2764\uFE0F \uD83D\uDC4D \uD83D\uDE0A \uD83D\uDE4F \uD83D\uDE0D \uD83D\uDE18 \uD83D\uDC4B \uD83C\uDF89 \uD83D\uDE22"
+  private const val POPULAR_SIGNS = "\u2116 \u20AC $ \u20B4 @ # % \u00AB \u00BB \u2014"
+
+  /** A row: a sign that is typed, a section with rows of its own, or something that opens. */
+  private class Row(val name: String, val sign: String? = null, val items: List<Row>? = null, val open: (() -> Unit)? = null)
 
   private val handler = Handler(Looper.getMainLooper())
   private var field: AccessibilityNodeInfo? = null
   private var dialog: Dialog? = null
+  private var auto: Auto? = null
+
+  /** The gestures while Nika goes through the rows. Returns true when the gesture was for the list. */
+  @JvmStatic
+  fun onAction(service: TalkBackService, action: String): Boolean {
+    val a = auto ?: return false
+    if (dialog?.isShowing != true) {
+      auto = null
+      return false
+    }
+    when (action) {
+      service.getString(R.string.shortcut_value_next) -> a.hand(1)
+      service.getString(R.string.shortcut_value_previous) -> a.hand(-1)
+      service.getString(R.string.shortcut_value_back) -> a.back()
+      service.getString(R.string.shortcut_value_action_setting_activate_current_action),
+      service.getString(R.string.shortcut_value_perform_click_action) -> a.take()
+      else -> return false
+    }
+    return true
+  }
 
   private fun prefs(service: TalkBackService) = SharedPreferencesUtils.getSharedPreferences(service)
 
@@ -78,60 +102,72 @@ object NikaSignPicker {
 
   // ------------------------------------------------------------ the rows
 
-  private fun recentKey(emoji: Boolean) = if (emoji) "nika_sign_recent_emoji" else "nika_sign_recent_signs"
+  private fun oftenKey(emoji: Boolean) = if (emoji) "nika_sign_often_emoji" else "nika_sign_often_signs"
 
-  private fun recent(service: TalkBackService, emoji: Boolean): List<String> =
+  /** The used signs, the last one first, with the number of uses. */
+  private fun used(service: TalkBackService, emoji: Boolean): List<Pair<String, Int>> =
     try {
-      val a = JSONArray(prefs(service).getString(recentKey(emoji), "[]"))
-      (0 until a.length()).map { a.getString(it) }
+      val a = JSONArray(prefs(service).getString(oftenKey(emoji), "[]"))
+      (0 until a.length()).map { a.getJSONArray(it) }.map { Pair(it.getString(0), it.getInt(1)) }
     } catch (e: org.json.JSONException) {
       emptyList()
     }
 
+  /** Often used signs first; of those used equally often, the last used. The popular ones fill the empty places. */
+  internal fun often(used: List<Pair<String, Int>>, popular: List<String>): List<String> =
+    (used.sortedByDescending { it.second }.map { it.first } + popular).distinct().take(OFTEN)
+
   private fun remember(service: TalkBackService, emoji: Boolean, sign: String) {
-    val list = (listOf(sign) + recent(service, emoji).filter { it != sign }).take(RECENT)
-    prefs(service).edit().putString(recentKey(emoji), JSONArray(list).toString()).apply()
+    val old = used(service, emoji)
+    val count = (old.firstOrNull { it.first == sign }?.second ?: 0) + 1
+    val list = JSONArray()
+    for ((s, n) in (listOf(Pair(sign, count)) + old.filter { it.first != sign }).take(KEPT)) list.put(JSONArray().put(s).put(n))
+    prefs(service).edit().putString(oftenKey(emoji), list.toString()).apply()
   }
 
   private fun title(service: TalkBackService, emoji: Boolean) =
     service.getString(if (emoji) R.string.nika_act_kb_emoji else R.string.nika_act_kb_symbols)
 
+  /** The rows are always in the same order: the button of the mode, the often used signs, the sections. */
   private fun root(service: TalkBackService, emoji: Boolean, sections: List<NikaSigns.Section>) {
-    val auto = prefs(service).getBoolean(PREF_AUTO, false)
+    val on = prefs(service).getBoolean(PREF_AUTO, false)
     val again = { root(service, emoji, sections) }
     val names = HashMap<String, String>()
     for (s in sections) for (i in s.items) names[i.text] = i.name
     val rows = ArrayList<Row>()
-    for (r in recent(service, emoji)) names[r]?.let { rows.add(Row(it, r, null)) }
-    if (!auto) rows.add(Row(service.getString(R.string.nika_sg_search), null) { search(service, emoji, sections, again) })
-    for (s in sections) {
-      val items = s.items.map { Row(it.name, it.text, null) }
-      rows.add(Row(s.title, null) { show(service, emoji, s.title, items, again) })
-    }
     rows.add(
-      Row(service.getString(if (auto) R.string.nika_sg_to_list else R.string.nika_sg_to_auto), null) {
-        prefs(service).edit().putBoolean(PREF_AUTO, !auto).apply()
+      Row(service.getString(if (on) R.string.nika_sg_auto_on else R.string.nika_sg_auto_off)) {
+        prefs(service).edit().putBoolean(PREF_AUTO, !on).apply()
+        NikaDiag.log("quick", "the automatic mode of the list: " + !on)
+        if (on) NikaQuickActions.say(service, service.getString(R.string.nika_sg_auto_off))
         again()
       }
     )
-    if (auto) {
-      val pause = pauseOf(service)
-      rows.add(
-        Row(service.getString(R.string.nika_sg_pause, pause), null) {
-          prefs(service).edit().putInt(PREF_PAUSE, if (pause >= 5) 1 else pause + 1).apply()
-          again()
-        }
-      )
+    val popular = (if (emoji) POPULAR_EMOJI else POPULAR_SIGNS).split(' ')
+    for (o in often(used(service, emoji), popular)) names[o]?.let { rows.add(Row(it, o)) }
+    for (s in sections) rows.add(Row(s.title, items = s.items.map { Row(it.name, it.text) }))
+    if (on) {
+      Auto(service, emoji, rows).start()
+      return
     }
-    show(service, emoji, title(service, emoji), rows, null)
+    rows.add(Row(service.getString(R.string.nika_sg_search)) { search(service, emoji, sections, again) })
+    show(service, emoji, title(service, emoji), rows, null, again)
   }
 
-  private fun pauseOf(service: TalkBackService) = prefs(service).getInt(PREF_PAUSE, 2).coerceIn(1, 5)
+  private fun pauseOf(service: TalkBackService): Long =
+    (prefs(service).getString(PREF_PAUSE, "2")?.toLongOrNull() ?: 2L).coerceIn(1L, 5L) * 1000L
 
-  private fun show(service: TalkBackService, emoji: Boolean, title: String, rows: List<Row>, back: (() -> Unit)?) {
+  /** The list for scrolling by hand. [again] opens the first page. */
+  private fun show(
+    service: TalkBackService,
+    emoji: Boolean,
+    title: String,
+    rows: List<Row>,
+    back: (() -> Unit)?,
+    again: () -> Unit,
+  ) {
     try {
-      if (prefs(service).getBoolean(PREF_AUTO, false)) Auto(service, emoji, title, rows).start()
-      else list(service, emoji, title, rows, back)
+      list(service, emoji, title, rows, back, again)
     } catch (e: RuntimeException) {
       NikaDiag.log("quick", "the list was not shown: $e")
     }
@@ -140,18 +176,18 @@ object NikaSignPicker {
   // ------------------------------------------------------------ typing
 
   /** Puts the sign into the field where the list was opened. */
-  private fun type(service: TalkBackService, emoji: Boolean, row: Row) {
-    val sign = row.sign ?: return
+  private fun type(service: TalkBackService, emoji: Boolean, row: Row, quiet: Boolean = false): Boolean {
+    val sign = row.sign ?: return false
     val node = field
     node?.refresh()
     val target = if (node != null && node.isEditable) node else NikaQuickActions.field(service)
     val ok = target != null && NikaQuickActions.insertText(target, sign)
     NikaDiag.log("quick", "a sign from the list: $ok")
     if (ok) remember(service, emoji, sign)
-    NikaQuickActions.say(
-      service,
-      if (ok) service.getString(R.string.nika_sg_typed, row.name) else service.getString(R.string.nika_sg_not_typed),
-    )
+    val text = if (ok) service.getString(R.string.nika_sg_typed, row.name) else service.getString(R.string.nika_sg_not_typed)
+    // A little later: the field itself says its new text first, and would cut this off.
+    if (ok || !quiet) handler.postDelayed({ NikaQuickActions.say(service, text) }, 200L)
+    return ok
   }
 
   /** The window closes first; then the field is on the screen again. */
@@ -165,7 +201,7 @@ object NikaSignPicker {
   private fun themed(service: TalkBackService) =
     ContextThemeWrapper(service, android.R.style.Theme_DeviceDefault_Dialog_Alert)
 
-  private fun list(service: TalkBackService, emoji: Boolean, title: String, rows: List<Row>, back: (() -> Unit)?) {
+  private fun list(service: TalkBackService, emoji: Boolean, title: String, rows: List<Row>, back: (() -> Unit)?, again: () -> Unit) {
     val context = themed(service)
     val adapter =
       object : ArrayAdapter<Row>(context, android.R.layout.simple_list_item_1, rows) {
@@ -183,12 +219,17 @@ object NikaSignPicker {
         .setTitle(title)
         .setAdapter(adapter) { _, which ->
           val row = rows[which]
-          if (row.sign != null) closeAndType(service, emoji, row) else handler.postDelayed({ row.open?.invoke() }, 300L)
+          when {
+            row.sign != null -> closeAndType(service, emoji, row)
+            row.items != null -> handler.postDelayed({ show(service, emoji, row.name, row.items, again, again) }, 300L)
+            else -> handler.postDelayed({ row.open?.invoke() }, 300L)
+          }
         }
-        .setNegativeButton(if (back == null) android.R.string.cancel else R.string.nika_mm_back) { _, _ ->
-          if (back != null) handler.postDelayed({ back() }, 300L)
-        }
+        .setNegativeButton(if (back == null) android.R.string.cancel else R.string.nika_mm_back) { d, _ -> d.cancel() }
+        // The gesture "Back" does the same as the button: from a section to the first page.
+        .setOnCancelListener { if (back != null) handler.postDelayed({ back() }, 300L) }
         .create()
+    d.setCanceledOnTouchOutside(false)
     // A long press types the sign and leaves the list open.
     d.listView.setOnItemLongClickListener { _, _, which, _ ->
       val row = rows[which]
@@ -203,7 +244,9 @@ object NikaSignPicker {
 
   private fun present(d: Dialog) {
     dialog = d
-    d.window?.setType(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
+    auto = null
+    // With the hidden screen the window keeps it dark; otherwise the screen lights up.
+    d.window?.let { com.google.android.accessibility.utils.widget.DialogUtils.setWindowTypeToDialog(it) }
     d.show()
   }
 
@@ -225,14 +268,16 @@ object NikaSignPicker {
                 NikaQuickActions.say(service, service.getString(R.string.nika_sg_nothing, said))
                 handler.postDelayed({ back() }, 1500L)
               } else {
-                show(service, emoji, said, found.map { Row(it.name, it.text, null) }, back)
+                show(service, emoji, said, found.map { Row(it.name, it.text) }, back, back)
               }
             },
             300L,
           )
         }
-        .setNegativeButton(R.string.nika_mm_back) { _, _ -> handler.postDelayed({ back() }, 300L) }
+        .setNegativeButton(R.string.nika_mm_back) { d, _ -> d.cancel() }
+        .setOnCancelListener { handler.postDelayed({ back() }, 300L) }
         .create()
+    d.setCanceledOnTouchOutside(false)
     present(d)
     edit.requestFocus()
   }
@@ -246,115 +291,169 @@ object NikaSignPicker {
       .take(FOUND)
   }
 
-  // ------------------------------------------------------------ the automatic way
+  // ------------------------------------------------------------ the automatic mode
 
-  /** Says the rows one after another. A double tap takes the row, a swipe goes to the next or the previous one by hand. */
-  private class Auto(val service: TalkBackService, val emoji: Boolean, val title: String, val rows: List<Row>) {
-    private var at = -1
+  /** A page of the automatic mode: the first page or a section, and the place on it. */
+  private class Page(val title: String, val rows: List<Row>, var at: Int)
+
+  private class Auto(val service: TalkBackService, val emoji: Boolean, first: List<Row>) {
+    private val pages = ArrayDeque<Page>().apply { add(Page("", first, 0)) }
+    private var direction = 1
+    private var turns = 0
+    /** What was said before the row that is said now, when Nika went on herself. */
+    private var before: Row? = null
     private var saidAt = 0L
-    private var before = -1
-    private var rounds = 0
-    private var byHand = false
-    private val next = Runnable { step(1) }
+    private var takenAt = 0L
+    /** Every new word makes the waiting for the old one void. */
+    private var token = 0
     private lateinit var window: Dialog
-    private lateinit var main: View
+    private lateinit var label: TextView
+
+    private val page: Page
+      get() = pages.last()
+
+    /** The button of the mode is the first row of the first page. Nika herself does not come back to it. */
+    private val start: Int
+      get() = if (pages.size == 1) 1 else 0
 
     fun start() {
       val context = themed(service)
-      val box = LinearLayout(context)
-      box.orientation = LinearLayout.VERTICAL
-      main = area(context, title) { take() }
-      // Nika moves the focus here on a swipe; the focus does not come, the row changes instead.
-      val previous = area(context, service.getString(R.string.nika_sg_previous)) { hand(-1) }
-      val following = area(context, service.getString(R.string.nika_sg_next)) { hand(1) }
-      previous.accessibilityDelegate = steal { hand(-1) }
-      following.accessibilityDelegate = steal { hand(1) }
-      box.addView(previous, LinearLayout.LayoutParams(-1, 0, 1f))
-      box.addView(main, LinearLayout.LayoutParams(-1, 0, 20f))
-      box.addView(following, LinearLayout.LayoutParams(-1, 0, 1f))
+      val box = android.widget.FrameLayout(context)
+      label = TextView(context)
+      // Nobody must see the text while the screen is hidden.
+      label.setTextColor(if (com.google.android.accessibility.utils.widget.DialogUtils.nikaDimBrightness >= 0f) Color.BLACK else Color.WHITE)
+      label.textSize = 28f
+      label.gravity = android.view.Gravity.CENTER
+      // The text changes all the time; Nika must not read it once more by herself.
+      label.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+      box.addView(label, android.widget.FrameLayout.LayoutParams(-1, -1))
+      box.isFocusable = true
+      box.setOnClickListener { take() }
+      box.accessibilityDelegate =
+        object : View.AccessibilityDelegate() {
+          override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+            super.onInitializeAccessibilityNodeInfo(host, info)
+            info.contentDescription = name()
+          }
+        }
       window = Dialog(context, android.R.style.Theme_DeviceDefault_NoActionBar)
       window.setContentView(box)
-      window.setTitle(title)
       window.window?.setBackgroundDrawable(ColorDrawable(Color.BLACK))
-      window.setOnDismissListener { handler.removeCallbacks(next) }
+      window.setCanceledOnTouchOutside(false)
+      window.setOnKeyListener { _, code, event ->
+        if (code != android.view.KeyEvent.KEYCODE_BACK) return@setOnKeyListener false
+        if (event.action == android.view.KeyEvent.ACTION_UP) back()
+        true
+      }
+      window.setOnDismissListener {
+        token++
+        if (auto === this) auto = null
+      }
       present(window)
+      auto = this
       window.window?.setLayout(-1, -1)
-      handler.postDelayed({ focus() }, 500L)
-      handler.postDelayed(next, 1500L)
+      draw()
+      handler.postDelayed(
+        { if (window.isShowing) box.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) },
+        600L,
+      )
+      // The phone says first that the keyboard is hidden.
+      val mine = ++token
+      handler.postDelayed({ if (mine == token) speak(name(), true) }, 1200L)
     }
 
-    private fun area(context: android.content.Context, text: String, click: () -> Unit): View {
-      val view = TextView(context)
-      view.text = text
-      view.setTextColor(Color.WHITE)
-      view.textSize = 28f
-      view.gravity = android.view.Gravity.CENTER
-      view.isFocusable = true
-      view.setOnClickListener { click() }
-      return view
+    private fun name(): String = page.rows.getOrNull(page.at)?.name ?: page.title
+
+    private fun draw() {
+      val row = page.rows.getOrNull(page.at)
+      label.text = if (row?.sign == null) name() else row.sign + "\n" + row.name
     }
 
-    private fun steal(run: () -> Unit) =
-      object : View.AccessibilityDelegate() {
-        override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
-          if (action != AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) return super.performAccessibilityAction(host, action, args)
-          run()
-          return true
-        }
-      }
-
-    private fun focus() {
-      if (window.isShowing) main.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
-    }
-
-    private fun hand(d: Int) {
-      byHand = true
-      step(d)
-    }
-
-    private fun step(d: Int) {
-      handler.removeCallbacks(next)
-      if (!window.isShowing || rows.isEmpty()) return
-      before = at
-      at += d
-      if (at >= rows.size) {
-        at = 0
-        rounds++
-        if (rounds >= 2 && !byHand) {
-          window.dismiss()
-          NikaQuickActions.say(service, service.getString(R.string.nika_sg_closed))
-          return
-        }
-      }
-      if (at < 0) at = rows.size - 1
-      val row = rows[at]
-      (main as TextView).text = if (row.sign == null) row.name else row.sign + "\n" + row.name
-      main.contentDescription = title
+    /** Says [text]; with [goOn] the next row is said after the pause. */
+    private fun speak(text: String, goOn: Boolean) {
+      val mine = ++token
       saidAt = SystemClock.uptimeMillis()
-      NikaQuickActions.say(service, row.name)
-      if (!byHand) handler.postDelayed({ waitForSpeech(at) }, 400L)
+      draw()
+      NikaQuickActions.say(service, text)
+      if (goOn) handler.postDelayed({ wait(mine) }, 400L)
     }
 
     /** The pause is counted after the name is said, so a long name is not cut. */
-    private fun waitForSpeech(row: Int) {
-      if (!window.isShowing || row != at || byHand) return
+    private fun wait(mine: Int) {
+      if (mine != token || !window.isShowing) return
       val long = SystemClock.uptimeMillis() - saidAt > 10_000L
-      if (service.speechController.isSpeaking && !long) handler.postDelayed({ waitForSpeech(row) }, 150L)
-      else handler.postDelayed(next, pauseOf(service) * 1000L)
+      if (service.speechController.isSpeaking && !long) handler.postDelayed({ wait(mine) }, 150L)
+      else handler.postDelayed({ if (mine == token && window.isShowing) go(true) }, pauseOf(service))
     }
 
-    private fun take() {
-      if (at < 0) return
-      // A little late: the name of the next one has only begun, so the person means the one before.
-      val late = !byHand && before >= 0 && SystemClock.uptimeMillis() - saidAt < LATE_MS
-      val row = rows[if (late) before else at]
-      handler.removeCallbacks(next)
-      if (row.sign != null) {
-        closeAndType(service, emoji, row)
-      } else {
-        window.dismiss()
-        handler.postDelayed({ row.open?.invoke() }, 300L)
+    private fun go(herself: Boolean) {
+      val rows = page.rows
+      val old = rows.getOrNull(page.at)
+      var next = page.at + direction
+      if (next >= rows.size || next < (if (herself) start else 0)) {
+        next = if (direction > 0) start else rows.size - 1
+        turns++
+        // Nobody answers: the list stays open and quiet until a swipe.
+        if (herself && turns >= 2) {
+          speak(service.getString(R.string.nika_sg_end), false)
+          return
+        }
       }
+      before = if (herself) old else null
+      page.at = next
+      // On the button of the mode Nika waits: the person came to it by hand.
+      speak(name(), rows[next].open == null)
+    }
+
+    /** A swipe: the next row at once, and from there Nika goes on in that direction. */
+    fun hand(d: Int) {
+      direction = d
+      turns = 0
+      go(false)
+    }
+
+    fun take() {
+      val now = SystemClock.uptimeMillis()
+      // One double tap can come both as a gesture and as a click.
+      if (now - takenAt < 500L) return
+      takenAt = now
+      // A little late: the next name has only begun, so the person means the one before.
+      val late = before?.takeIf { now - saidAt < LATE_MS }
+      val row = late ?: page.rows.getOrNull(page.at) ?: return
+      if (late != null) page.at = page.rows.indexOf(late)
+      before = null
+      turns = 0
+      token++
+      when {
+        row.sign != null -> {
+          draw()
+          // The list stays open and quiet; a swipe goes on from this place.
+          if (!type(service, emoji, row, quiet = true)) closeAndType(service, emoji, row)
+        }
+        row.items != null -> {
+          pages.add(Page(row.name, row.items, -1))
+          direction = 1
+          speak(row.name, true)
+        }
+        else -> {
+          window.dismiss()
+          handler.postDelayed({ row.open?.invoke() }, 300L)
+        }
+      }
+    }
+
+    /** From a section to the first page, from the first page out of the list. */
+    fun back() {
+      token++
+      if (pages.size == 1) {
+        window.dismiss()
+        return
+      }
+      pages.removeLast()
+      direction = 1
+      turns = 0
+      before = null
+      speak(name(), true)
     }
   }
 }

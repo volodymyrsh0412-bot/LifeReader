@@ -284,6 +284,10 @@ public class GestureController {
       return;
     }
     maybeInterruptAllFeedback(action);
+    // Nika 840: while Nika goes through the list of emoji, the swipes and the double tap are for the list.
+    if (com.google.android.accessibility.talkback.nikafocus.NikaSignPicker.onAction(service, action)) {
+      return;
+    }
     // Version 169: "All apps" opens the list of Nika Launcher when it is the home app.
     if (action.equals(service.getString(R.string.shortcut_value_all_apps))
         && com.google.android.accessibility.talkback.nikafocus.NikaLauncherApps.open(service)) {

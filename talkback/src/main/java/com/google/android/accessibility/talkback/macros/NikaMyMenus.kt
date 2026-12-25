@@ -217,7 +217,7 @@ object NikaMyMenus {
             if (parentId != null) handler.postDelayed({ show(service, parentId) }, 350L)
           }
           .create()
-      dialog.window?.setType(android.view.WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
+      dialog.window?.let { com.google.android.accessibility.utils.widget.DialogUtils.setWindowTypeToDialog(it) }
       handler.postDelayed(
         {
           try {

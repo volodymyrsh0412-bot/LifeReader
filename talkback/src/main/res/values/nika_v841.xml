@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_rt_waiting">The service is busy, trying again</string>
+  <string name="nika_rt_busy">%1$s is overloaded now. Try again in a minute</string>
+  <string name="nika_rt_limit">The limit of requests of %1$s is used up. Try later or choose another service</string>
+  <string name="nika_rt_key">%1$s did not accept the key. Check it in the settings</string>
+  <string name="nika_rt_offline">No internet connection</string>
+  <string name="nika_rt_slow">The service did not answer in time. Try again</string>
+  <string name="nika_rt_broken">The connection was lost. Try again</string>
+  <string name="nika_rt_empty">The service gave an empty answer</string>
+  <string name="nika_rt_without_ai">%1$s Read without AI: %2$s</string>
+</resources>

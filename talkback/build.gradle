@@ -32,7 +32,7 @@ if (localPropertiesFile.exists()) {
 }
 def geminiApiKey = localProperties.getProperty('gemini.api.key', '')
 def geminiModel = localProperties.getProperty('gemini.model', 'gemini-3.5-flash')
-def geminiFallbackModels = localProperties.getProperty('gemini.fallback.models', 'gemini-flash-latest,gemini-2.5-flash,gemini-2.0-flash')
+def geminiFallbackModels = localProperties.getProperty('gemini.fallback.models', 'gemini-flash-latest,gemini-3.6-flash,gemini-3.5-flash-lite')
 
 android {
     namespace = "com.google.android.accessibility.talkback"

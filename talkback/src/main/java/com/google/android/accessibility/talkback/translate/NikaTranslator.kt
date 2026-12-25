@@ -61,7 +61,17 @@ class NikaTranslator private constructor(private val service: TalkBackService) {
     Executors.newSingleThreadExecutor { r -> Thread(r, "nika-translate").apply { isDaemon = true } }
   private val main = Handler(Looper.getMainLooper())
 
-  private class Failure(message: String) : Exception(message)
+  private class Failure(message: String, val code: Int = 0) : Exception(message)
+
+  /** Nika 841: a busy service is asked again. */
+  private fun <T> again(provider: String, ask: (String) -> T): T =
+    com.google.android.accessibility.talkback.nikafocus.NikaRetry.run(
+      "translator",
+      modelOf(provider),
+      provider == "gemini",
+      codeOf = { (it as? Failure)?.code ?: 0 },
+      ask = ask,
+    )
 
   // ----- settings (the screens may write to either store) -----
 
@@ -407,10 +417,10 @@ class NikaTranslator private constructor(private val service: TalkBackService) {
     if (!hasKey(provider)) throw Failure(service.getString(R.string.nika_tr_no_key))
     val out =
       when (provider) {
-        "claude" -> claude(system, text)
-        "gemini" -> gemini(system, text)
+        "claude" -> again("claude") { claude(system, text) }
+        "gemini" -> again("gemini") { gemini(system, text, it) }
         "vivo" -> vivo(system, text)
-        else -> openAiLike(provider, system, text)
+        else -> again(provider) { openAiLike(provider, system, text) }
       }
     val trimmed = out.trim()
     if (trimmed.isEmpty()) throw Failure(service.getString(R.string.nika_tr_failed))
@@ -444,7 +454,7 @@ class NikaTranslator private constructor(private val service: TalkBackService) {
     return sb.toString()
   }
 
-  private fun gemini(system: String, text: String): String {
+  private fun gemini(system: String, text: String, model: String): String {
     val body =
       JSONObject()
         .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", system))))
@@ -461,7 +471,7 @@ class NikaTranslator private constructor(private val service: TalkBackService) {
     val reply =
       post(
         "https://generativelanguage.googleapis.com/v1beta/models/" +
-          URLEncoder.encode(modelOf("gemini"), "UTF-8") +
+          URLEncoder.encode(model, "UTF-8") +
           ":generateContent",
         mapOf("content-type" to "application/json", "x-goog-api-key" to keyOf("gemini")),
         body.toString(),
@@ -689,7 +699,7 @@ class NikaTranslator private constructor(private val service: TalkBackService) {
         } catch (e: org.json.JSONException) {
           // keep the raw text
         }
-        throw Failure("$what: $status. $detail")
+        throw Failure("$what: $status. $detail", status)
       }
       return try {
         JSONObject(raw)

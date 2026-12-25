@@ -18,14 +18,8 @@
   <string name="nika_sg_search">Пошук</string>
   <string name="nika_sg_search_hint">Наприклад: серце</string>
   <string name="nika_sg_nothing">Нічого не знайдено: %1$s</string>
-  <string name="nika_sg_to_auto">Режим: гортаю сам. Перемкнути: Ніка називає сама</string>
-  <string name="nika_sg_to_list">Режим: Ніка називає сама. Перемкнути: гортаю сам</string>
-  <string name="nika_sg_pause">Пауза між назвами: %1$d с</string>
   <string name="nika_sg_typed">Вставлено: %1$s</string>
   <string name="nika_sg_not_typed">Сюди вставити не вдалося</string>
-  <string name="nika_sg_previous">Попередній</string>
-  <string name="nika_sg_next">Наступний</string>
-  <string name="nika_sg_closed">Список закрито</string>
   <string name="nika_lk_title">Передати ключі на годинник</string>
   <string name="nika_lk_summary">Ключі GPT, Gemini та інших сервісів потраплять у Ніку на годиннику</string>
   <string name="nika_lk_no_keys">У Ніці на телефоні ще немає жодного ключа</string>
@@ -118,5 +112,17 @@
     <item>стрілка вгору</item>
     <item>стрілка вниз</item>
     <item>галочка</item>
+  </string-array>
+  <string name="nika_sg_auto_on">Автоматичний режим: увімкнено</string>
+  <string name="nika_sg_auto_off">Автоматичний режим: вимкнено</string>
+  <string name="nika_sg_end">Список закінчився. Гортайте, щоб продовжити</string>
+  <string name="nika_sg_settings">Смайлики й знаки</string>
+  <string name="nika_sg_settings_note" formatted="false">Пауза між назвами в автоматичному режимі: %s</string>
+  <string-array name="nika_sg_pause_entries">
+    <item>1 с</item>
+    <item>2 с</item>
+    <item>3 с</item>
+    <item>4 с</item>
+    <item>5 с</item>
   </string-array>
 </resources>

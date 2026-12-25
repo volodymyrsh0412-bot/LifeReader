@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_rt_waiting">Сервіс зайнятий, пробую ще</string>
+  <string name="nika_rt_busy">%1$s зараз перевантажений. Спробуйте за хвилину</string>
+  <string name="nika_rt_limit">Вичерпано ліміт запитів %1$s. Спробуйте пізніше або виберіть інший сервіс</string>
+  <string name="nika_rt_key">%1$s не прийняв ключ. Перевірте його в налаштуваннях</string>
+  <string name="nika_rt_offline">Немає інтернету</string>
+  <string name="nika_rt_slow">Сервіс не відповів вчасно. Спробуйте ще раз</string>
+  <string name="nika_rt_broken">Зв\'язок обірвався. Спробуйте ще раз</string>
+  <string name="nika_rt_empty">Сервіс дав порожню відповідь</string>
+  <string name="nika_rt_without_ai">%1$s Прочитано без ШІ: %2$s</string>
+</resources>

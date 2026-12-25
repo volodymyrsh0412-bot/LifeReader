@@ -252,7 +252,7 @@ object NikaLinkActions {
           .setItems(items.map { it.first }.toTypedArray<CharSequence>()) { _, w -> items[w].second() }
           .setNegativeButton(android.R.string.cancel, null)
           .create()
-      d.window?.setType(android.view.WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
+      d.window?.let { com.google.android.accessibility.utils.widget.DialogUtils.setWindowTypeToDialog(it) }
       // the menu of Nika closes first
       android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
         try {

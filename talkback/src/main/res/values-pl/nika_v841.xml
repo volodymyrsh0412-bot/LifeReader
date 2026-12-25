@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_rt_waiting">Usługa jest zajęta, próbuję ponownie</string>
+  <string name="nika_rt_busy">%1$s jest teraz przeciążony. Spróbuj za minutę</string>
+  <string name="nika_rt_limit">Wyczerpano limit zapytań %1$s. Spróbuj później lub wybierz inną usługę</string>
+  <string name="nika_rt_key">%1$s nie przyjął klucza. Sprawdź go w ustawieniach</string>
+  <string name="nika_rt_offline">Brak połączenia z internetem</string>
+  <string name="nika_rt_slow">Usługa nie odpowiedziała na czas. Spróbuj ponownie</string>
+  <string name="nika_rt_broken">Połączenie zostało przerwane. Spróbuj ponownie</string>
+  <string name="nika_rt_empty">Usługa dała pustą odpowiedź</string>
+  <string name="nika_rt_without_ai">%1$s Odczytano bez AI: %2$s</string>
+</resources>

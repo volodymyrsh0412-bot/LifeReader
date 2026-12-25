@@ -18,14 +18,8 @@
   <string name="nika_sg_search">Search</string>
   <string name="nika_sg_search_hint">For example: heart</string>
   <string name="nika_sg_nothing">Nothing found: %1$s</string>
-  <string name="nika_sg_to_auto">Mode: I scroll myself. Switch to: Nika says the names</string>
-  <string name="nika_sg_to_list">Mode: Nika says the names. Switch to: I scroll myself</string>
-  <string name="nika_sg_pause">Pause between the names: %1$d s</string>
   <string name="nika_sg_typed">Typed: %1$s</string>
   <string name="nika_sg_not_typed">Could not type it here</string>
-  <string name="nika_sg_previous">Previous</string>
-  <string name="nika_sg_next">Next</string>
-  <string name="nika_sg_closed">The list is closed</string>
   <string name="nika_lk_title">Send the keys to the watch</string>
   <string name="nika_lk_summary">The keys of GPT, Gemini and other services go to Nika on the watch</string>
   <string name="nika_lk_no_keys">There is no key in Nika on the phone yet</string>
@@ -118,5 +112,24 @@
     <item>up arrow</item>
     <item>down arrow</item>
     <item>check mark</item>
+  </string-array>
+  <string name="nika_sg_auto_on">Automatic mode: on</string>
+  <string name="nika_sg_auto_off">Automatic mode: off</string>
+  <string name="nika_sg_end">The list is over. Swipe to go on</string>
+  <string name="nika_sg_settings">Emoji and signs</string>
+  <string name="nika_sg_settings_note" formatted="false">Pause between the names in the automatic mode: %s</string>
+  <string-array name="nika_sg_pause_entries">
+    <item>1 s</item>
+    <item>2 s</item>
+    <item>3 s</item>
+    <item>4 s</item>
+    <item>5 s</item>
+  </string-array>
+  <string-array name="nika_sg_pause_values" translatable="false">
+    <item>1</item>
+    <item>2</item>
+    <item>3</item>
+    <item>4</item>
+    <item>5</item>
   </string-array>
 </resources>

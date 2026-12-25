@@ -15,7 +15,6 @@ import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
 import android.view.ContextThemeWrapper
-import android.view.WindowManager
 import androidx.preference.PreferenceManager
 import com.google.android.accessibility.talkback.R
 import com.google.android.accessibility.talkback.TalkBackService
@@ -151,7 +150,7 @@ object NikaLink {
         }
         .setNegativeButton(R.string.nika_lk_no, null)
         .create()
-    dialog.window?.setType(WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
+    dialog.window?.let { com.google.android.accessibility.utils.widget.DialogUtils.setWindowTypeToDialog(it) }
     dialog.show()
   }
 
