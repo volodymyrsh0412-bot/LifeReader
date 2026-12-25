@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_act_send">Отправить сообщение</string>
+  <string name="nika_act_space">Поставить пробел</string>
+  <string name="nika_act_kb_emoji">Клавиатура: смайлики</string>
+  <string name="nika_act_kb_symbols">Клавиатура: символы и цифры</string>
+  <string name="nika_act_btn_remember">Запомнить эту кнопку</string>
+  <string name="nika_act_btn_press">Нажать запомненную кнопку</string>
+  <string name="nika_act_share_item">Поделиться снимком элемента в фокусе</string>
+  <string name="nika_act_location">Геолокация: включить или выключить</string>
+  <string name="nika_act_nfc">NFC: включить или выключить</string>
+  <string name="nika_kb_emoji_said">Смайлики</string>
+  <string name="nika_kb_symbols_said">Символы</string>
+  <string name="nika_kb_letters_said">Буквы</string>
+  <string name="nika_kb_none">Клавиатура не открыта</string>
+  <string name="nika_kb_not_found">Не нашла этой клавиши. Поставьте на неё фокус, выполните «Запомнить эту кнопку», а дальше пользуйтесь «Нажать запомненную кнопку»</string>
+  <string name="nika_btn_remembered">Запомнила: %1$s</string>
+  <string name="nika_btn_cannot">Этот элемент нельзя запомнить</string>
+  <string name="nika_btn_nothing">В этой программе ещё нет запомненной кнопки</string>
+  <string name="nika_btn_not_here">Запомненной кнопки сейчас нет на экране</string>
+  <string name="nika_btn_failed">Не удалось нажать: %1$s</string>
+  <string name="nika_space_said">Пробел</string>
+  <string name="nika_space_failed">Не удалось поставить пробел</string>
+  <string name="nika_share_no_item">Нет элемента в фокусе</string>
+  <string name="nika_share_failed">Не удалось сделать снимок</string>
+  <string name="nika_location_on">Геолокация включена</string>
+  <string name="nika_location_off">Геолокация выключена</string>
+  <string name="nika_nfc_on">NFC включён</string>
+  <string name="nika_nfc_off">NFC выключен</string>
+  <string name="nika_nfc_none">В этом телефоне нет NFC</string>
+  <string name="nika_switch_locked">Сначала разблокируйте телефон</string>
+  <string name="nika_switch_failed">Окно настроек не открылось</string>
+  <string name="nika_switch_by_hand">Открыто окно настроек. Закончите здесь: нажмите переключатель или подтвердите</string>
+  <string name="nika_smv_hold_title">Говорить, пока держу кнопку</string>
+  <string name="nika_smv_hold_summary">Для умного голосового ввода на удержании кнопки громкости или другой кнопки: Ника слушает, пока вы держите, и вставляет текст, когда отпустите</string>
+  <string name="nika_smv_no_key_hint">Чтобы запятые и знаки вопроса ставились сами, впишите ключ сервиса ИИ в настройках «Умный голосовой ввод»</string>
+  <string name="nika_script_share">Поделиться скриптом</string>
+  <string name="nika_script_share_note">Ваши настройки и ключи не отправляются</string>
+  <string name="nika_script_copy">Скопировать код</string>
+  <string name="nika_script_copied">Код скопирован</string>
+  <string name="nika_script_too_big">Код слишком большой для копирования. Воспользуйтесь «Поделиться скриптом»</string>
+  <string name="nika_script_share_failed">Не удалось поделиться скриптом</string>
+  <string name="nika_script_key_title">В коде есть ключ</string>
+  <string name="nika_script_key_message">В коде есть что-то похожее на ключ сервиса. Кто получит скрипт, сможет им пользоваться. Продолжить?</string>
+  <string name="nika_script_key_yes">Продолжить</string>
+</resources>

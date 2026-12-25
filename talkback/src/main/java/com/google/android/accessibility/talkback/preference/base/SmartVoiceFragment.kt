@@ -103,6 +103,20 @@ class SmartVoiceFragment : TalkbackBaseFragment(R.xml.smart_voice_preferences) {
     textItem(group, NikaSmartVoice.PREF_FILTER, getString(R.string.nika_smv_filter), R.string.nika_smv_filter_help, "", false)
     textItem(group, NikaSmartVoice.PREF_SEND, getString(R.string.nika_smv_send), R.string.nika_smv_send_help, NikaSmartVoice.DEFAULT_SEND, false)
 
+    // Version 838: with the action on holding a key, the listening lasts while the key is held.
+    val hold = androidx.preference.SwitchPreferenceCompat(ctx)
+    hold.key = NikaSmartVoice.PREF_HOLD
+    hold.setTitle(R.string.nika_smv_hold_title)
+    hold.setSummary(R.string.nika_smv_hold_summary)
+    hold.isPersistent = false
+    hold.isIconSpaceReserved = false
+    hold.isChecked = prefs.getBoolean(NikaSmartVoice.PREF_HOLD, false)
+    hold.setOnPreferenceChangeListener { _, value ->
+      prefs.edit().putBoolean(NikaSmartVoice.PREF_HOLD, value as Boolean).apply()
+      true
+    }
+    group.addPreference(hold)
+
     // Version 139: check the connection with the chosen service.
     val check = Preference(ctx)
     check.setTitle(R.string.nika_smv_test)
@@ -250,7 +264,7 @@ class SmartVoiceFragment : TalkbackBaseFragment(R.xml.smart_voice_preferences) {
     val MODEL_CHOICES: Map<String, List<String>> =
       mapOf(
         "gemini" to listOf("gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"),
-        "openai" to listOf("gpt-5.6-luna", "gpt-5.4-mini", "gpt-5.4-nano", "gpt-5-mini"),
+        "openai" to listOf("gpt-6-luna", "gpt-6.1-terra", "gpt-5.6-luna", "gpt-5.4-mini"),
         "claude" to listOf("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"),
       )
   }

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_act_send">Адправіць паведамленне</string>
+  <string name="nika_act_space">Паставіць прабел</string>
+  <string name="nika_act_kb_emoji">Клавіятура: смайлікі</string>
+  <string name="nika_act_kb_symbols">Клавіятура: сімвалы і лічбы</string>
+  <string name="nika_act_btn_remember">Запомніць гэту кнопку</string>
+  <string name="nika_act_btn_press">Націснуць запомненую кнопку</string>
+  <string name="nika_act_share_item">Падзяліцца здымкам элемента ў фокусе</string>
+  <string name="nika_act_location">Геалакацыя: уключыць або выключыць</string>
+  <string name="nika_act_nfc">NFC: уключыць або выключыць</string>
+  <string name="nika_kb_emoji_said">Смайлікі</string>
+  <string name="nika_kb_symbols_said">Сімвалы</string>
+  <string name="nika_kb_letters_said">Літары</string>
+  <string name="nika_kb_none">Клавіятура не адкрыта</string>
+  <string name="nika_kb_not_found">Не знайшла гэтай клавішы. Пастаўце на яе фокус, выканайце «Запомніць гэту кнопку», а далей карыстайцеся «Націснуць запомненую кнопку»</string>
+  <string name="nika_btn_remembered">Запомніла: %1$s</string>
+  <string name="nika_btn_cannot">Гэты элемент нельга запомніць</string>
+  <string name="nika_btn_nothing">У гэтай праграме яшчэ няма запомненай кнопкі</string>
+  <string name="nika_btn_not_here">Запомненай кнопкі зараз няма на экране</string>
+  <string name="nika_btn_failed">Не ўдалося націснуць: %1$s</string>
+  <string name="nika_space_said">Прабел</string>
+  <string name="nika_space_failed">Не ўдалося паставіць прабел</string>
+  <string name="nika_share_no_item">Няма элемента ў фокусе</string>
+  <string name="nika_share_failed">Не ўдалося зрабіць здымак</string>
+  <string name="nika_location_on">Геалакацыя ўключана</string>
+  <string name="nika_location_off">Геалакацыя выключана</string>
+  <string name="nika_nfc_on">NFC уключаны</string>
+  <string name="nika_nfc_off">NFC выключаны</string>
+  <string name="nika_nfc_none">У гэтым тэлефоне няма NFC</string>
+  <string name="nika_switch_locked">Спачатку разблакуйце тэлефон</string>
+  <string name="nika_switch_failed">Акно налад не адкрылася</string>
+  <string name="nika_switch_by_hand">Адкрыта акно налад. Скончыце тут: націсніце пераключальнік або пацвердзіце</string>
+  <string name="nika_smv_hold_title">Гаварыць, пакуль трымаю кнопку</string>
+  <string name="nika_smv_hold_summary">Для разумнага галасавога ўводу на ўтрыманні кнопкі гучнасці ці іншай кнопкі: Ніка слухае, пакуль вы трымаеце, і ўстаўляе тэкст, калі адпусціце</string>
+  <string name="nika_smv_no_key_hint">Каб коскі і пытальнікі ставіліся самі, упішыце ключ сэрвісу ШІ ў наладах «Разумны галасавы ўвод»</string>
+  <string name="nika_script_share">Падзяліцца скрыптам</string>
+  <string name="nika_script_share_note">Вашы налады і ключы не адпраўляюцца</string>
+  <string name="nika_script_copy">Скапіяваць код</string>
+  <string name="nika_script_copied">Код скапіяваны</string>
+  <string name="nika_script_too_big">Код завялікі для капіравання. Скарыстайцеся «Падзяліцца скрыптам»</string>
+  <string name="nika_script_share_failed">Не ўдалося падзяліцца скрыптам</string>
+  <string name="nika_script_key_title">У кодзе ёсць ключ</string>
+  <string name="nika_script_key_message">У кодзе ёсць нешта падобнае на ключ сэрвісу. Хто атрымае скрыпт, зможа ім карыстацца. Працягнуць?</string>
+  <string name="nika_script_key_yes">Працягнуць</string>
+</resources>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_act_send">Send the message</string>
+  <string name="nika_act_space">Type a space</string>
+  <string name="nika_act_kb_emoji">Keyboard: emoji</string>
+  <string name="nika_act_kb_symbols">Keyboard: symbols and digits</string>
+  <string name="nika_act_btn_remember">Remember this button</string>
+  <string name="nika_act_btn_press">Press the remembered button</string>
+  <string name="nika_act_share_item">Share the picture of the focused item</string>
+  <string name="nika_act_location">Location: turn on or off</string>
+  <string name="nika_act_nfc">NFC: turn on or off</string>
+  <string name="nika_kb_emoji_said">Emoji</string>
+  <string name="nika_kb_symbols_said">Symbols</string>
+  <string name="nika_kb_letters_said">Letters</string>
+  <string name="nika_kb_none">The keyboard is not open</string>
+  <string name="nika_kb_not_found">The key is not found. Put the focus on it, use “Remember this button”, then “Press the remembered button”</string>
+  <string name="nika_btn_remembered">Remembered: %1$s</string>
+  <string name="nika_btn_cannot">This item cannot be remembered</string>
+  <string name="nika_btn_nothing">No button is remembered in this app</string>
+  <string name="nika_btn_not_here">The remembered button is not on the screen</string>
+  <string name="nika_btn_failed">Could not press: %1$s</string>
+  <string name="nika_space_said">Space</string>
+  <string name="nika_space_failed">Could not type a space</string>
+  <string name="nika_share_no_item">No item is focused</string>
+  <string name="nika_share_failed">Could not take the picture</string>
+  <string name="nika_location_on">Location is on</string>
+  <string name="nika_location_off">Location is off</string>
+  <string name="nika_nfc_on">NFC is on</string>
+  <string name="nika_nfc_off">NFC is off</string>
+  <string name="nika_nfc_none">This phone has no NFC</string>
+  <string name="nika_switch_locked">Unlock the phone first</string>
+  <string name="nika_switch_failed">The settings window did not open</string>
+  <string name="nika_switch_by_hand">The settings window is open. Finish here: press the switch or confirm</string>
+  <string name="nika_smv_hold_title">Speak while the button is held</string>
+  <string name="nika_smv_hold_summary">For smart voice typing on holding a volume key or another key: it listens while you hold it, and types when you release it</string>
+  <string name="nika_smv_no_key_hint">For commas and question marks to appear by themselves, enter the key of an AI service in the settings, “Smart voice typing”</string>
+  <string name="nika_script_share">Share the script</string>
+  <string name="nika_script_share_note">Your settings and keys are not sent</string>
+  <string name="nika_script_copy">Copy the code</string>
+  <string name="nika_script_copied">The code is copied</string>
+  <string name="nika_script_too_big">The code is too big for copying. Use “Share the script”</string>
+  <string name="nika_script_share_failed">Could not share the script</string>
+  <string name="nika_script_key_title">There is a key in the code</string>
+  <string name="nika_script_key_message">The code has something like the key of a service. Whoever gets the script will be able to use it. Continue?</string>
+  <string name="nika_script_key_yes">Continue</string>
+</resources>

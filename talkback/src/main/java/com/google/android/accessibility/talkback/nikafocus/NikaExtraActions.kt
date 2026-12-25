@@ -28,5 +28,5 @@ object NikaExtraActions {
       "nika_repeat_notif",
     )
 
-  @JvmStatic fun isExtra(value: String?): Boolean = value != null && VALUES.contains(value)
+  @JvmStatic fun isExtra(value: String?): Boolean = value != null && (VALUES.contains(value) || NikaQuickActions.isAction(value))
 }

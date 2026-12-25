@@ -52,6 +52,15 @@ object NikaFocusActions {
       Action(NikaTapActions.SINGLE, R.string.nika_act_toggle_single_tap),
       Action(NikaTapActions.DIRECT, R.string.nika_act_toggle_direct_click),
       Action(NikaVoiceCmds.ACTION_LISTEN, R.string.nika_act_vc_listen),
+      Action(NikaQuickActions.SEND, R.string.nika_act_send),
+      Action(NikaQuickActions.SPACE, R.string.nika_act_space),
+      Action(NikaQuickActions.EMOJI, R.string.nika_act_kb_emoji),
+      Action(NikaQuickActions.SYMBOLS, R.string.nika_act_kb_symbols),
+      Action(NikaQuickActions.REMEMBER, R.string.nika_act_btn_remember),
+      Action(NikaQuickActions.PRESS, R.string.nika_act_btn_press),
+      Action(NikaQuickActions.SHARE_ITEM, R.string.nika_act_share_item),
+      Action(NikaQuickActions.LOCATION, R.string.nika_act_location),
+      Action(NikaQuickActions.NFC, R.string.nika_act_nfc),
       Action(NikaV129Actions.LAST_APP, R.string.nika_act_last_app),
       Action(NikaV129Actions.RECENT_NEXT, R.string.nika_act_recent_next),
       Action(NikaV129Actions.RECENT_PREV, R.string.nika_act_recent_prev),
@@ -90,6 +99,7 @@ object NikaFocusActions {
     if (NikaAutoLabelActions.isAction(value)) return NikaAutoLabelActions.perform(service, value)
     if (NikaV115Actions.isAction(value)) return NikaV115Actions.perform(service, value)
     if (NikaV129Actions.isAction(value)) return NikaV129Actions.perform(service, value)
+    if (NikaQuickActions.isAction(value)) return NikaQuickActions.perform(service, value)
     if (value != "nika_focus_toggle") return false
     try {
       toggle(service)

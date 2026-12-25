@@ -401,6 +401,7 @@ class NikaTranslator private constructor(private val service: TalkBackService) {
 
   private fun modelOf(provider: String): String =
     str("nika_tr_${provider}_model").trim().ifEmpty { DEFAULT_MODELS[provider].orEmpty() }
+      .let { if (provider == "openai") com.google.android.accessibility.talkback.nikafocus.NikaModels.alive(it) else it }
 
   private fun online(provider: String, system: String, text: String): String {
     if (!hasKey(provider)) throw Failure(service.getString(R.string.nika_tr_no_key))
@@ -729,7 +730,7 @@ class NikaTranslator private constructor(private val service: TalkBackService) {
 
     private val DEFAULT_MODELS =
       mapOf(
-        "claude" to "claude-sonnet-5-5", "gemini" to "gemini-3.8-flash", "openai" to "gpt-5-mini",
+        "claude" to "claude-sonnet-5-5", "gemini" to "gemini-3.8-flash", "openai" to com.google.android.accessibility.talkback.nikafocus.NikaModels.OPENAI,
         "grok" to "grok-4", "deepseek" to "deepseek-chat", "mistral" to "mistral-large-latest",
         "groq" to "llama-3.3-70b-versatile", "openrouter" to "openrouter/auto",
         "vivo" to "BlueLM-Vision-Aid",

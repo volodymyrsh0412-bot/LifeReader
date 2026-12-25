@@ -149,6 +149,12 @@ class ScriptStore private constructor(private val context: Context) {
   fun file(id: String, path: String): File? =
     File(codeDir(id), path).insideOf(codeDir(id))?.takeIf { it.isFile }
 
+  /** Nika 838: all files of the code with their paths, for sharing. */
+  fun codeFiles(id: String): List<Pair<String, File>> {
+    val dir = codeDir(id)
+    return dir.walkTopDown().filter { it.isFile }.map { it.relativeTo(dir).path.replace('\\', '/') to it }.toList()
+  }
+
   fun readFile(id: String, path: String): ByteArray? =
     file(id, path)?.let { runCatching { it.readBytes() }.getOrNull() }
 

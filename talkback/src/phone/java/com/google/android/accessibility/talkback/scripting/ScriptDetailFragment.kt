@@ -101,6 +101,10 @@ class ScriptDetailFragment : ScriptScreenFragment() {
       ScriptLogFragment::class.java,
       scriptId,
     )
+    category.action(getString(R.string.nika_script_share), getString(R.string.nika_script_share_note)) {
+      withKeyCheck { shareScript(manifest) }
+    }
+    category.action(getString(R.string.nika_script_copy)) { withKeyCheck { copyCode() } }
     category.action(getString(R.string.script_clear_storage)) {
       store.storageClear(scriptId)
       toast(R.string.script_storage_cleared)
@@ -115,6 +119,70 @@ class ScriptDetailFragment : ScriptScreenFragment() {
         ScriptLog.clear(scriptId)
         toast(getString(R.string.script_removed, manifest.name))
       }
+    }
+  }
+
+  /** Asks first when the code has something like the key of a service. The settings are kept apart and are never sent. */
+  private fun withKeyCheck(go: () -> Unit) {
+    val secret =
+      store.codeFiles(scriptId).any { (_, file) ->
+        val text = file.readText()
+        com.google.android.accessibility.utils.NikaSecrets.hide(text) != text
+      }
+    if (!secret) return go()
+    confirm(getString(R.string.nika_script_key_title), getString(R.string.nika_script_key_message), R.string.nika_script_key_yes, go)
+  }
+
+  /** One file goes as .js, several go as .zip; Nika installs both. */
+  private fun shareScript(manifest: ScriptManifest) {
+    val context = requireContext()
+    try {
+      val files = store.codeFiles(scriptId)
+      val dir = java.io.File(context.externalCacheDir ?: throw java.io.IOException("no storage"), "nika-share")
+      dir.mkdirs()
+      val name = manifest.name.replace(Regex("[^\\p{L}\\p{N}._ -]"), "").trim().take(60).ifEmpty { scriptId }
+      val single = files.singleOrNull()
+      val out = java.io.File(dir, name + (if (single != null) ".js" else ".zip"))
+      if (single != null) {
+        single.second.copyTo(out, overwrite = true)
+      } else {
+        java.util.zip.ZipOutputStream(out.outputStream()).use { zip ->
+          for ((path, file) in files) {
+            zip.putNextEntry(java.util.zip.ZipEntry(path))
+            file.inputStream().use { it.copyTo(zip) }
+            zip.closeEntry()
+          }
+        }
+      }
+      val uri =
+        androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".providers.FileProvider", out)
+      val send =
+        Intent(Intent.ACTION_SEND)
+          .setType(if (single != null) "text/javascript" else "application/zip")
+          .putExtra(Intent.EXTRA_STREAM, uri)
+          .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      send.clipData = android.content.ClipData.newRawUri("", uri)
+      startActivity(Intent.createChooser(send, null))
+    } catch (e: Exception) {
+      com.google.android.accessibility.utils.NikaDiag.log("script", "the script was not shared: $e")
+      toast(R.string.nika_script_share_failed)
+    }
+  }
+
+  private fun copyCode() {
+    val code = store.readFile(scriptId, ScriptPackage.MAIN)?.toString(Charsets.UTF_8).orEmpty()
+    // The clipboard of Android does not take more than about a megabyte, two bytes for a letter.
+    if (code.isEmpty() || code.length > 300_000 || store.codeFiles(scriptId).size > 1) {
+      toast(R.string.nika_script_too_big)
+      return
+    }
+    val manager =
+      requireContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+    try {
+      manager.setPrimaryClip(android.content.ClipData.newPlainText("script", code))
+      toast(R.string.nika_script_copied)
+    } catch (e: RuntimeException) {
+      toast(R.string.nika_script_too_big)
     }
   }
 

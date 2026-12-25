@@ -4,7 +4,7 @@
 export const manifest = {
   "id": "ai-agent",
   "name": "Nika AI",
-  "version": "2.5",
+  "version": "2.6",
   "author": "Nika",
   "description": "Виконує задачу на телефоні: ШІ читає екран і по одній дії натискає, вводить текст, прокручує й відкриває програми. Перед кожною дією питає підтвердження. Працює з Claude, Gemini, GPT, Grok, DeepSeek, Mistral, Groq, OpenRouter, власним сервісом і Vivo. Потрібен ключ вибраного сервісу.",
   "permissions": [
@@ -237,7 +237,7 @@ export const manifest = {
       "key": "openaiModel",
       "type": "text",
       "title": "Модель: GPT",
-      "default": "gpt-5-mini",
+      "default": "gpt-6-luna",
       "summary": "Назви моделей змінюються, за потреби впишіть актуальну"
     },
     {
@@ -346,8 +346,10 @@ const PROVIDER_NAMES = {
   claude: 'Claude', gemini: 'Gemini', openai: 'GPT', grok: 'Grok', deepseek: 'DeepSeek',
   mistral: 'Mistral', groq: 'Groq', openrouter: 'OpenRouter', custom: 'свій сервіс', vivo: 'Vivo', local: 'модель на телефоні',
 };
+// OpenAI вимкнула ці моделі 11 грудня 2026.
+const DEAD_GPT = ['gpt-5', 'gpt-5-mini', 'gpt-5-nano'];
 const DEFAULT_MODELS = {
-  claude: 'claude-sonnet-5-5', gemini: 'gemini-3.8-flash', openai: 'gpt-5-mini', grok: 'grok-4',
+  claude: 'claude-sonnet-5-5', gemini: 'gemini-3.8-flash', openai: 'gpt-6-luna', grok: 'grok-4',
   deepseek: 'deepseek-chat', mistral: 'mistral-large-latest', groq: 'llama-3.3-70b-versatile',
   openrouter: 'openrouter/auto', vivo: 'BlueLM-Vision-Aid',
 };
@@ -688,7 +690,8 @@ const PROVIDERS = {
     const custom = id === 'custom';
     const base = String(custom ? setting('customBase', '') : OPENAI_BASES[id]).replace(/\/+$/, '');
     const key = setting(id + 'Key', '');
-    const model = setting(id + 'Model', DEFAULT_MODELS[id] || '');
+    let model = setting(id + 'Model', DEFAULT_MODELS[id] || '');
+    if (id === 'openai' && DEAD_GPT.includes(String(model).trim().toLowerCase())) model = DEFAULT_MODELS.openai;
     if (!base) throw new Error('Не вказано адресу свого сервісу');
     if (!key) throw new Error('Не вказано ключ: ' + PROVIDER_NAMES[id]);
     if (!model) throw new Error('Не вказано модель: ' + PROVIDER_NAMES[id]);

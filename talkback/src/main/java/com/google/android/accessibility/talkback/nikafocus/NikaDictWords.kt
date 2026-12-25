@@ -77,6 +77,66 @@ object NikaDictWords {
       "close bracket" to ")",
       "new line" to "\n",
       "new paragraph" to "\n\n",
+      // Version 838: more names, and Belarusian and Polish.
+      "окличний знак" to "!",
+      "знак окличний" to "!",
+      "питальний знак" to "?",
+      "знак питальний" to "?",
+      "знак запитання" to "?",
+      "з нового рядка" to "\n",
+      "відкрий дужку" to "(",
+      "закрий дужку" to ")",
+      "знак восклицания" to "!",
+      "знак восклицательный" to "!",
+      "знак вопроса" to "?",
+      "знак вопросительный" to "?",
+      "три точки" to "\u2026",
+      "с новой строки" to "\n",
+      "открой скобку" to "(",
+      "закрой скобку" to ")",
+      "кропка з коскай" to ";",
+      "клічнік" to "!",
+      "знак клічніка" to "!",
+      "пытальнік" to "?",
+      "знак пытання" to "?",
+      "тры кропкі" to "\u2026",
+      "шматкроп'е" to "\u2026",
+      "шматкроп\u2019е" to "\u2026",
+      "кропка" to ".",
+      "коска" to ",",
+      "двукроп'е" to ":",
+      "двукроп\u2019е" to ":",
+      "працяжнік" to "\u2014",
+      "злучок" to "-",
+      "адкрыць дужку" to "(",
+      "закрыць дужку" to ")",
+      "адкрыць двукоссе" to "\u00AB",
+      "закрыць двукоссе" to "\u00BB",
+      "новы радок" to "\n",
+      "новы абзац" to "\n\n",
+      "średnik" to ";",
+      "wykrzyknik" to "!",
+      "znak wykrzyknika" to "!",
+      "pytajnik" to "?",
+      "znak zapytania" to "?",
+      "wielokropek" to "\u2026",
+      "trzy kropki" to "\u2026",
+      "kropka" to ".",
+      "przecinek" to ",",
+      "dwukropek" to ":",
+      "myślnik" to "\u2014",
+      "łącznik" to "-",
+      "otwórz nawias" to "(",
+      "zamknij nawias" to ")",
+      "otwórz cudzysłów" to "\u00AB",
+      "zamknij cudzysłów" to "\u00BB",
+      "nowa linia" to "\n",
+      "nowy wiersz" to "\n",
+      "nowy akapit" to "\n\n",
+      "exclamation sign" to "!",
+      "question sign" to "?",
+      "close parenthesis" to ")",
+      "open parenthesis" to "(",
     )
 
   /** The built-in words, one per line, as they are shown to the user. */
@@ -106,6 +166,18 @@ object NikaDictWords {
       if (word.isNotEmpty() && sign.isNotEmpty()) result.add(word to sign)
     }
     return result
+  }
+
+  /** Version 838: only "question mark" and "exclamation mark", when the AI left them as words. */
+  @JvmStatic
+  fun applySure(context: Context, text: String): String {
+    if (!SharedPreferencesUtils.getSharedPreferences(context).getBoolean(PREF_BUILTIN, true)) return text
+    var out = text
+    for ((word, sign) in BUILTIN) {
+      if ((sign != "?" && sign != "!") || !word.contains(' ')) continue
+      out = Regex("[\\s,]*(?<![\\p{L}\\p{N}])" + Regex.escape(word) + "(?![\\p{L}\\p{N}])[.!?]*", RegexOption.IGNORE_CASE).replace(out) { sign }
+    }
+    return out
   }
 
   @JvmStatic

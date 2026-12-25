@@ -65,6 +65,7 @@ class NikaKeyActions(private val service: TalkBackService) {
     var tapTask: Runnable? = null
     var lastDownAt = 0L
     var ignoreUp = false
+    var talking = false
   }
 
   private val handler = Handler(Looper.getMainLooper())
@@ -298,6 +299,8 @@ class NikaKeyActions(private val service: TalkBackService) {
           if (state.down) {
             state.held = true
             state.taps = 0
+            state.talking =
+              com.google.android.accessibility.talkback.nikafocus.NikaSmartVoice.holdStart(service, actions[1])
             perform(actions[1])
           }
         }
@@ -319,6 +322,10 @@ class NikaKeyActions(private val service: TalkBackService) {
       state.down = false
       if (state.held) {
         state.held = false
+        if (state.talking) {
+          state.talking = false
+          com.google.android.accessibility.talkback.nikafocus.NikaSmartVoice.holdEnd()
+        }
         return true
       }
       state.taps++

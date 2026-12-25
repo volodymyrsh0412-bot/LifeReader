@@ -75,7 +75,7 @@ object NikaSmartVoice {
     mapOf(
       "gemini" to "gemini-3.8-flash",
       "claude" to "claude-sonnet-5-5",
-      "openai" to "gpt-5-mini",
+      "openai" to NikaModels.OPENAI,
       "grok" to "grok-4",
       "mistral" to "mistral-small-latest",
       "openrouter" to "google/gemini-2.5-flash",
@@ -92,7 +92,7 @@ object NikaSmartVoice {
     )
 
   /** The names of the Send buttons in the apps. */
-  private val SEND_NAMES = listOf("отправить", "надіслати", "надослати", "send", "адправіць", "wyślij", "wyslij")
+  private val SEND_NAMES = listOf("отправить", "надіслати", "надослати", "send", "адправіць", "wyślij", "wyslij", "відправити", "адаслаць")
 
   private val handler = Handler(Looper.getMainLooper())
   private val worker = Executors.newSingleThreadExecutor()
@@ -128,6 +128,59 @@ object NikaSmartVoice {
     }
     return perform(service)
   }
+
+  /** Version 838: "Speak while the button is held". Off at first. */
+  const val PREF_HOLD = "nika_smv_hold_talk"
+  private const val HOLD_MAX_MS = 120_000L
+  private const val PREF_HINT_SAID = "nika_smv_hint_said"
+  private var holding = false
+  private var holdSince = 0L
+  private var heldText = ""
+
+  private fun stillHeld(): Boolean = holding && android.os.SystemClock.elapsedRealtime() - holdSince < HOLD_MAX_MS
+
+  /** A key with [value] on holding is held now. True when the listening must end with the release of the key. */
+  @JvmStatic
+  fun holdStart(service: TalkBackService, value: String): Boolean {
+    if (!isAction(value) || listening || !prefs(service).getBoolean(PREF_HOLD, false)) return false
+    holding = true
+    holdSince = android.os.SystemClock.elapsedRealtime()
+    heldText = ""
+    return true
+  }
+
+  /** The key is released: the last words are still heard, then the text goes in. */
+  @JvmStatic
+  fun holdEnd() {
+    if (!holding) return
+    holding = false
+    NikaDiag.log("smartvoice", "the key is released")
+    handler.postDelayed({ if (listening && !holding) stop() }, 250L)
+  }
+
+  /** The recognizer ends at every pause. While the key is held, it starts again and the parts are put together. */
+  private fun listenMore(service: TalkBackService) {
+    handler.postDelayed(
+      {
+        if (stillHeld()) {
+          if (!listening) perform(service)
+          if (!listening) heldDone(service)
+        } else if (!listening) {
+          heldDone(service)
+        }
+      },
+      200L,
+    )
+  }
+
+  private fun heldDone(service: TalkBackService) {
+    val all = heldText
+    heldText = ""
+    if (all.isBlank()) say(service, service.getString(R.string.nika_dict_fail)) else process(service, all)
+  }
+
+  /** Version 838: the action "Send the message". */
+  internal fun send(service: TalkBackService) = pressSend(service)
 
   private fun prefs(context: Context): SharedPreferences = SharedPreferencesUtils.getSharedPreferences(context)
 
@@ -247,14 +300,21 @@ object NikaSmartVoice {
           override fun onError(error: Int) {
             NikaDiag.log("smartvoice", "recognition error $error")
             cleanup()
-            say(service, service.getString(R.string.nika_dict_fail))
+            val silent = error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT ||
+              error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY
+            if (silent && stillHeld()) listenMore(service)
+            else if (heldText.isNotBlank()) heldDone(service)
+            else say(service, service.getString(R.string.nika_dict_fail))
           }
 
           override fun onResults(results: Bundle?) {
             val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim() ?: ""
             NikaDiag.log("smartvoice", "heard: " + text)
             cleanup()
-            if (text.isEmpty()) say(service, service.getString(R.string.nika_dict_fail)) else process(service, text)
+            if (holding || heldText.isNotEmpty()) {
+              heldText = (heldText + " " + text).trim()
+              if (stillHeld()) listenMore(service) else heldDone(service)
+            } else if (text.isEmpty()) say(service, service.getString(R.string.nika_dict_fail)) else process(service, text)
           }
         }
       )
@@ -340,7 +400,7 @@ object NikaSmartVoice {
     }
     if (provider.isEmpty()) {
       NikaDiag.log("smartvoice", "no AI service: the text goes in as heard")
-      finish(service, NikaDictWords.apply(service, text), send, false)
+      finish(service, NikaDictWords.apply(service, text), send, false, keyHint(service))
       return
     }
     say(service, service.getString(R.string.nika_smv_working))
@@ -369,15 +429,22 @@ object NikaSmartVoice {
           else if (replaceField(service, result)) say(service, changes(service, current, result))
         } else {
           NikaDiag.log("smartvoice", provider + " answered: " + result)
-          finish(service, result, send, whole)
+          finish(service, if (whole) result else NikaDictWords.applySure(service, result), send, whole)
         }
       }
     }
   }
 
-  private fun finish(service: TalkBackService, text: String, send: Boolean, whole: Boolean) {
+  /** Version 838: said once: why the signs do not appear by themselves. Not for those who chose "Without AI". */
+  private fun keyHint(service: TalkBackService): String {
+    if (str(service, PREF_PROVIDER, "auto") == "none" || prefs(service).getBoolean(PREF_HINT_SAID, false)) return ""
+    return service.getString(R.string.nika_smv_no_key_hint)
+  }
+
+  private fun finish(service: TalkBackService, text: String, send: Boolean, whole: Boolean, hint: String = "") {
     val ok = if (whole) replaceField(service, text) else insert(service, text)
-    if (ok) say(service, service.getString(R.string.nika_dict_done, text))
+    if (ok && hint.isNotEmpty()) prefs(service).edit().putBoolean(PREF_HINT_SAID, true).apply()
+    if (ok) say(service, service.getString(R.string.nika_dict_done, text) + (if (hint.isEmpty()) "" else ". " + hint))
     if (ok && send) handler.postDelayed({ pressSend(service) }, 700L)
   }
 
@@ -508,7 +575,7 @@ object NikaSmartVoice {
 
   /** Version 143: the request itself, with the final text of the question. */
   private fun sendPrompt(service: Context, provider: String, key: String, ask: String): String {
-    val own = cleanModel(str(service, PREF_MODEL, ""))
+    val own = cleanModel(str(service, PREF_MODEL, "")).let { if (provider == "openai") NikaModels.alive(it) else it }
     val model =
       own.ifEmpty { if (provider == "gemini") cleanModel(pref(service, "nika_tr_gemini_model")) else "" }
         .ifEmpty { MODELS[provider].orEmpty() }
@@ -553,6 +620,8 @@ object NikaSmartVoice {
           JSONObject()
             .put("model", model)
             .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", ask)))
+        // Version 838: this model thinks for long by default; for a dictated phrase a short answer time matters more.
+        if (provider == "openai" && model == NikaModels.OPENAI) body.put("reasoning_effort", "low")
         val reply =
           post(
             provider,
@@ -658,6 +727,7 @@ object NikaSmartVoice {
       for (w in service.windows) {
         val root = w.root ?: continue
         if (pkg != null && root.packageName != pkg) continue
+        if (pkg == null && !w.isActive) continue
         val stack = ArrayDeque<AccessibilityNodeInfo>()
         stack.add(root)
         var count = 0
@@ -694,7 +764,7 @@ object NikaSmartVoice {
   class Check(val ok: Boolean, val provider: String, val model: String, val keyFrom: String, val text: String)
 
   private fun modelOf(context: Context, provider: String): String {
-    val own = cleanModel(str(context, PREF_MODEL, ""))
+    val own = cleanModel(str(context, PREF_MODEL, "")).let { if (provider == "openai") NikaModels.alive(it) else it }
     return own.ifEmpty { if (provider == "gemini") cleanModel(pref(context, "nika_tr_gemini_model")) else "" }
       .ifEmpty { MODELS[provider].orEmpty() }
   }

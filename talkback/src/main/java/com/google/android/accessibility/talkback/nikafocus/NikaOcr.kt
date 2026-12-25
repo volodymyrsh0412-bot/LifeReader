@@ -326,7 +326,7 @@ object NikaOcr {
     mapOf(
       "gemini" to "gemini-3.8-flash",
       "claude" to "claude-sonnet-5-5",
-      "openai" to "gpt-5-mini",
+      "openai" to NikaModels.OPENAI,
       "grok" to "grok-4",
       "mistral" to "mistral-small-latest",
       "openrouter" to "google/gemini-2.5-flash",
@@ -382,7 +382,7 @@ object NikaOcr {
     if (provider.isEmpty()) throw Failure(service.getString(R.string.nika_ocr_no_key2))
     val key = keyOf(service, provider)
     if (key.isEmpty()) throw Failure(service.getString(R.string.nika_ocr_no_key2))
-    val model = cleanModel(pref(service, PREF_MODEL).ifEmpty { if (provider == "gemini") pref(service, "nika_tr_gemini_model") else "" }).ifEmpty { MODELS[provider].orEmpty() }
+    val model = cleanModel(pref(service, PREF_MODEL).ifEmpty { if (provider == "gemini") pref(service, "nika_tr_gemini_model") else "" }).ifEmpty { MODELS[provider].orEmpty() }.let { if (provider == "openai") NikaModels.alive(it) else it }
     var bmp = source
     val longest = maxOf(bmp.width, bmp.height)
     if (longest > 1800) {

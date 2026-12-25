@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_act_send">Wyślij wiadomość</string>
+  <string name="nika_act_space">Wstaw spację</string>
+  <string name="nika_act_kb_emoji">Klawiatura: emotikony</string>
+  <string name="nika_act_kb_symbols">Klawiatura: symbole i cyfry</string>
+  <string name="nika_act_btn_remember">Zapamiętaj ten przycisk</string>
+  <string name="nika_act_btn_press">Naciśnij zapamiętany przycisk</string>
+  <string name="nika_act_share_item">Udostępnij obraz elementu z fokusem</string>
+  <string name="nika_act_location">Lokalizacja: włącz lub wyłącz</string>
+  <string name="nika_act_nfc">NFC: włącz lub wyłącz</string>
+  <string name="nika_kb_emoji_said">Emotikony</string>
+  <string name="nika_kb_symbols_said">Symbole</string>
+  <string name="nika_kb_letters_said">Litery</string>
+  <string name="nika_kb_none">Klawiatura nie jest otwarta</string>
+  <string name="nika_kb_not_found">Nie znaleziono klawisza. Ustaw na nim fokus, użyj „Zapamiętaj ten przycisk”, a potem „Naciśnij zapamiętany przycisk”</string>
+  <string name="nika_btn_remembered">Zapamiętano: %1$s</string>
+  <string name="nika_btn_cannot">Tego elementu nie można zapamiętać</string>
+  <string name="nika_btn_nothing">W tej aplikacji nie ma zapamiętanego przycisku</string>
+  <string name="nika_btn_not_here">Zapamiętanego przycisku nie ma na ekranie</string>
+  <string name="nika_btn_failed">Nie udało się nacisnąć: %1$s</string>
+  <string name="nika_space_said">Spacja</string>
+  <string name="nika_space_failed">Nie udało się wstawić spacji</string>
+  <string name="nika_share_no_item">Brak elementu z fokusem</string>
+  <string name="nika_share_failed">Nie udało się zrobić obrazu</string>
+  <string name="nika_location_on">Lokalizacja włączona</string>
+  <string name="nika_location_off">Lokalizacja wyłączona</string>
+  <string name="nika_nfc_on">NFC włączone</string>
+  <string name="nika_nfc_off">NFC wyłączone</string>
+  <string name="nika_nfc_none">Ten telefon nie ma NFC</string>
+  <string name="nika_switch_locked">Najpierw odblokuj telefon</string>
+  <string name="nika_switch_failed">Okno ustawień się nie otworzyło</string>
+  <string name="nika_switch_by_hand">Okno ustawień jest otwarte. Dokończ tutaj: naciśnij przełącznik lub potwierdź</string>
+  <string name="nika_smv_hold_title">Mów, gdy trzymam przycisk</string>
+  <string name="nika_smv_hold_summary">Dla inteligentnego pisania głosem na przytrzymaniu klawisza głośności lub innego: Nika słucha, gdy trzymasz, i wstawia tekst po puszczeniu</string>
+  <string name="nika_smv_no_key_hint">Aby przecinki i znaki zapytania pojawiały się same, wpisz klucz usługi AI w ustawieniach inteligentnego pisania głosem</string>
+  <string name="nika_script_share">Udostępnij skrypt</string>
+  <string name="nika_script_share_note">Twoje ustawienia i klucze nie są wysyłane</string>
+  <string name="nika_script_copy">Kopiuj kod</string>
+  <string name="nika_script_copied">Kod skopiowano</string>
+  <string name="nika_script_too_big">Kod jest za duży do skopiowania. Użyj „Udostępnij skrypt”</string>
+  <string name="nika_script_share_failed">Nie udało się udostępnić skryptu</string>
+  <string name="nika_script_key_title">W kodzie jest klucz</string>
+  <string name="nika_script_key_message">W kodzie jest coś podobnego do klucza usługi. Kto dostanie skrypt, będzie mógł go używać. Kontynuować?</string>
+  <string name="nika_script_key_yes">Kontynuuj</string>
+</resources>

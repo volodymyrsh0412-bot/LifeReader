@@ -28,6 +28,9 @@ import java.io.IOException
 
 private const val AGENT = "ai-agent"
 
+/** The creation whose cancel button already got the focus. */
+private var focusedWork = 0L
+
 class ScriptsFragment : ScriptInstallFragment() {
   private val openScript =
     registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -62,6 +65,7 @@ class ScriptsFragment : ScriptInstallFragment() {
   // NikaDimScript188: the screen "Scripts" keeps the low brightness of the hidden screen
   override fun onResume() {
     super.onResume()
+    focusCancel(1200, 3)
     val nikaB = com.google.android.accessibility.utils.widget.DialogUtils.nikaDimBrightness
     if (nikaB >= 0f) {
       activity?.window?.let { w ->
@@ -81,7 +85,43 @@ class ScriptsFragment : ScriptInstallFragment() {
     super.onPause()
   }
 
-  private val workListener = { if (isAdded) rebuild() }
+  private val workListener = {
+    if (isAdded) {
+      rebuild()
+      focusCancel(700, 3)
+    }
+  }
+
+  /**
+   * Nika 838: when the creation has begun, the focus goes to the button that cancels it. Once for every creation, so it never
+   * takes the focus away from where the person went.
+   */
+  private fun focusCancel(delay: Long, tries: Int) {
+    val work = com.google.android.accessibility.talkback.nikafocus.NikaPluginWork
+    val began = work.startedAt
+    if (!work.active || focusedWork == began) return
+    view?.postDelayed(
+      {
+        if (isResumed && work.active && work.startedAt == began && focusedWork != began) {
+          val title = getString(R.string.nika_pw_cancel)
+          val screen = preferenceScreen
+          val index = (0 until screen.preferenceCount).firstOrNull { screen.getPreference(it).title == title } ?: -1
+          val row = if (index < 0) null else listView?.findViewHolderForAdapterPosition(index)?.itemView
+          val window = activity?.hasWindowFocus() == true
+          val ok =
+            window &&
+              row?.performAccessibilityAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) == true
+          com.google.android.accessibility.utils.NikaDiag.log("script", "the focus on the cancel button: $ok, the window $window")
+          if (ok) focusedWork = began
+          else {
+            if (index >= 0) listView?.scrollToPosition(index)
+            if (tries > 0) focusCancel(900, tries - 1)
+          }
+        }
+      },
+      delay,
+    )
+  }
 
   override fun onStart() {
     com.google.android.accessibility.talkback.nikafocus.NikaPluginWork.addListener(workListener)
