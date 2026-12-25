@@ -361,6 +361,7 @@ object NikaVoiceCmds {
 
   /** Handles the words that were said. Returns false if no command fits. */
   private fun handle(service: TalkBackService, said: String): Boolean {
+    if (NikaReadyCmds.on(service)) return NikaReadyCmds.handle(service, said)
     val watch = com.google.android.accessibility.talkback.watch.NikaWatch
     val found = match(service, said)
     // "Call ..." goes to the contacts, unless the person has a command with these very words.

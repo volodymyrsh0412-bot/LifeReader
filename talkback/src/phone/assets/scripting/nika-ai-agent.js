@@ -4,7 +4,7 @@
 export const manifest = {
   "id": "ai-agent",
   "name": "Nika AI",
-  "version": "2.3",
+  "version": "2.4",
   "author": "Nika",
   "description": "Виконує задачу на телефоні: ШІ читає екран і по одній дії натискає, вводить текст, прокручує й відкриває програми. Перед кожною дією питає підтвердження. Працює з Claude, Gemini, GPT, Grok, DeepSeek, Mistral, Groq, OpenRouter, власним сервісом і Vivo. Потрібен ключ вибраного сервісу.",
   "permissions": [
@@ -45,6 +45,11 @@ export const manifest = {
       "id": "adaptFile",
       "title": "Переробити скрипт з файлу або буфера",
       "menu": true
+    },
+    {
+      "id": "cancelPlugin",
+      "title": "Скасувати створення плагіна",
+      "menu": false
     },
     {
       "id": "shareScreenshot",
@@ -357,6 +362,7 @@ const OPENAI_BASES = {
 };
 
 const REQUEST_TIMEOUT_MS = 60000;
+const LONG_TIMEOUT_MS = 170000;
 const MAX_NODES = 400;          // Ніка пам'ятає лише 500 останніх елементів екрана
 const MAX_NODES_VIVO = 220;
 const MAX_NODES_LOCAL = 120;  // a small model on the phone reads a shorter screen list
@@ -606,12 +612,14 @@ function nonce(length) {
 async function httpJson(url, options, what) {
   let response = null;
   let raw = '';
+  // Version 836: a whole plugin is written longer than a short answer.
+  const long = tokenBoost;
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      response = await fetch(url, Object.assign({ timeout: REQUEST_TIMEOUT_MS }, options));
+      response = await fetch(url, Object.assign({ timeout: long ? LONG_TIMEOUT_MS : REQUEST_TIMEOUT_MS }, options));
       raw = await response.text();
     } catch (e) {
-      if (attempt === 3) throw new Error(what + ': немає зв’язку (' + (e && e.message ? e.message : e) + ')');
+      if (attempt === 3 || (long && attempt === 2)) throw new Error(what + ': немає зв’язку (' + (e && e.message ? e.message : e) + ')');
       await sleep(1500 * attempt);
       continue;
     }
@@ -1374,24 +1382,125 @@ function repairCode(code) {
   return t;
 }
 
+// Version 836: the work on a plugin that can be seen, heard and cancelled.
+const LOCAL_MAX_WISH = 4000;          // a longer script does not fit into the model on the phone with its answer
+const LOCAL_LIMIT_MS = 5 * 60000;
+const CLOUD_LIMIT_MS = 8 * 60000;
+const TICK_MS = 30000;
+const CLOUD_ORDER = ['gemini', 'claude', 'openai', 'grok', 'deepseek', 'openrouter', 'mistral', 'groq'];
 let pluginBusy = false;
-async function createPlugin(byVoice, presetWish) {
+let pluginWork = null;
+
+const pluginTitle = () => P('Створення плагіна', 'Создание плагина', 'Creating a plugin');
+function showWork(name) {
+  try { backtalk.plugins.progress(name); } catch (e) { /* an older Nika */ }
+}
+function timePassed(ms) {
+  const sec = Math.round(ms / 1000);
+  const min = Math.floor(sec / 60);
+  const rest = sec % 60;
+  const parts = [];
+  if (min) parts.push(min + P(' хв', ' мин', ' min'));
+  if (rest || !min) parts.push(rest + P(' с', ' с', ' s'));
+  return parts.join(' ');
+}
+function beginWork() {
+  const work = { since: Date.now(), timer: null, stop: null, stopped: null };
+  work.stopped = new Promise((resolve, reject) => { work.stop = reject; });
+  work.stopped.catch(() => {});
+  work.timer = setInterval(() => {
+    if (pluginWork !== work) { clearInterval(work.timer); return; }
+    say(P('Ще створюю плагін, минуло ', 'Ещё создаю плагин, прошло ', 'Still creating the plugin, ') + timePassed(Date.now() - work.since)
+      + (LANG === 'en' ? ' passed' : ''), false);
+  }, TICK_MS);
+  pluginWork = work;
+  showWork('start');
+  return work;
+}
+function endWork(work, name) {
+  clearInterval(work.timer);
+  if (pluginWork !== work) return;
+  pluginWork = null;
+  showWork(name);
+}
+function stopModel() {
+  try { backtalk.ai.cancel(); } catch (e) { /* an older Nika */ }
+}
+// The answer of the model, or an error when the work is cancelled or takes too long.
+async function askForPlugin(work, user, forced, local) {
+  let limit = null;
+  const late = new Promise((resolve, reject) => {
+    limit = setTimeout(() => {
+      if (local) stopModel();
+      reject(new Error(P('відповіді немає надто довго', 'ответа нет слишком долго', 'there is no answer for too long')));
+    }, local ? LOCAL_LIMIT_MS : CLOUD_LIMIT_MS);
+  });
+  tokenBoost = true;
+  try {
+    return await Promise.race([askModel(PLUGIN_PROMPT, user, forced), work.stopped, late]);
+  } finally {
+    tokenBoost = false;
+    clearTimeout(limit);
+  }
+}
+async function tellPlugin(text) {
+  await backtalk.ui.alert(text, { title: pluginTitle() });
+}
+// The model on the phone did not manage. Offers a service whose key is set; returns its id, or an empty string.
+async function offerCloud(reason) {
+  const cloud = CLOUD_ORDER.find((id) => String(setting(id + 'Key', '')).trim());
+  if (!cloud) {
+    await tellPlugin(reason + '\n\n' + P(
+      'Краще створювати плагіни через Gemini, там є безкоштовний ключ. Налаштування Ніки, «Штучний інтелект», «Nika AI (агент)», «Налаштування»: виберіть Gemini в пункті «ШІ для створення плагінів» і впишіть «Ключ: Gemini».',
+      'Лучше создавать плагины через Gemini, там есть бесплатный ключ. Настройки Ники, «Искусственный интеллект», «Nika AI (агент)», «Настройки»: выберите Gemini в пункте «ШІ для створення плагінів» и впишите «Ключ: Gemini».',
+      'It is better to create plugins with Gemini, it has a free key. Nika settings, the AI agent, Settings: choose Gemini as the AI for plugins and enter its key.'));
+    return '';
+  }
+  const name = PROVIDER_NAMES[cloud];
+  const ok = await backtalk.ui.confirm(reason + '\n\n' + P(
+    'Створити через ' + name + '? Ключ уже є. Текст скрипта буде надіслано цьому сервісу.',
+    'Создать через ' + name + '? Ключ уже есть. Текст скрипта будет отправлен этому сервису.',
+    'Create it with ' + name + '? The key is set. The text of the script will be sent to this service.'), {
+    title: pluginTitle(),
+    ok: P('Створити через ', 'Создать через ', 'Use ') + name,
+    cancel: P('Скасувати', 'Отмена', 'Cancel'),
+  });
+  return ok ? cloud : '';
+}
+function cancelPlugin() {
+  const work = pluginWork;
+  if (!work) { say(P('Плагін зараз не створюється', 'Плагин сейчас не создаётся', 'No plugin is being created now')); showWork('stop'); return; }
+  endWork(work, 'stop');
+  pluginBusy = false;
+  if (work.local) stopModel();
+  work.stop({ cancelled: true });
+  say(P('Створення плагіна скасовано', 'Создание плагина отменено', 'Creating the plugin is cancelled'));
+}
+
+async function createPlugin(byVoice, presetWish, service) {
   if (pluginBusy) { say(P('Плагін уже створюється', 'Плагин уже создаётся', 'A plugin is already being created')); return; }
   pluginBusy = true;
+  let work = null;
+  let again = '';
+  let local = false;
+  let wish = '';
   try {
-    const wish = (presetWish != null && String(presetWish).trim()) ? String(presetWish) : await askPluginWish(byVoice);
+    wish = (presetWish != null && String(presetWish).trim()) ? String(presetWish) : await askPluginWish(byVoice);
     if (!wish || !String(wish).trim()) return;
     const chosen = String(setting('pluginProvider', 'same'));
-    const forced = chosen === 'same' ? '' : chosen;
+    const forced = service || (chosen === 'same' ? '' : chosen);
     const usedId = forced || String(setting('provider', 'claude'));
-    say(P('Створюю плагін, це може тривати до хвилини', 'Создаю плагин, это может занять до минуты', 'Creating the plugin, it may take up to a minute'));
-    let reply;
-    tokenBoost = true;
-    try {
-      reply = await askModel(PLUGIN_PROMPT, 'User request: ' + String(wish).trim(), forced);
-    } finally {
-      tokenBoost = false;
+    local = usedId === 'local';
+    if (local && String(wish).length > LOCAL_MAX_WISH) {
+      again = await offerCloud(P('Цей скрипт завеликий для моделі на телефоні.', 'Этот скрипт слишком большой для модели на телефоне.', 'This script is too long for the model on the phone.'));
+      return;
     }
+    say(local
+      ? P('Створюю плагін моделлю на телефоні, це може тривати кілька хвилин', 'Создаю плагин моделью на телефоне, это может занять несколько минут', 'Creating the plugin with the model on the phone, it may take a few minutes')
+      : P('Створюю плагін, це може тривати до хвилини', 'Создаю плагин, это может занять до минуты', 'Creating the plugin, it may take up to a minute'));
+    work = beginWork();
+    work.local = local;
+    const reply = await askForPlugin(work, 'User request: ' + String(wish).trim(), forced, local);
     let made = extractPlugin(reply);
     if (made && made.code.indexOf('export const manifest') >= 0) {
       // Version 188: the start of the file (the manifest) is checked before the install is offered; a small model often
@@ -1403,11 +1512,10 @@ async function createPlugin(byVoice, presetWish) {
       }
       if (problem) {
         say(P('У плагіні є помилка, пробую виправити', 'В плагине есть ошибка, пробую исправить', 'The plugin has a mistake, trying to fix it'));
-        tokenBoost = true;
         try {
-          const reply2 = await askModel(PLUGIN_PROMPT, 'User request: ' + String(wish).trim()
+          const reply2 = await askForPlugin(work, 'User request: ' + String(wish).trim()
             + '\n\nYour previous answer was rejected by the checker: ' + problem
-            + '. Write the whole plugin again. The manifest must hold only plain values in double quotes, with no backslashes outside strings; permissions only from the list; the JSON string must be escaped correctly.', forced);
+            + '. Write the whole plugin again. The manifest must hold only plain values in double quotes, with no backslashes outside strings; permissions only from the list; the JSON string must be escaped correctly.', forced, local);
           const made2 = extractPlugin(reply2);
           if (made2 && made2.code.indexOf('export const manifest') >= 0) {
             let p2 = checkManifest(made2.code);
@@ -1419,22 +1527,32 @@ async function createPlugin(byVoice, presetWish) {
             else problem = p2;
           }
         } catch (e) {
+          if (e && e.cancelled) throw e;
           problem = problem + ' / ' + (e && e.message ? e.message : e);
-        } finally {
-          tokenBoost = false;
         }
       }
       if (problem) {
-        say(P('Не вдалося створити робочий плагін: ' + problem + '. Спробуйте ще раз або виберіть іншу модель у налаштуваннях ІІ-агента',
+        endWork(work, 'stop');
+        if (local) {
+          again = await offerCloud(P('Модель на телефоні не змогла написати робочий плагін.', 'Модель на телефоне не смогла написать рабочий плагин.', 'The model on the phone could not write a working plugin.'));
+          return;
+        }
+        await tellPlugin(P('Не вдалося створити робочий плагін: ' + problem + '. Спробуйте ще раз або виберіть іншу модель у налаштуваннях ІІ-агента',
           'Не удалось создать рабочий плагин: ' + problem + '. Попробуйте ещё раз или выберите другую модель в настройках ИИ-агента',
           'Could not create a working plugin: ' + problem + '. Try again or choose another model in the AI agent settings'));
         return;
       }
     }
     if (!made || made.code.indexOf('export const manifest') < 0) {
-      say(P('Не вдалося створити плагін: відповідь не схожа на плагін. Спробуйте описати простіше', 'Не удалось создать плагин: ответ не похож на плагин. Попробуйте описать проще', 'Could not create the plugin: the answer is not a plugin. Try a simpler description'));
+      endWork(work, 'stop');
+      if (local) {
+        again = await offerCloud(P('Модель на телефоні не змогла написати плагін.', 'Модель на телефоне не смогла написать плагин.', 'The model on the phone could not write the plugin.'));
+        return;
+      }
+      await tellPlugin(P('Не вдалося створити плагін: відповідь не схожа на плагін. Спробуйте описати простіше', 'Не удалось создать плагин: ответ не похож на плагин. Попробуйте описать проще', 'Could not create the plugin: the answer is not a plugin. Try a simpler description'));
       return;
     }
+    endWork(work, 'ready');
     const facts = pluginFacts(made.code);
     const col = LANG === 'ru' ? 1 : LANG === 'en' ? 2 : 0;
     const permLines = facts.permissions.map((p) => '- ' + (PERMISSION_TEXTS[p] ? PERMISSION_TEXTS[p][col] : p));
@@ -1476,10 +1594,19 @@ async function createPlugin(byVoice, presetWish) {
       'Код плагина скопирован. Установить его можно в настройках: Скрипты, Установить плагин из буфера обмена',
       'The plugin code is copied. Install it in settings: Scripts, Install plugin from clipboard'));
   } catch (e) {
-    say(P('Не вдалося створити плагін: ', 'Не удалось создать плагин: ', 'Could not create the plugin: ') + (e && e.message ? e.message : e));
+    if (e && e.cancelled) return;
+    if (work) endWork(work, 'stop');
     console.error(e && e.stack ? e.stack : String(e));
+    const reason = P('Не вдалося створити плагін: ', 'Не удалось создать плагин: ', 'Could not create the plugin: ') + L(e && e.message ? e.message : e);
+    try {
+      if (local) again = await offerCloud(reason);
+      else await tellPlugin(reason);
+    } catch (e2) {
+      say(reason);
+    }
   } finally {
-    pluginBusy = false;
+    if (!pluginWork) pluginBusy = false;
+    if (again) setTimeout(() => createPlugin(false, wish, again), 0);
   }
 }
 async function adaptFromClipboard() {
@@ -1507,6 +1634,7 @@ async function shareScreenshot() {
   }
 }
 backtalk.onCommand('adaptFile', () => { setTimeout(() => adaptFromClipboard(), 0); });
+backtalk.onCommand('cancelPlugin', () => cancelPlugin());
 backtalk.onCommand('shareScreenshot', () => { setTimeout(() => shareScreenshot(), 0); });
 backtalk.onCommand('createPlugin', () => { setTimeout(() => createPlugin(false), 0); });
 

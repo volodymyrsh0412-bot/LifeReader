@@ -312,6 +312,13 @@ class ScriptRuntime(
         }
       }
     }
+    on("ai.cancel", NETWORK) { com.google.android.accessibility.talkback.nikafocus.NikaLocalAi.cancel() }
+    // Nika 836: the helper Nika AI tells that it writes a plugin, for the screen "Scripts".
+    on("plugin.progress") {
+      if (id == "ai-agent") {
+        com.google.android.accessibility.talkback.nikafocus.NikaPluginWork.set(manager.service, it.optString("state"))
+      }
+    }
     on("clipboard.get", CLIPBOARD) {
       manager.service
         .getSystemService(ClipboardManager::class.java)

@@ -40,7 +40,7 @@ import com.google.android.accessibility.utils.SharedPreferencesUtils
 
 /**
  * Nika 835: Nika on a watch (Wear OS): the ready voice commands, "call ..." and "open ...", the action of the button
- * of the watch, the trial and the key. On a phone every function here does nothing.
+ * of the watch, the trial and the key. On a phone only "call ..." and "open ..." are used (see NikaReadyCmds).
  */
 object NikaWatch {
   const val PREF_BUTTON = "nika_wa_button"
@@ -281,31 +281,35 @@ object NikaWatch {
   private val YES = setOf("так", "да", "ага", "угу", "дзвони", "подзвони", "звони", "позвони", "yes", "ok", "окей", "ок", "добре", "хорошо", "call")
 
   /** Whether [said] is a request to call: it wins over a command that only looks like it. */
-  fun wantsCall(said: String): Boolean = isWatch() && CALL.containsMatchIn(NikaVoiceCmds.norm(said))
+  fun wantsCall(said: String): Boolean = isWatch() && callTarget(said) != null
+
+  /** The name or the number after "call", or null. */
+  internal fun callTarget(said: String): String? = CALL.find(NikaVoiceCmds.norm(said))?.groupValues?.get(1)?.trim()
+
+  /** The program after "open", or null. */
+  internal fun openTarget(said: String): String? = OPEN.find(NikaVoiceCmds.norm(said))?.groupValues?.get(1)?.trim()
 
   /** Handles words that no command fits. Returns false if they are not understood. */
   fun understand(service: TalkBackService, said: String): Boolean {
     if (!isWatch()) return false
-    val text = NikaVoiceCmds.norm(said)
-    CALL.find(text)?.let {
-      call(service, it.groupValues[1].trim(), said.contains('+'))
+    callTarget(said)?.let {
+      call(service, it, said.contains('+'))
       return true
     }
-    OPEN.find(text)?.let {
-      return open(service, it.groupValues[1].trim())
+    openTarget(said)?.let {
+      if (!openApp(service, it)) NikaVoiceCmds.say(service, service.getString(R.string.nika_wa_no_app, it))
+      return true
     }
     return false
   }
 
-  private fun open(service: TalkBackService, name: String): Boolean {
+  /** Opens the program with this name. Returns false if there is none. */
+  internal fun openApp(service: TalkBackService, name: String): Boolean {
     val best =
       NikaOpenApps.apps(service)
         .map { Pair(it, NikaVoiceCmds.scoreFor(name, NikaVoiceCmds.norm(it.label))) }
         .maxByOrNull { it.second }
-    if (best == null || best.second < 0.72) {
-      NikaVoiceCmds.say(service, service.getString(R.string.nika_wa_no_app, name))
-      return true
-    }
+    if (best == null || best.second < 0.72) return false
     NikaDiag.log("watch", "open " + best.first.pkg + ", " + best.second)
     service.packageManager.getLaunchIntentForPackage(best.first.pkg)?.let {
       service.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -315,7 +319,7 @@ object NikaWatch {
 
   class Contact(val name: String, val number: String)
 
-  private fun call(service: TalkBackService, target: String, plus: Boolean) {
+  internal fun call(service: TalkBackService, target: String, plus: Boolean) {
     val digits = target.replace(" ", "")
     if (digits.length >= 3 && digits.all { it.isDigit() }) {
       if (!granted(service, Manifest.permission.CALL_PHONE)) {

@@ -29,7 +29,8 @@ object ScriptFetch {
   private const val MAX_RESPONSE_BYTES = 5 * 1024 * 1024
   private const val MAX_BODY_CHARS = 1024 * 1024
   private const val DEFAULT_TIMEOUT_MS = 30_000
-  private const val MAX_TIMEOUT_MS = 60_000
+  // Nika 836: a plugin is written longer than a minute.
+  private const val MAX_TIMEOUT_MS = 180_000
   private val METHODS = setOf("GET", "POST", "PUT", "DELETE", "HEAD", "OPTIONS")
 
   private val executor =

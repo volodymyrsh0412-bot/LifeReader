@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_rc_on">Ready commands</string>
+  <string name="nika_rc_on_note">Pause, volume, calls, “open”, “call” and others. Your own commands always win over the ready ones</string>
+  <string name="nika_rc_list">List of ready commands: %1$d</string>
+  <string name="nika_rc_state_on">On</string>
+  <string name="nika_rc_state_off">Off</string>
+  <string name="nika_rc_say">Words: %1$s</string>
+  <string name="nika_rc_turn_on">Turn the command on</string>
+  <string name="nika_rc_turn_off">Turn the command off</string>
+  <string name="nika_rc_words">Add your own words</string>
+  <string name="nika_rc_call">Call a contact or a number</string>
+  <string name="nika_rc_call_words">call and a name or a number</string>
+  <string name="nika_rc_open">Open an app</string>
+  <string name="nika_rc_open_words">open and the name of the app</string>
+  <string name="nika_rc_screenshot">Screenshot</string>
+  <string name="nika_rc_lock">Lock the screen</string>
+  <string name="nika_rc_same">The ready command “%1$s” has this word too. Your command will be used</string>
+  <string name="nika_pw_title">Creating the plugin, started at %1$s</string>
+  <string name="nika_pw_note">You can leave this screen and use the phone. When the plugin is ready, there will be a sound and a window will open</string>
+  <string name="nika_pw_cancel">Cancel creating the plugin</string>
+  <string name="nika_pw_cancelled">Creating the plugin is cancelled</string>
+</resources>

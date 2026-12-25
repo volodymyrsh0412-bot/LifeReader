@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_rc_on">Gotowe polecenia</string>
+  <string name="nika_rc_on_note">Pauza, głośność, połączenia, „open”, „call” i inne. Twoje polecenia są zawsze ważniejsze od gotowych</string>
+  <string name="nika_rc_list">Lista gotowych poleceń: %1$d</string>
+  <string name="nika_rc_state_on">Włączone</string>
+  <string name="nika_rc_state_off">Wyłączone</string>
+  <string name="nika_rc_say">Słowa: %1$s</string>
+  <string name="nika_rc_turn_on">Włącz polecenie</string>
+  <string name="nika_rc_turn_off">Wyłącz polecenie</string>
+  <string name="nika_rc_words">Dodaj własne słowa</string>
+  <string name="nika_rc_call">Zadzwoń do kontaktu lub na numer</string>
+  <string name="nika_rc_call_words">call i imię lub numer</string>
+  <string name="nika_rc_open">Otwórz aplikację</string>
+  <string name="nika_rc_open_words">open i nazwa aplikacji</string>
+  <string name="nika_rc_screenshot">Zrzut ekranu</string>
+  <string name="nika_rc_lock">Zablokuj ekran</string>
+  <string name="nika_rc_same">To słowo ma też gotowe polecenie „%1$s”. Zadziała twoje polecenie</string>
+  <string name="nika_pw_title">Tworzę wtyczkę, start o %1$s</string>
+  <string name="nika_pw_note">Możesz stąd wyjść i korzystać z telefonu. Gdy wtyczka będzie gotowa, usłyszysz sygnał i otworzy się okno</string>
+  <string name="nika_pw_cancel">Anuluj tworzenie wtyczki</string>
+  <string name="nika_pw_cancelled">Tworzenie wtyczki anulowano</string>
+</resources>

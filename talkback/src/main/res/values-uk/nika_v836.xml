@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_rc_on">Готові команди</string>
+  <string name="nika_rc_on_note">Пауза, гучність, дзвінки, «відкрий», «подзвони» та інші. Ваші команди завжди важливіші за готові</string>
+  <string name="nika_rc_list">Список готових команд: %1$d</string>
+  <string name="nika_rc_state_on">Увімкнено</string>
+  <string name="nika_rc_state_off">Вимкнено</string>
+  <string name="nika_rc_say">Слова: %1$s</string>
+  <string name="nika_rc_turn_on">Увімкнути команду</string>
+  <string name="nika_rc_turn_off">Вимкнути команду</string>
+  <string name="nika_rc_words">Додати свої слова</string>
+  <string name="nika_rc_call">Подзвонити контакту або на номер</string>
+  <string name="nika_rc_call_words">подзвони та ім’я або номер; позвони; call</string>
+  <string name="nika_rc_open">Відкрити програму</string>
+  <string name="nika_rc_open_words">відкрий і назва програми; открой; open</string>
+  <string name="nika_rc_screenshot">Знімок екрана</string>
+  <string name="nika_rc_lock">Заблокувати екран</string>
+  <string name="nika_rc_same">Це слово є і в готовій команді «%1$s». Працюватиме ваша команда</string>
+  <string name="nika_pw_title">Створюю плагін, почато о %1$s</string>
+  <string name="nika_pw_note">Можна вийти звідси й користуватися телефоном. Коли плагін буде готовий, пролунає сигнал і відкриється вікно</string>
+  <string name="nika_pw_cancel">Скасувати створення плагіна</string>
+  <string name="nika_pw_cancelled">Створення плагіна скасовано</string>
+</resources>

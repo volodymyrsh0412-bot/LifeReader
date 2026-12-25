@@ -616,9 +616,11 @@
       available: () => call('ai.available') === true,
       ask: async (system, user) =>
         String((await promised(call('ai.ask', { system: String(system), user: String(user) }))) ?? ''),
+      cancel: () => send('ai.cancel'),
     }),
     plugins: Object.freeze({
       install: (code) => call('plugin.install', { code: String(code) }) === true,
+      progress: (state) => send('plugin.progress', { state: String(state) }),
     }),
     clipboard: Object.freeze({
       get: () => call('clipboard.get') ?? null,

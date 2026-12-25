@@ -33,6 +33,7 @@ import com.google.android.accessibility.talkback.clock.NikaClockActions
 import com.google.android.accessibility.talkback.macros.NikaKeepAlive
 import com.google.android.accessibility.talkback.macros.NikaMacroActions
 import com.google.android.accessibility.talkback.macros.NikaMacros
+import com.google.android.accessibility.talkback.macros.NikaReadyCmds
 import com.google.android.accessibility.talkback.macros.NikaVoiceCmds
 import com.google.android.accessibility.talkback.macros.NikaVoiceEngines
 import com.google.android.accessibility.talkback.nikafocus.NikaFocusActions
@@ -128,6 +129,8 @@ class VoiceCommandsFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) 
       }
     }
 
+    if (!com.google.android.accessibility.talkback.watch.NikaWatch.isWatch()) readyCommands(group)
+
     row(group, getString(R.string.nika_vc_add), null) { askPhrases(null) }
 
     val list = NikaVoiceCmds.load(ctx)
@@ -140,6 +143,70 @@ class VoiceCommandsFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) 
         row(group, c.phrases.joinToString("; "), c.label) { commandMenu(c) }
       }
     }
+  }
+
+  // ---------------------------------------------------------------- Nika 836: the ready commands
+
+  private var openReady = false
+
+  private fun readyCommands(group: PreferenceGroup) {
+    val ctx = context ?: return
+    val sw = androidx.preference.SwitchPreferenceCompat(group.context)
+    sw.isPersistent = false
+    sw.title = getString(R.string.nika_rc_on)
+    sw.summary = getString(R.string.nika_rc_on_note)
+    sw.isChecked = NikaReadyCmds.on(ctx)
+    sw.setOnPreferenceChangeListener { _, value ->
+      NikaReadyCmds.setOn(ctx, value as Boolean)
+      // The list below appears after the switch has said its state.
+      view?.postDelayed({ if (isAdded) rebuild() }, 700)
+      true
+    }
+    group.addPreference(sw)
+    if (!NikaReadyCmds.on(ctx)) return
+    val all = NikaReadyCmds.all(ctx)
+    toggle(group, getString(R.string.nika_rc_list, all.size), openReady) {
+      openReady = !openReady
+      rebuild()
+    }
+    if (!openReady) return
+    for (r in all) {
+      val state = getString(if (NikaReadyCmds.enabled(ctx, r.id)) R.string.nika_rc_state_on else R.string.nika_rc_state_off)
+      val words = getString(R.string.nika_rc_say, NikaReadyCmds.phrases(ctx, r).joinToString("; "))
+      row(group, r.label, "$state. $words") { readyMenu(r) }
+    }
+  }
+
+  private fun readyMenu(r: NikaReadyCmds.Ready) {
+    val act = activity ?: return
+    val on = NikaReadyCmds.enabled(act, r.id)
+    val items = ArrayList<Pair<String, () -> Unit>>()
+    items.add(
+      getString(if (on) R.string.nika_rc_turn_off else R.string.nika_rc_turn_on) to
+        {
+          NikaReadyCmds.setEnabled(act, r.id, !on)
+          rebuild()
+        }
+    )
+    if (r.id != NikaReadyCmds.CALL && r.id != NikaReadyCmds.OPEN) {
+      items.add(
+        getString(R.string.nika_rc_words) to
+          {
+            askText(R.string.nika_rc_words, NikaReadyCmds.ownWords(act, r.id)) { text ->
+              NikaReadyCmds.setOwnWords(act, r.id, text)
+              rebuild()
+            }
+          }
+      )
+      items.add(
+        getString(R.string.nika_vc_test) to { TalkBackService.getInstance()?.let { NikaReadyCmds.run(it, r) } ?: Unit }
+      )
+    }
+    AlertDialog.Builder(act)
+      .setTitle(r.label)
+      .setItems(items.map { it.first }.toTypedArray()) { _, which -> items[which].second() }
+      .setNegativeButton(android.R.string.cancel, null)
+      .show()
   }
 
   private var openSettings = false
@@ -285,6 +352,11 @@ class VoiceCommandsFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) 
     askText(R.string.nika_vc_phrases, old?.phrases?.joinToString("; ") ?: "") { text ->
       val phrases = text.split(";", "\n").map { it.trim() }.filter { it.isNotEmpty() }
       if (phrases.isEmpty()) return@askText
+      context?.let { ctx ->
+        NikaReadyCmds.sameWords(ctx, phrases)?.let {
+          Toast.makeText(ctx, getString(R.string.nika_rc_same, it), Toast.LENGTH_LONG).show()
+        }
+      }
       if (old != null) save(old, NikaVoiceCmds.Cmd(old.id, phrases, old.kind, old.value, old.label)) else askKind(null, phrases)
     }
   }

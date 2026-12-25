@@ -81,9 +81,37 @@ class ScriptsFragment : ScriptInstallFragment() {
     super.onPause()
   }
 
+  private val workListener = { if (isAdded) rebuild() }
+
+  override fun onStart() {
+    com.google.android.accessibility.talkback.nikafocus.NikaPluginWork.addListener(workListener)
+    super.onStart()
+  }
+
+  override fun onStop() {
+    com.google.android.accessibility.talkback.nikafocus.NikaPluginWork.removeListener(workListener)
+    super.onStop()
+  }
+
   override fun state(): Any = store.all() to store.allOff
 
+  /** Nika 836: a plugin is being written now: since when, and the way to stop it. */
+  private fun buildWork(screen: PreferenceScreen) {
+    val work = com.google.android.accessibility.talkback.nikafocus.NikaPluginWork
+    if (!work.active || store.allOff || store.find(AGENT)?.enabled != true) return
+    val time = android.text.format.DateFormat.getTimeFormat(requireContext()).format(java.util.Date(work.startedAt))
+    screen.info(getString(R.string.nika_pw_title, time), getString(R.string.nika_pw_note))
+    screen.action(getString(R.string.nika_pw_cancel)) {
+      if (!runAgent("cancelPlugin")) {
+        com.google.android.accessibility.talkback.nikafocus.NikaLocalAi.cancel()
+        work.set(requireContext(), "stop")
+        toast(getString(R.string.nika_pw_cancelled))
+      }
+    }
+  }
+
   override fun build(screen: PreferenceScreen) {
+    buildWork(screen)
     screen.switch(
       getString(R.string.scripts_all_off),
       getString(R.string.scripts_all_off_summary),

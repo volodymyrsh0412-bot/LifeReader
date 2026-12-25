@@ -86,6 +86,22 @@ object NikaLocalAi {
     return why == null
   }
 
+  @Volatile private var working: com.google.android.accessibility.talkback.actor.gemini.local.LocalLlm? = null
+
+  /** Nika 836: stops the answer that a script waits for. Other users of the model are not touched. */
+  @JvmStatic
+  fun cancel() {
+    val llm = working ?: return
+    Thread {
+        try {
+          llm.cancel()
+        } catch (e: RuntimeException) {
+          NikaDiag.log("localai", "cancel: $e")
+        }
+      }
+      .start()
+  }
+
   /** Asks the model; [done] gets (true, the answer) or (false, the reason to say). Called on another thread. */
   @JvmStatic
   fun ask(context: Context, system: String, user: String, done: (Boolean, Any?) -> Unit) {
@@ -102,7 +118,13 @@ object NikaLocalAi {
           return@execute
         }
         val started = System.currentTimeMillis()
-        val raw = llm.generate(system + "\n\n" + user, null)
+        working = llm
+        val raw =
+          try {
+            llm.generate(system + "\n\n" + user, null)
+          } finally {
+            working = null
+          }
         val text = LocalGemmaRunner.extractJson(raw)
         NikaDiag.log("localai", "the answer of the model on the phone: " + text.length + " characters, " + (System.currentTimeMillis() - started) + " ms")
         if (text.isBlank()) done(false, "The model on the phone gave an empty answer") else done(true, text)
