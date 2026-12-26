@@ -1239,11 +1239,11 @@ Wybranie opóźnienia poniżej 0,3 sekundy spowoduje zmianę sposobu aktywowani
   <string name="title_pref_grey">Szary</string>
   <string name="survey_setting_title">Prześlij opinię</string>
   <string name="survey_closed">Ankieta została zamknięta</string>
-  <string name="title_summarize_view">Opisz ekran</string>
+  <string name="title_summarize_view">Szczegółowy opis ekranu</string>
   <string name="title_increase_touch_focus_latency">Zwiększ opóźnienie zaznaczenia</string>
   <string name="title_decrease_touch_focus_latency">Zmniejsz opóźnienie zaznaczenia</string>
   <string name="detected_result">Wykryto: %1$s</string>
-  <string name="title_image_caption">Opisz obraz</string>
+  <string name="title_image_caption">Szczegółowy opis obrazu</string><!-- Nika 844 -->
   <string name="image_caption_with_gemini_prefix">Opisz ten obraz. Nie używaj znaczników w odpowiedzi.</string>
   <string name="image_qna_with_history">To jest rozmowa użytkownika z asystentem AI na temat obrazu. Kontynuuj rozmowę na podstawie poniższej historii, odpowiadając na ostatnią wiadomość UŻYTKOWNIKA. Postępuj zgodnie z tymi instrukcjami:
 **Instrukcje:**

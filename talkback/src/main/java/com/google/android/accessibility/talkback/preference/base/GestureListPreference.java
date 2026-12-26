@@ -114,7 +114,11 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
 
   /** Returns all supported actions. */
   public ActionItem[] getActionItems() {
-    return items.toArray(new ActionItem[items.size()]);
+    // Nika 844: the older descriptions are offered only where one of them is chosen already.
+    String nikaNow = getCurrentValue();
+    return items.stream()
+        .filter(i -> !com.google.android.accessibility.talkback.nikafocus.NikaDescribe.isOld(i.value) || TextUtils.equals(i.value, nikaNow))
+        .toArray(ActionItem[]::new);
   }
 
   /** The setter of the preference value. */
@@ -508,7 +512,7 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
         category = item.text;
         continue;
       }
-      if (item.value == null || item.value.isEmpty() || item.value.equals(unassigned) || item.value.startsWith("nika_menu:")) {
+      if (item.value == null || item.value.isEmpty() || item.value.equals(unassigned) || item.value.startsWith("nika_menu:") || com.google.android.accessibility.talkback.nikafocus.NikaDescribe.isOld(item.value)) {
         continue;
       }
       result.add(new String[] {category, item.value, item.text});
@@ -527,7 +531,7 @@ public final class GestureListPreference extends AccessibilitySuiteDialogPrefere
         category = item.text;
         continue;
       }
-      if (item.value == null || item.value.isEmpty() || item.value.equals(unassigned) || item.value.startsWith("nika_menu:")) {
+      if (item.value == null || item.value.isEmpty() || item.value.equals(unassigned) || item.value.startsWith("nika_menu:") || com.google.android.accessibility.talkback.nikafocus.NikaDescribe.isOld(item.value)) {
         continue;
       }
       result.add(new String[] {item.value, category.isEmpty() ? item.text : category + ": " + item.text});

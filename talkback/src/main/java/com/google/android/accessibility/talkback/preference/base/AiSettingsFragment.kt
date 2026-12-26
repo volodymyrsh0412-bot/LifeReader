@@ -16,11 +16,46 @@
 
 package com.google.android.accessibility.talkback.preference.base
 
+import android.app.AlertDialog
 import com.google.android.accessibility.talkback.R
+import com.google.android.accessibility.talkback.nikafocus.NikaDescribe
+import com.google.android.accessibility.talkback.watch.NikaWatch
 
 /** Nika: the "Artificial intelligence" section: the AI agent and macros. */
 class AiSettingsFragment : NikaKeysBaseFragment(R.xml.ai_preferences) {
   override val collapseSections: Boolean = false
 
   override fun getTitle(): CharSequence = getText(R.string.nika_ai_title)
+
+  override fun onResume() {
+    super.onResume()
+    describe()
+  }
+
+  /** Nika 844: how the pictures and the screen are described. */
+  private fun describe() {
+    val row = findPreference<androidx.preference.Preference>("pref_nika_describe_how") ?: return
+    val ctx = context ?: return
+    // On a watch there is only the fast way.
+    row.isVisible = !NikaWatch.isWatch()
+    row.summary = NikaDescribe.currentName(ctx)
+    row.setOnPreferenceClickListener {
+      choose()
+      true
+    }
+  }
+
+  private fun choose() {
+    val act = activity ?: return
+    val list = NikaDescribe.choices(act)
+    AlertDialog.Builder(act)
+      .setTitle(R.string.nika_dh_title)
+      .setSingleChoiceItems(list.map { NikaDescribe.nameOf(act, it) }.toTypedArray(), maxOf(0, list.indexOf(NikaDescribe.how(act)))) { d, which ->
+        NikaDescribe.setHow(act, list[which])
+        d.dismiss()
+        describe()
+      }
+      .setNegativeButton(android.R.string.cancel, null)
+      .show()
+  }
 }

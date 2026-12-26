@@ -513,6 +513,8 @@ class VoiceCommandsFragment : NikaKeysBaseFragment(R.xml.nika_list_preferences) 
       }
     }
     for (a in NikaFocusActions.ACTIONS) {
+      // Nika 844: the older descriptions work where they are chosen, but are not offered.
+      if (com.google.android.accessibility.talkback.nikafocus.NikaDescribe.isOld(a.value)) continue
       names.add(getString(a.labelRes))
       values.add(a.value)
     }

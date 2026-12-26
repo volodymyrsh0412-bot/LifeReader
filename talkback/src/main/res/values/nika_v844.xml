@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_dh_title">How to describe</string>
+  <string name="nika_dh_fast">Fast, by voice</string>
+  <string name="nika_dh_detailed">In detail, in a window</string>
+  <string name="nika_dh_ask">Ask each time</string>
+  <string name="nika_dh_gone">The item is not on the screen any more</string>
+</resources>

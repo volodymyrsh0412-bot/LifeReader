@@ -109,7 +109,8 @@ object NikaFocusActions {
     if (NikaV129Actions.isAction(value)) return NikaV129Actions.perform(service, value)
     if (NikaQuickActions.isAction(value)) return NikaQuickActions.perform(service, value)
     // Nika 843: the descriptions of pictures were in the group "Translator".
-    if (value == NikaOcr.PICTURE || value == NikaOcr.DESCRIBE) return NikaOcr.perform(service, value)
+    // Nika 844: how they describe is chosen in the settings.
+    if (NikaDescribe.isAction(value)) return NikaDescribe.perform(service, value)
     if (NikaBeMyEyes.isAction(value)) return NikaBeMyEyes.perform(service, value)
     if (value == NikaTouchGuard.ACTION) return NikaTouchGuard.perform(service)
     if (value != "nika_focus_toggle") return false

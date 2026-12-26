@@ -1237,11 +1237,11 @@
   <string name="title_pref_grey">Серый</string>
   <string name="survey_setting_title">Отправить отзыв</string>
   <string name="survey_closed">Опрос закрыт</string>
-  <string name="title_summarize_view">Описать, что изображено на экране</string>
+  <string name="title_summarize_view">Подробное описание экрана</string>
   <string name="title_increase_touch_focus_latency">Увеличить задержку выбора элемента</string>
   <string name="title_decrease_touch_focus_latency">Уменьшить задержку выбора элемента</string>
   <string name="detected_result">Распознано: %1$s</string>
-  <string name="title_image_caption">Описать изображение</string>
+  <string name="title_image_caption">Подробное описание изображения</string><!-- Nika 844 -->
   <string name="image_caption_with_gemini_prefix">Опиши это изображение, не используя разметку.</string>
   <string name="image_qna_with_history">Это разговор ИИ-помощника с пользователем об изображении. Продолжи беседу из приведённой ниже истории и ответь на последнее сообщение ПОЛЬЗОВАТЕЛЯ. Следуй таким инструкциям:
 **Инструкции:**

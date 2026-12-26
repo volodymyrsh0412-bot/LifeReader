@@ -71,10 +71,22 @@ object NikaMenuOrder {
   private val OPTIONAL =
     linkedMapOf(
       "i:nika_describe_screen" to R.string.nika_act_describe_screen,
-      "i:nika_bme_item" to R.string.nika_act_bme_item,
-      "i:nika_bme_screen" to R.string.nika_act_bme_screen,
       "i:nika_bme_call" to R.string.nika_act_bme_call,
     )
+
+  /** Nika 844: Be My Eyes is one of the ways of "Describe": its two items stay only where the person has put them. */
+  private val OLD = listOf("i:nika_bme_item", "i:nika_bme_screen")
+
+  /** Nika 844: these titles have changed; an old title could be taken for the title of another item. */
+  private val RENAMED =
+    mapOf(
+      "i:image_caption_menu" to R.string.title_image_caption,
+      "i:summarize_view_menu" to R.string.title_summarize_view,
+      "i:nika_link_item" to R.string.nika_act_describe_item,
+    )
+
+  /** True when the person has put this item into the menu. */
+  @JvmStatic fun isChosen(context: Context, key: String): Boolean = key in load(context, ORDER_KEY) && key !in load(context, DELETED_KEY)
 
   /** True for the functions of Nika and for the commands of scripts; the usual items of the menu come and go by themselves. */
   private fun isNew(key: String): Boolean = key != LINKS && (key.startsWith("t:") || key.startsWith("i:nika_"))
@@ -93,6 +105,14 @@ object NikaMenuOrder {
       }
       val text = context.getString(title)
       if (titles[key] != text) {
+        titles[key] = text
+        changed = true
+      }
+    }
+    for (key in OLD) if (key !in order && gone.remove(key)) changed = true
+    for ((key, title) in RENAMED) {
+      val text = context.getString(title)
+      if (key in titles && titles[key] != text) {
         titles[key] = text
         changed = true
       }

@@ -1182,6 +1182,7 @@ public class TalkBackService extends AccessibilityServiceCompat
     com.google.android.accessibility.talkback.nikafocus.NikaSelectionSpeak.onEvent(this, event);
     boolean nikaQuiet = com.google.android.accessibility.talkback.nikafocus.NikaTouchGuard.onEvent(event);
     if (com.google.android.accessibility.talkback.macros.NikaUnlock.ready(this)) { com.google.android.accessibility.talkback.nikafocus.NikaExtras.onCopyEvent(this, event); }
+    com.google.android.accessibility.talkback.nikafocus.NikaRecents.onEvent(event);
     com.google.android.accessibility.talkback.nikafocus.NikaStickyHeader.onEvent(event);
     com.google.android.accessibility.utils.NikaDiag.event(this, event);
     com.google.android.accessibility.talkback.nikafocus.NikaMicFocus.onEvent(this, event);

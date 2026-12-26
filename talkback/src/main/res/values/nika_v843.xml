@@ -35,8 +35,8 @@
   <string name="nika_ak_need">There is no AI key for this. Enter it in the settings of Nika: “Artificial intelligence”, “AI keys”</string>
   <string name="nika_ak_models">Models of the services</string>
   <string name="nika_links_title">Links, numbers and cards</string>
-  <string name="nika_act_describe_item">Describe the picture in focus</string>
-  <string name="nika_act_describe_screen">Describe the whole screen</string>
+  <string name="nika_act_describe_item">Describe the picture</string>
+  <string name="nika_act_describe_screen">Describe the screen</string>
   <string name="nika_act_bme_item">Be My Eyes: describe the item in focus</string>
   <string name="nika_act_bme_screen">Be My Eyes: describe the whole screen</string>
   <string name="nika_act_bme_call">Be My Eyes: call a volunteer or end the call</string>

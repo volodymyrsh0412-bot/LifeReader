@@ -193,7 +193,7 @@ public class TalkbackMenuProcessor {
         R.id.nika_link_item,
         ORDER_SCRIPT_COMMANDS,
         service.getString(R.string.nika_act_describe_item),
-        node -> com.google.android.accessibility.talkback.nikafocus.NikaOcr.perform(service, "nika_ocr_picture"));
+        node -> com.google.android.accessibility.talkback.nikafocus.NikaDescribe.perform(service, "nika_ocr_picture"));
     if (!com.google.android.accessibility.talkback.watch.NikaWatch.isWatch()) {
       // Nika 843: they are shown only when the person adds them in "The order of the menu items".
       addAfterMenuCloses(
@@ -201,19 +201,24 @@ public class TalkbackMenuProcessor {
           R.id.nika_describe_screen,
           ORDER_SCRIPT_COMMANDS,
           service.getString(R.string.nika_act_describe_screen),
-          node -> com.google.android.accessibility.talkback.nikafocus.NikaOcr.perform(service, "nika_describe_screen"));
-      addAfterMenuCloses(
-          menu,
-          R.id.nika_bme_item,
-          ORDER_SCRIPT_COMMANDS,
-          service.getString(R.string.nika_act_bme_item),
-          node -> com.google.android.accessibility.talkback.nikafocus.NikaBeMyEyes.perform(service, "nika_bme_item"));
-      addAfterMenuCloses(
-          menu,
-          R.id.nika_bme_screen,
-          ORDER_SCRIPT_COMMANDS,
-          service.getString(R.string.nika_act_bme_screen),
-          node -> com.google.android.accessibility.talkback.nikafocus.NikaBeMyEyes.perform(service, "nika_bme_screen"));
+          node -> com.google.android.accessibility.talkback.nikafocus.NikaDescribe.perform(service, "nika_describe_screen"));
+      // Nika 844: these two are now a way of the descriptions; they stay only where the person has put them.
+      if (NikaMenuOrder.isChosen(service, "i:nika_bme_item")) {
+        addAfterMenuCloses(
+            menu,
+            R.id.nika_bme_item,
+            ORDER_SCRIPT_COMMANDS,
+            service.getString(R.string.nika_act_bme_item),
+            node -> com.google.android.accessibility.talkback.nikafocus.NikaBeMyEyes.perform(service, "nika_bme_item"));
+      }
+      if (NikaMenuOrder.isChosen(service, "i:nika_bme_screen")) {
+        addAfterMenuCloses(
+            menu,
+            R.id.nika_bme_screen,
+            ORDER_SCRIPT_COMMANDS,
+            service.getString(R.string.nika_act_bme_screen),
+            node -> com.google.android.accessibility.talkback.nikafocus.NikaBeMyEyes.perform(service, "nika_bme_screen"));
+      }
       addAfterMenuCloses(
           menu,
           R.id.nika_bme_call,

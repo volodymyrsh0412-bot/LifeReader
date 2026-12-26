@@ -35,8 +35,8 @@
   <string name="nika_ak_need">Для этого нет ключа ИИ. Впишите его в настройках Ники: «Искусственный интеллект», «Ключи ИИ»</string>
   <string name="nika_ak_models">Модели сервисов</string>
   <string name="nika_links_title">Ссылки, номера и карты</string>
-  <string name="nika_act_describe_item">Описать изображение в фокусе</string>
-  <string name="nika_act_describe_screen">Описать весь экран</string>
+  <string name="nika_act_describe_item">Описать изображение</string>
+  <string name="nika_act_describe_screen">Описать экран</string>
   <string name="nika_act_bme_item">Be My Eyes: описать элемент в фокусе</string>
   <string name="nika_act_bme_screen">Be My Eyes: описать весь экран</string>
   <string name="nika_act_bme_call">Be My Eyes: позвонить волонтёру или завершить звонок</string>

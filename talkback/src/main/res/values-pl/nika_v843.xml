@@ -35,8 +35,8 @@
   <string name="nika_ak_need">Brak klucza AI do tego. Wpisz go w ustawieniach Niki: „Sztuczna inteligencja”, „Klucze AI”</string>
   <string name="nika_ak_models">Modele usług</string>
   <string name="nika_links_title">Linki, numery i karty</string>
-  <string name="nika_act_describe_item">Opisz obraz w fokusie</string>
-  <string name="nika_act_describe_screen">Opisz cały ekran</string>
+  <string name="nika_act_describe_item">Opisz obraz</string>
+  <string name="nika_act_describe_screen">Opisz ekran</string>
   <string name="nika_act_bme_item">Be My Eyes: opisz element w fokusie</string>
   <string name="nika_act_bme_screen">Be My Eyes: opisz cały ekran</string>
   <string name="nika_act_bme_call">Be My Eyes: zadzwoń do wolontariusza lub zakończ połączenie</string>

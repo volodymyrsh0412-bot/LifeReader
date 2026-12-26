@@ -1235,11 +1235,11 @@
   <string name="title_pref_grey">Шэры</string>
   <string name="survey_setting_title">Пакінуць водгук</string>
   <string name="survey_closed">Апытанне закрыта</string>
-  <string name="title_summarize_view">Апісаць экран</string>
+  <string name="title_summarize_view">Падрабязнае апісанне экрана</string>
   <string name="title_increase_touch_focus_latency">Павялічыць час затрымкі фокуса</string>
   <string name="title_decrease_touch_focus_latency">Паменшыць час затрымкі фокуса</string>
   <string name="detected_result">Выяўлена на відарысе: \"%1$s\"</string>
-  <string name="title_image_caption">Апісаць відарыс</string>
+  <string name="title_image_caption">Падрабязнае апісанне малюнка</string><!-- Nika 844 -->
   <string name="image_caption_with_gemini_prefix">Апішы гэты відарыс. Не выкарыстоўвай графіку ў адказе.</string>
   <string name="image_qna_with_history">Гэта размова пра відарыс паміж карыстальнікам і AI-памочнікам. Працягвай размову на аснове гісторыі, паказанай ніжэй, адказваючы на апошняе паведамленне КАРЫСТАЛЬНІКА. Выконвай апісаныя ніжэй інструкцыі.
 **Інструкцыі:**

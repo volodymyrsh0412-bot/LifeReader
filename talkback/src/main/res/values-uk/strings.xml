@@ -1237,11 +1237,11 @@
   <string name="title_pref_grey">Сірий</string>
   <string name="survey_setting_title">Надіслати відгук</string>
   <string name="survey_closed">Опитування закрито</string>
-  <string name="title_summarize_view">Описати, що на екрані</string>
+  <string name="title_summarize_view">Докладний опис екрана</string>
   <string name="title_increase_touch_focus_latency">Збільшити затримку виділення</string>
   <string name="title_decrease_touch_focus_latency">Зменшити затримку виділення</string>
   <string name="detected_result">Розпізнано: %1$s</string>
-  <string name="title_image_caption">Опис зображення</string>
+  <string name="title_image_caption">Докладний опис зображення</string><!-- Nika 844 -->
   <string name="image_caption_with_gemini_prefix">Опиши це зображення. Не додавай до відповіді розмітку.</string>
   <string name="image_qna_with_history">Це розмова користувача з помічником на основі ШІ про зображення. Продовжуй розмову з огляду на викладену нижче історію, відповідаючи на останнє повідомлення КОРИСТУВАЧА. Дотримуйся наведених нижче вказівок.
 **Вказівки**

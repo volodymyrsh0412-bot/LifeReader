@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_dh_title">Jak opisywać</string>
+  <string name="nika_dh_fast">Szybko, głosem</string>
+  <string name="nika_dh_detailed">Szczegółowo, w oknie</string>
+  <string name="nika_dh_ask">Pytaj za każdym razem</string>
+  <string name="nika_dh_gone">Tego elementu nie ma już na ekranie</string>
+</resources>

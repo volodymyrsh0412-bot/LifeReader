@@ -4020,7 +4020,7 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
   <!-- Announce when a survey is closed. [CHAR_LIMIT=NONE]-->
   <string name="survey_closed">Survey closed</string>
   <!-- For summarize view -->
-  <string name="title_summarize_view">Describe screen</string>
+  <string name="title_summarize_view">Detailed screen description</string>
 
   <!-- For increase touch latency [CHAR_LIMIT=60]-->
   <string name="title_increase_touch_focus_latency">Increase focus delay</string>
@@ -4034,7 +4034,7 @@ Description: Explain that the feature is enabled for all images. [CHAR_LIMIT=NON
   -->
   <string name="detected_result">Detected: <xliff:g example="Text, this is an image.">%1$s</xliff:g></string>
   <!-- The title of menu item to provide captions for an image. [CHAR_LIMIT=60] -->
-  <string name="title_image_caption">Describe image</string>
+  <string name="title_image_caption">Detailed image description</string><!-- Nika 844 -->
   <!-- The prefix of a Gemini request for image captioning. [CHAR_LIMIT=60] -->
   <string name="image_caption_with_gemini_prefix">Describe this image. Do not use any markup in the response.</string>
   <!-- The prompt of Image Q&A that contains the dialog history. [CHAR_LIMIT=NONE]-->

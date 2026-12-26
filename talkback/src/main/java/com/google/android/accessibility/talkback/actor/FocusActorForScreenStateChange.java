@@ -221,6 +221,12 @@ public class FocusActorForScreenStateChange {
     AccessibilityNodeInfoCompat nodeToRestoreFocus =
         FocusActionRecord.getFocusableNodeFromFocusRecord(root, focusFinder, lastFocusAction);
 
+    // Nika 844: the recent apps start from a card, not from the icon that was chosen the last time.
+    if (com.google.android.accessibility.talkback.nikafocus.NikaRecents.startsAnew(nodeToRestoreFocus)) {
+      com.google.android.accessibility.utils.NikaDiag.log("recents", "the focus starts from a card");
+      return false;
+    }
+
     boolean firstTime = screenState.isInterpretFirstTimeWhenWakeUp();
     boolean forceMuteFeedback =
         FocusActorHelper.shouldMuteFeedbackForFocusedNode(nodeToRestoreFocus, screenState);

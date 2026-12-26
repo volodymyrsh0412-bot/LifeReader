@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_dh_title">Як описувати</string>
+  <string name="nika_dh_fast">Швидко, голосом</string>
+  <string name="nika_dh_detailed">Докладно, у вікні</string>
+  <string name="nika_dh_ask">Питати щоразу</string>
+  <string name="nika_dh_gone">Цього елемента вже немає на екрані</string>
+</resources>

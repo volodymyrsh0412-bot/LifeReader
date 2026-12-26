@@ -196,6 +196,9 @@ public class InputFocusInterpreter
 
     if (isFromSavedFocusAction(event)) {
       clearFocusActionRecord();
+    } else if (com.google.android.accessibility.talkback.nikafocus.NikaRecents.ownsFocus()) {
+      // Nika 844: the row of the recent apps is moved by a swipe, the focus is where the swipe goes.
+      LogUtils.d(TAG, "Ignore TYPE_VIEW_FOCUSED event: the recent apps move.");
     } else if (isInSwipeScrolledList(event, sourceNode)) {
       // Backtalk focuses the next item before a swipe's scroll ends. Some lists move input focus
       // when their scroll ends, such as Recents, which focuses the centered task. Following it

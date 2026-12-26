@@ -35,8 +35,8 @@
   <string name="nika_ak_need">Для цього немає ключа ШІ. Впишіть його в налаштуваннях Ніки: «Штучний інтелект», «Ключі ШІ»</string>
   <string name="nika_ak_models">Моделі сервісів</string>
   <string name="nika_links_title">Посилання, номери та картки</string>
-  <string name="nika_act_describe_item">Описати зображення у фокусі</string>
-  <string name="nika_act_describe_screen">Описати весь екран</string>
+  <string name="nika_act_describe_item">Описати зображення</string>
+  <string name="nika_act_describe_screen">Описати екран</string>
   <string name="nika_act_bme_item">Be My Eyes: описати елемент у фокусі</string>
   <string name="nika_act_bme_screen">Be My Eyes: описати весь екран</string>
   <string name="nika_act_bme_call">Be My Eyes: зателефонувати волонтеру або завершити дзвінок</string>

@@ -2725,6 +2725,15 @@ public class FocusProcessorForLogicalNavigation {
     if (supportedDirection == null) {
       return false;
     }
+    // Nika 844: the row of icons in the recent apps does not tell that it has moved.
+    java.util.List<String> nikaIcons = null;
+    if (navigationAction.targetType == NavigationTarget.TARGET_DEFAULT
+        && com.google.android.accessibility.talkback.nikafocus.NikaRecents.isIcon(pivot)) {
+      nikaIcons = com.google.android.accessibility.talkback.nikafocus.NikaRecents.icons(AccessibilityNodeInfoUtils.getRoot(pivot));
+      if (com.google.android.accessibility.talkback.nikafocus.NikaRecents.allShown(scrollableNodeInfo.getNode(), nikaIcons.size())) {
+        return false;
+      }
+    }
     NavigationAction supportedNavigationAction =
         NavigationAction.Builder.copy(navigationAction).setDirection(supportedDirection).build();
 
@@ -2755,6 +2764,11 @@ public class FocusProcessorForLogicalNavigation {
         && navigationAction.actionType == NavigationAction.DIRECTIONAL_NAVIGATION) {
       pageScrollCallback = scrollCallback;
     }
+    if (scrolled && scrollCallback != null && nikaIcons != null) {
+      com.google.android.accessibility.talkback.nikafocus.NikaRecents.moved();
+      nikaFindNewIcon(scrollCallback, navigationAction, nikaIcons, SystemClock.uptimeMillis(), eventId);
+      return true;
+    }
     // Searching before the scroll event needs the list's cached rows cleared, which needs Android
     // 14. Before that, the search waits for the scroll event, as TalkBack's does.
     if (scrolled
@@ -2775,6 +2789,83 @@ public class FocusProcessorForLogicalNavigation {
                   /* checksLeft= */ EARLY_SCROLL_MAX_CHECKS));
     }
     return scrolled;
+  }
+
+  /**
+   * Nika 844: the row of icons in the recent apps was moved by a swipe. The focus goes to the first
+   * icon that was not on the screen before, as soon as it is there. When the row has stopped and
+   * there is no new icon, the focus goes on past the row.
+   */
+  private void nikaFindNewIcon(
+      AutoScrollCallback callback,
+      NavigationAction action,
+      java.util.List<String> before,
+      long start,
+      EventId eventId) {
+    earlyScrollCheckHandler.postDelayed(
+        () -> {
+          if (scrollCallback != callback) {
+            return;
+          }
+          AccessibilityNodeInfoCompat root = com.google.android.accessibility.talkback.nikafocus.NikaRecents.freshRoot(service);
+          AccessibilityNodeInfoCompat found = nikaIcon(root, action.searchDirection, before);
+          long passed = SystemClock.uptimeMillis() - start;
+          if (found == null
+              && root != null
+              && passed < com.google.android.accessibility.talkback.nikafocus.NikaRecents.WAIT_MS
+              && !com.google.android.accessibility.talkback.nikafocus.NikaRecents.stopped(start)) {
+            nikaFindNewIcon(callback, action, before, start, eventId);
+            return;
+          }
+          com.google.android.accessibility.utils.NikaDiag.log(
+              "recents", (found == null ? "no new icon" : "the new icon") + " after " + passed + " ms");
+          scrollCallback = null;
+          resetScrollRecord(eventId);
+          if (found != null) {
+            setAccessibilityFocusInternal(found, action, eventId);
+          } else if (root != null) {
+            AccessibilityNodeInfoCompat from = callback.pivot;
+            if (!from.refresh() || !from.isVisibleToUser()) {
+              // The icon at the edge of the row, on the side where the swipe goes.
+              from =
+                  nikaIcon(
+                      root,
+                      TraversalStrategyUtils.getLogicalDirection(
+                                  action.searchDirection, WindowUtils.isScreenLayoutRTL(service))
+                              == TraversalStrategy.SEARCH_FOCUS_FORWARD
+                          ? TraversalStrategy.SEARCH_FOCUS_BACKWARD
+                          : TraversalStrategy.SEARCH_FOCUS_FORWARD,
+                      java.util.Collections.emptyList());
+            }
+            if (from != null) {
+              onDirectionalNavigationAction(
+                  from,
+                  /* ignoreDescendantsOfPivot= */ false,
+                  NavigationAction.Builder.copy(action).setShouldScroll(false).build(),
+                  eventId);
+            }
+          }
+          endPageScroll(callback);
+        },
+        com.google.android.accessibility.talkback.nikafocus.NikaRecents.STEP_MS);
+  }
+
+  /** The first icon in this direction whose name is not in {@code except}. */
+  private @Nullable AccessibilityNodeInfoCompat nikaIcon(
+      @Nullable AccessibilityNodeInfoCompat root,
+      @SearchDirection int direction,
+      java.util.List<String> except) {
+    if (root == null) {
+      return null;
+    }
+    return TraversalStrategyUtils.findFirstFocusInNodeTree(
+        TraversalStrategyUtils.getTraversalStrategy(root, focusFinder, direction),
+        root,
+        direction,
+        Filter.node(
+            node ->
+                com.google.android.accessibility.talkback.nikafocus.NikaRecents.isIcon(node)
+                    && !except.contains(node.getContentDescription().toString())));
   }
 
   /**
