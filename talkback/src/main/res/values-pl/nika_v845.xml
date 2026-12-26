@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_cl_clear">Wyczyść historię</string>
+  <string name="nika_cl_ask">Wyczyścić historię schowka?</string>
+  <string name="nika_cl_yes">Wyczyść</string>
+  <string name="nika_sk_none">%1$s: brak klucza</string>
+  <string name="nika_sk_text">Ta usługa zadziała, gdy wpiszesz jej klucz.</string>
+  <string name="nika_sk_enter">Wpisz klucz</string>
+</resources>

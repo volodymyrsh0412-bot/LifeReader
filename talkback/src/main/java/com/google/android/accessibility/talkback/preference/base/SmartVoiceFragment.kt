@@ -115,25 +115,28 @@ class SmartVoiceFragment : TalkbackBaseFragment(R.xml.smart_voice_preferences) {
     check.isIconSpaceReserved = false
     check.setOnPreferenceClickListener {
       check.setSummary(R.string.nika_smv_test_wait)
-      NikaSmartVoice.check(ctx) { r ->
+      NikaSmartVoice.check(ctx) { all ->
         if (!isAdded) return@check
         check.setSummary(R.string.nika_smv_test_summary)
         val act = activity ?: return@check
         val names = resources.getStringArray(R.array.nika_smv_provider_entries)
-        val idx = NikaSmartVoice.PROVIDERS.indexOf(r.provider)
-        val name = if (idx >= 0 && idx < names.size) names[idx] else r.provider
-        val from =
-          when (r.keyFrom) {
-            "own" -> getString(R.string.nika_ak_title)
-            "translator" -> getString(R.string.nika_smv_test_key_tr)
-            else -> ""
-          }
+        // Nika 845: the services of "AI keys" one after another, each with its own answer.
         val msg =
-          when {
-            r.provider.isEmpty() -> getString(R.string.nika_ak_need)
-            r.keyFrom.isEmpty() -> getString(R.string.nika_smv_test_nokey, name)
-            r.ok -> getString(R.string.nika_smv_test_ok, name, r.model, from, r.text)
-            else -> getString(R.string.nika_smv_test_fail, name, r.model, from, r.text)
+          all.joinToString("\n\n") { r ->
+            val idx = NikaSmartVoice.PROVIDERS.indexOf(r.provider)
+            val name = if (idx >= 0 && idx < names.size) names[idx] else r.provider
+            val from =
+              when (r.keyFrom) {
+                "own" -> getString(R.string.nika_ak_title)
+                "translator" -> getString(R.string.nika_smv_test_key_tr)
+                else -> ""
+              }
+            when {
+              r.provider.isEmpty() -> getString(R.string.nika_ak_need)
+              r.keyFrom.isEmpty() -> getString(R.string.nika_smv_test_nokey, name)
+              r.ok -> getString(R.string.nika_smv_test_ok, name, r.model, from, r.text)
+              else -> getString(R.string.nika_smv_test_fail, name, r.model, from, r.text)
+            }
           }
         AlertDialog.Builder(act)
           .setTitle(R.string.nika_smv_test)

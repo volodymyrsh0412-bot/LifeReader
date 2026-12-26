@@ -63,12 +63,13 @@ object NikaWords {
       else -> emptyList()
     }
 
-  private fun say(service: TalkBackService, text: String) {
+  /** Nika 845: with [phrase] it is a part of the text, so it is the last phrase that can be copied, repeated or translated. */
+  private fun say(service: TalkBackService, text: String, phrase: Boolean = false) {
     try {
       service.speechController.speak(
         text,
         SpeechController.QUEUE_MODE_FLUSH_ALL,
-        FeedbackItem.FLAG_NO_HISTORY or FeedbackItem.FLAG_FORCE_FEEDBACK_ALL,
+        if (phrase) FeedbackItem.FLAG_FORCE_FEEDBACK_ALL else FeedbackItem.FLAG_NO_HISTORY or FeedbackItem.FLAG_FORCE_FEEDBACK_ALL,
         null,
         Performance.EVENT_ID_UNTRACKED,
       )
@@ -102,7 +103,7 @@ object NikaWords {
         return true
       }
       cursor = next
-      say(service, segments[next])
+      say(service, segments[next], phrase = true)
       return true
     } catch (e: RuntimeException) {
       NikaDiag.log("words", "failed: " + e)

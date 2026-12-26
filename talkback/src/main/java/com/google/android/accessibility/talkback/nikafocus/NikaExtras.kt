@@ -144,6 +144,9 @@ object NikaExtras {
   /** Version 144: the history of the clipboard, the newest first (for the smart editing). */
   @JvmStatic fun clipHistory(context: Context): List<String> = history(context)
 
+  /** Nika 845: also from the list "Paste from the history". */
+  internal fun clearClips(service: TalkBackService) = clipClear(service)
+
   /**
    * Version 170: what Nika itself copied (the last or the saved spoken phrase) goes to the history at once,
    * because from Android 10 the watcher of the clipboard cannot read it in the background.

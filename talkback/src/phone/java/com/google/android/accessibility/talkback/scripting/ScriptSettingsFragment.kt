@@ -90,12 +90,19 @@ class ScriptSettingsFragment : ScriptScreenFragment() {
       }
       if (number) setOnBindEditTextListener { it.inputType = NUMBER_INPUT }
       setOnPreferenceChangeListener { _, value ->
-        val text = value as String
+        val typed = value as String
+        // Nika 845: a name of a model copied with a line break does not work.
+        val text = if (scriptId == NikaAgentKeys.AGENT) typed.trim() else typed
         val json =
           if (number) text.toDoubleOrNull()?.takeIf { it.isFinite() }?.let(::jsonOf)
           else jsonOf(text)
         json?.let(save)
-        json != null
+        if (json != null && text != typed) {
+          this.text = text
+          false
+        } else {
+          json != null
+        }
       }
     }
   }
@@ -113,9 +120,25 @@ class ScriptSettingsFragment : ScriptScreenFragment() {
         chooseOption(setting.title, options, current) { value ->
           save(jsonOf(value))
           preference.summary = labelOf(value)
+          askForKey(setting, value, labelOf(value))
         }
       }
     return preference
+  }
+
+  /** Nika 845: a service without a key was chosen: the page where the key is entered is one press away. */
+  private fun askForKey(setting: ScriptSetting, value: String, label: String) {
+    val service = NikaAgentKeys.withoutKey(requireContext(), scriptId, setting.key, value) ?: return
+    // After the list has closed, so that the focus goes to the question.
+    view?.post {
+      if (!isAdded) return@post
+      dialog(getString(R.string.nika_sk_none, label)) {
+        setMessage(R.string.nika_sk_text)
+        setPositiveButton(R.string.nika_sk_enter) { _, _ ->
+          com.google.android.accessibility.talkback.preference.base.NikaAiKeysFragment.open(requireContext(), service.id)
+        }
+      }
+    }
   }
 
   private fun chooseOption(

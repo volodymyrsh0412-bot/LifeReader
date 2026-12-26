@@ -37,7 +37,8 @@ internal object NikaAgentKeys {
     // The service is the first one of "AI keys"; the model on the phone is chosen only in the settings of the helper.
     if (key == "provider") {
       val stored = own(context)
-      return if (stored == "local") null else order(context).firstOrNull()?.let { JSONObject.quote(it) }
+      // Nika 845: the service of the person's choice is shown and checked also without a key, not silently replaced.
+      return if (stored == "local") null else NikaAiKeys.marked(context, NikaAiKeys.SCRIPTS).firstOrNull()?.let { JSONObject.quote(it) }
     }
     EXTRA[key]?.let { name ->
       NikaAiKeys.migrate(context)
@@ -56,6 +57,12 @@ internal object NikaAgentKeys {
     if (id != AGENT || key != "provider") return
     val service = json.trim('"')
     if (NikaAiKeys.service(service) != null) NikaAiKeys.makeFirst(context, NikaAiKeys.SCRIPTS, service)
+  }
+
+  /** Nika 845: the service chosen in [key], when it has no key yet. */
+  fun withoutKey(context: Context, id: String, key: String, value: String): NikaAiKeys.Service? {
+    if (id != AGENT || (key != "provider" && key != "pluginProvider")) return null
+    return NikaAiKeys.service(value)?.takeIf { !NikaAiKeys.hasKey(context, value) }
   }
 
   /** The services that the helper can ask, the first one first. */

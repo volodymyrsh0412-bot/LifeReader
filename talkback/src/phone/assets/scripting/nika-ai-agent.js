@@ -4,7 +4,7 @@
 export const manifest = {
   "id": "ai-agent",
   "name": "Nika AI",
-  "version": "2.7",
+  "version": "2.8",
   "author": "Nika",
   "description": "Виконує задачу на телефоні: ШІ читає екран і по одній дії натискає, вводить текст, прокручує й відкриває програми. Перед кожною дією питає підтвердження. Працює з Claude, Gemini, GPT, Grok, DeepSeek, Mistral, Groq, OpenRouter, власним сервісом і Vivo. Потрібен ключ вибраного сервісу.",
   "permissions": [
@@ -391,7 +391,9 @@ const KNOWN_APPS = {
 };
 
 const setting = (key, fallback) => {
-  const value = backtalk.settings.get(key);
+  let value = backtalk.settings.get(key);
+  // Version 845: a name of a model or an address may come with a line break from the clipboard.
+  if (typeof value === 'string') value = value.trim();
   return value === undefined || value === null || value === '' ? fallback : value;
 };
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -1695,7 +1697,7 @@ backtalk.onButton((key) => {
   setTimeout(async () => {
     const id = String(setting('provider', 'claude'));
     try {
-      const reply = await askModel('Answer only with this JSON object: {"ok": true}', 'Reply now.');
+      const reply = await askModel('Answer only with this JSON object: {"ok": true}', 'Reply now.', id);
       const parsed = extractJson(reply);
       say(parsed ? 'З’єднання з ' + PROVIDER_NAMES[id] + ' працює' : 'Сервіс відповів, але не в потрібному форматі: ' + clip(reply, 120));
     } catch (e) {

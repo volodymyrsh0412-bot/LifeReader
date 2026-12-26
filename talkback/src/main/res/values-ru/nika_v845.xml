@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_cl_clear">Очистить историю</string>
+  <string name="nika_cl_ask">Очистить историю буфера?</string>
+  <string name="nika_cl_yes">Очистить</string>
+  <string name="nika_sk_none">%1$s: нет ключа</string>
+  <string name="nika_sk_text">Этот сервис заработает, когда вы впишете его ключ.</string>
+  <string name="nika_sk_enter">Вписать ключ</string>
+</resources>

@@ -807,6 +807,7 @@ public class SpeechControllerImpl implements SpeechController {
     CharSequence copyableText =
         EmojiSpeech.restoreOriginalText(
             SpannableUtils.getCopyableText(item.getAggregateText()));
+    copyableText = nikaTrim(copyableText);
 
     if (TextUtils.isEmpty(copyableText)) {
       return false;
@@ -848,6 +849,25 @@ public class SpeechControllerImpl implements SpeechController {
     } else {
       return false;
     }
+  }
+
+  /**
+   * Nika 845: a line of a text is spoken together with its line break: a name copied so did not work
+   * where it was pasted. Text that has only spaces or line breaks stays as it is.
+   */
+  private static @Nullable CharSequence nikaTrim(@Nullable CharSequence text) {
+    if (text == null) {
+      return null;
+    }
+    int start = 0;
+    int end = text.length();
+    while (start < end && Character.isWhitespace(text.charAt(start))) {
+      start++;
+    }
+    while (end > start && Character.isWhitespace(text.charAt(end - 1))) {
+      end--;
+    }
+    return start == end ? text : text.subSequence(start, end);
   }
 
   /** Saves most recent talkback speech. */

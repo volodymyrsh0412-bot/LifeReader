@@ -778,23 +778,40 @@ object NikaSmartVoice {
    * model as the voice typing uses; the answer or the error of the server comes back. Works in the background.
    */
   @JvmStatic
-  fun check(context: Context, done: (Check) -> Unit) {
+  fun check(context: Context, done: (List<Check>) -> Unit) {
     val app = context.applicationContext
     worker.execute {
       val provider = provider(app)
+      val text = "привіт як справи кома це перевірка зв'язку"
       val result =
         if (provider.isEmpty()) {
-          Check(false, "", "", "", "")
+          listOf(Check(false, "", "", "", ""))
+        } else if (provider != "server") {
+          // Nika 845: every service answers for itself: before, only the first error was told.
+          order(app).map { p ->
+            val model = modelOf(app, p, p == provider)
+            try {
+              val answer =
+                NikaAiKeys.runWith(listOf(p), { com.google.android.accessibility.talkback.ask.NikaKeys.ordered(NikaAiKeys.raw(app, it)) }, NikaAiKeys.SMART, { (it as? NikaHttpException)?.code ?: 0 }) { s, key ->
+                  sendPrompt(app, s, s == provider, key, prompt(app, text))
+                }
+              NikaDiag.log("smartvoice", "check $p $model: $answer")
+              Check(answer.isNotBlank(), p, model, "own", answer)
+            } catch (e: Exception) {
+              NikaDiag.log("smartvoice", "check $p $model failed: $e")
+              Check(false, p, model, "own", e.message ?: e.toString())
+            }
+          }
         } else {
           val keyFrom = "own"
-          val model = if (provider == "server") serverUrl(app) else modelOf(app, provider)
+          val model = serverUrl(app)
           try {
-            val answer = correct(app, provider, "привіт як справи кома це перевірка зв'язку")
+            val answer = correct(app, provider, text)
             NikaDiag.log("smartvoice", "check " + provider + " " + model + ": " + answer)
-            Check(answer.isNotBlank(), provider, model, keyFrom, answer)
+            listOf(Check(answer.isNotBlank(), provider, model, keyFrom, answer))
           } catch (e: Exception) {
             NikaDiag.log("smartvoice", "check " + provider + " " + model + " failed: " + e)
-            Check(false, provider, model, keyFrom, e.message ?: e.toString())
+            listOf(Check(false, provider, model, keyFrom, e.message ?: e.toString()))
           }
         }
       handler.post { done(result) }

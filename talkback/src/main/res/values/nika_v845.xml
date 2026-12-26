@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_cl_clear">Clear the history</string>
+  <string name="nika_cl_ask">Clear the history of the clipboard?</string>
+  <string name="nika_cl_yes">Clear</string>
+  <string name="nika_sk_none">%1$s: there is no key</string>
+  <string name="nika_sk_text">This service will work once you enter its key.</string>
+  <string name="nika_sk_enter">Enter the key</string>
+</resources>

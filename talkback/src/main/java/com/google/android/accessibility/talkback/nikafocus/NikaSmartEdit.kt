@@ -52,6 +52,7 @@ object NikaSmartEdit {
       "write a message", "wiadomość", "napisz wiadomość", "паведамленне", "текст", "text", "search", "пошук", "поиск",
     )
 
+  private val handler = android.os.Handler(android.os.Looper.getMainLooper())
   private var units = ArrayList<String>()
   private var checked = BooleanArray(0)
   private var sentences = false
@@ -341,6 +342,8 @@ object NikaSmartEdit {
       return
     }
     val inEdit = before != null
+    // Nika 845: the field is remembered now: just after the list has closed there is no focus in the app yet.
+    val target = if (inEdit) null else editField(service)
     val d =
       AlertDialog.Builder(ctx(service))
         .setTitle(R.string.nika_se_paste)
@@ -353,16 +356,53 @@ object NikaSmartEdit {
             checked = BooleanArray(units.size)
             showList(service)
           } else {
-            insertAtCursor(service, text)
+            insertSoon(service, text, target, 8)
           }
         }
         .setNegativeButton(R.string.nika_se_cancel) { _, _ -> if (inEdit) showList(service) }
+        .apply { if (!inEdit) setNeutralButton(R.string.nika_cl_clear) { _, _ -> askClear(service) } }
         .create()
     show(d)
   }
 
-  private fun insertAtCursor(service: TalkBackService, text: String) {
-    val node = editField(service)
+  /** Nika 845: the history can be emptied without a gesture of its own. */
+  private fun askClear(service: TalkBackService) =
+    show(
+      AlertDialog.Builder(ctx(service))
+        .setTitle(R.string.nika_cl_ask)
+        .setPositiveButton(R.string.nika_cl_yes) { _, _ -> NikaExtras.clearClips(service) }
+        .setNegativeButton(R.string.nika_se_cancel, null)
+        .create()
+    )
+
+  /** Nika 845: waits until the field has the focus again after the list, or takes the field that was there before the list. */
+  private fun insertSoon(service: TalkBackService, text: String, target: AccessibilityNodeInfo?, tries: Int) {
+    handler.postDelayed(
+      {
+        val same =
+          try {
+            target?.takeIf { it.refresh() && it.isEditable }
+          } catch (e: RuntimeException) {
+            null
+          }
+        val node = same ?: editField(service)
+        if (node == null && tries > 0) {
+          insertSoon(service, text, target, tries - 1)
+        } else {
+          NikaDiag.log("smartedit", "paste from the history: " + (if (node == null) "no field" else if (same != null) "the same field" else "the field in focus"))
+          try {
+            insertAtCursor(service, text, node)
+          } catch (e: RuntimeException) {
+            NikaDiag.log("smartedit", "paste failed: $e")
+            copy(service, text)
+          }
+        }
+      },
+      if (tries == 8) 350L else 150L,
+    )
+  }
+
+  private fun insertAtCursor(service: TalkBackService, text: String, node: AccessibilityNodeInfo?) {
     if (node == null) {
       copy(service, text)
       return
@@ -381,7 +421,8 @@ object NikaSmartEdit {
     if (setText(node, old.substring(0, s) + ins + old.substring(e), s + ins.length)) {
       say(service, service.getString(R.string.nika_se_pasted, text.take(100)))
     } else {
-      say(service, service.getString(R.string.nika_dict_fail))
+      // Nika 845: the field does not take the text: at least it is in the clipboard.
+      copy(service, text)
     }
   }
 }
