@@ -132,11 +132,12 @@ object NikaAskOnce {
       NikaAskSpeak.say(app, R.string.nika_ask_wait)
       val latch = java.util.concurrent.CountDownLatch(1)
       var bmp: android.graphics.Bitmap? = null
-      NikaAskScreen.shoot(service) {
+      // Nika 846: the question about the hidden screen may wait for the answer of the person.
+      NikaAskScreen.shoot(service, true) {
         bmp = it
         latch.countDown()
       }
-      latch.await(5, java.util.concurrent.TimeUnit.SECONDS)
+      latch.await(40, java.util.concurrent.TimeUnit.SECONDS)
       val b = bmp
       if (b == null) {
         NikaAskSpeak.say(app, R.string.nika_ask_noshot)

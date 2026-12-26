@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_co_title">Open the hidden screen for a picture</string>
+  <string name="nika_co_question">Open the screen for a moment to take the picture?</string>
+  <string name="nika_co_open">Open</string>
+  <string name="nika_co_remember">Always do this</string>
+  <string name="nika_co_ask">Ask</string>
+  <string name="nika_co_always">Always</string>
+  <string name="nika_co_never">Never</string>
+  <string name="nika_co_cancelled">Cancelled</string>
+  <string name="nika_act_share_screen">Share a screenshot</string>
+</resources>

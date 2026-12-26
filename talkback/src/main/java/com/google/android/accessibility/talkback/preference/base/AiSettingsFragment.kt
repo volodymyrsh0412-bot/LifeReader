@@ -18,6 +18,7 @@ package com.google.android.accessibility.talkback.preference.base
 
 import android.app.AlertDialog
 import com.google.android.accessibility.talkback.R
+import com.google.android.accessibility.talkback.nikafocus.NikaCurtain
 import com.google.android.accessibility.talkback.nikafocus.NikaDescribe
 import com.google.android.accessibility.talkback.watch.NikaWatch
 
@@ -30,6 +31,7 @@ class AiSettingsFragment : NikaKeysBaseFragment(R.xml.ai_preferences) {
   override fun onResume() {
     super.onResume()
     describe()
+    curtain()
   }
 
   /** Nika 844: how the pictures and the screen are described. */
@@ -41,6 +43,30 @@ class AiSettingsFragment : NikaKeysBaseFragment(R.xml.ai_preferences) {
     row.summary = NikaDescribe.currentName(ctx)
     row.setOnPreferenceClickListener {
       choose()
+      true
+    }
+  }
+
+  /** Nika 846: whether the hidden screen may be opened for a picture. */
+  private fun curtain() {
+    val row = findPreference<androidx.preference.Preference>("pref_nika_shot_open") ?: return
+    val ctx = context ?: return
+    row.isVisible = !NikaWatch.isWatch()
+    row.summary = NikaCurtain.nameOf(ctx, NikaCurtain.how(ctx))
+    row.setOnPreferenceClickListener {
+      val act = activity
+      if (act != null) {
+        val list = NikaCurtain.CHOICES
+        AlertDialog.Builder(act)
+          .setTitle(R.string.nika_co_title)
+          .setSingleChoiceItems(list.map { NikaCurtain.nameOf(act, it) }.toTypedArray(), list.indexOf(NikaCurtain.how(act))) { d, which ->
+            NikaCurtain.setHow(act, list[which])
+            d.dismiss()
+            curtain()
+          }
+          .setNegativeButton(android.R.string.cancel, null)
+          .show()
+      }
       true
     }
   }

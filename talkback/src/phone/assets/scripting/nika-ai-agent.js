@@ -4,7 +4,7 @@
 export const manifest = {
   "id": "ai-agent",
   "name": "Nika AI",
-  "version": "2.8",
+  "version": "2.9",
   "author": "Nika",
   "description": "Виконує задачу на телефоні: ШІ читає екран і по одній дії натискає, вводить текст, прокручує й відкриває програми. Перед кожною дією питає підтвердження. Працює з Claude, Gemini, GPT, Grok, DeepSeek, Mistral, Groq, OpenRouter, власним сервісом і Vivo. Потрібен ключ вибраного сервісу.",
   "permissions": [
@@ -613,12 +613,12 @@ function nonce(length) {
   return out;
 }
 
-async function httpJson(url, options, what) {
+async function httpJson(url, options, what, most = 3) {
   let response = null;
   let raw = '';
   // Version 836: a whole plugin is written longer than a short answer.
   const long = tokenBoost;
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
+  for (let attempt = 1; attempt <= most; attempt += 1) {
     try {
       response = await fetch(url, Object.assign({ timeout: long ? LONG_TIMEOUT_MS : REQUEST_TIMEOUT_MS }, options));
       raw = await response.text();
@@ -628,12 +628,13 @@ async function httpJson(url, options, what) {
       continue;
     }
     if (response.status === 429 || response.status >= 500) {
-      if (attempt === 3) break;
+      if (attempt >= most) break;
       await sleep(2000 * attempt);
       continue;
     }
     break;
   }
+  if (response === null) throw new Error(what + ': немає зв\u2019язку');
   let parsed = null;
   try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
   if (!response.ok) {
@@ -647,6 +648,19 @@ async function httpJson(url, options, what) {
   }
   if (parsed === null) throw new Error(what + ': відповідь не схожа на JSON. ' + clip(raw, 200));
   return parsed;
+}
+
+const GEMINI_SPARE = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+function geminiAsk(model, key, system, user, most) {
+  return httpJson('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: 'user', parts: [{ text: user }] }],
+      generationConfig: { temperature: 0, responseMimeType: 'application/json' },
+    }),
+  }, 'Gemini', most);
 }
 
 const PROVIDERS = {
@@ -677,15 +691,21 @@ const PROVIDERS = {
     const key = setting('geminiKey', '');
     if (!key) throw new Error('Не вказано ключ Gemini');
     const model = setting('geminiModel', DEFAULT_MODELS.gemini);
-    const data = await httpJson('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: 'user', parts: [{ text: user }] }],
-        generationConfig: { temperature: 0, responseMimeType: 'application/json' },
-      }),
-    }, 'Gemini');
+    // Version 846: a busy model (503) or its limit (429) says nothing about the others: the next ones are asked, once each.
+    const models = [model].concat(GEMINI_SPARE.filter((m) => m !== model));
+    let data = null;
+    let first = null;
+    for (const m of models) {
+      try {
+        data = await geminiAsk(m, key, system, user, first === null ? 3 : 1);
+        break;
+      } catch (e) {
+        if (first === null) first = e;
+        const code = (first && first.status) || 0;
+        if (code !== 429 && code < 500) break;
+      }
+    }
+    if (data === null) throw first;
     const candidate = (data.candidates || [])[0];
     if (!candidate || !candidate.content) throw new Error('Gemini не дав відповіді' + (data.promptFeedback ? ': ' + JSON.stringify(data.promptFeedback) : ''));
     return (candidate.content.parts || []).map((p) => p.text || '').join('\n');

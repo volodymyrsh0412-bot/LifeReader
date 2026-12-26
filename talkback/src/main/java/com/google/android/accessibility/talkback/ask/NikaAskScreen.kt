@@ -26,9 +26,11 @@ object NikaAskScreen {
   private val worker = Executors.newSingleThreadExecutor { r -> Thread(r, "nika-ask-shot").apply { isDaemon = true } }
 
   /** Takes a screenshot (Android 11 and newer). [done] is called on a worker thread, with null when it failed. */
-  fun shoot(service: TalkBackService, done: (Bitmap?) -> Unit) {
-    // Nika 843: also under the hidden screen.
-    com.google.android.accessibility.utils.screencapture.NikaShot.take(service, -1, worker) { picture, _ -> done(picture) }
+  fun shoot(service: TalkBackService, mayOpen: Boolean = false, done: (Bitmap?) -> Unit) {
+    // Nika 843: also under the hidden screen. Nika 846: [mayOpen] the hidden screen may be opened, perhaps after a question.
+    val result = com.google.android.accessibility.utils.screencapture.NikaShot.Done { picture, _ -> done(picture) }
+    if (mayOpen) com.google.android.accessibility.utils.screencapture.NikaShot.take(service, -1, worker, result)
+    else com.google.android.accessibility.utils.screencapture.NikaShot.takeQuiet(service, -1, worker, result)
   }
 
   /** The picture as JPEG, not bigger than [maxSide] pixels on the long side. */

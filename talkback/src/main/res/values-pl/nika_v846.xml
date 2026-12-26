@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_co_title">Odsłaniaj ukryty ekran do zrzutu</string>
+  <string name="nika_co_question">Odsłonić ekran na chwilę, aby zrobić zrzut?</string>
+  <string name="nika_co_open">Odsłoń</string>
+  <string name="nika_co_remember">Zawsze tak rób</string>
+  <string name="nika_co_ask">Pytaj</string>
+  <string name="nika_co_always">Zawsze</string>
+  <string name="nika_co_never">Nigdy</string>
+  <string name="nika_co_cancelled">Anulowano</string>
+  <string name="nika_act_share_screen">Udostępnij zrzut ekranu</string>
+</resources>

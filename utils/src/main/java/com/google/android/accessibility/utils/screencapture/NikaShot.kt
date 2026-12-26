@@ -36,9 +36,24 @@ object NikaShot {
   /** The screen is hidden and this Android cannot photograph one window. */
   const val CURTAIN = 3
 
+  /** Nika 846: the person did not let the screen be opened for the picture. */
+  const val REFUSED = 4
+
   private const val ERROR_TOO_SOON = 3
   private const val ERROR_SECURE = 6
   private const val MAX_WINDOWS = 4
+
+  /** Nika 846: opens the hidden screen for a moment. All calls are on the main thread. */
+  interface Opener {
+    /** Calls [ready] when the screen is open, or [refused] with the reason. */
+    fun open(ready: Runnable, refused: java.util.function.IntConsumer)
+
+    fun close()
+  }
+
+  @Volatile @JvmField var opener: Opener? = null
+
+  private val main = Handler(Looper.getMainLooper())
 
   fun interface Done {
     fun done(picture: Bitmap?, state: Int)
@@ -46,23 +61,64 @@ object NikaShot {
 
   /** [windowId] is the window of one item, or -1 for the whole screen. [done] is called on [executor]. */
   @JvmStatic
-  fun take(service: AccessibilityService, windowId: Int, executor: Executor, done: Done) {
+  fun take(service: AccessibilityService, windowId: Int, executor: Executor, done: Done) = take(service, windowId, executor, true, done)
+
+  /** Nika 846: for the descriptions that come by themselves: the hidden screen is never opened for them and nothing is asked. */
+  @JvmStatic
+  fun takeQuiet(service: AccessibilityService, windowId: Int, executor: Executor, done: Done) = take(service, windowId, executor, false, done)
+
+  private fun take(service: AccessibilityService, windowId: Int, executor: Executor, mayOpen: Boolean, done: Done) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
       executor.execute { done.done(null, FAILED) }
       return
     }
     try {
       if (!DialogUtils.nikaCurtain) {
-        display(service, executor, done)
+        display(service, executor, false, done)
       } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
         NikaDiag.log("shot", "the screen is hidden, this Android photographs only the whole screen")
-        executor.execute { done.done(null, CURTAIN) }
+        if (mayOpen) opened(service, executor, done) else executor.execute { done.done(null, CURTAIN) }
       } else {
-        under(service, windowId, executor, done)
+        under(service, windowId, executor) { picture, state ->
+          // Nika 846: the phone gave no picture of the window: the way of the older Android.
+          if (state == FAILED && mayOpen) opened(service, executor, done) else done.done(picture, state)
+        }
       }
     } catch (e: RuntimeException) {
       NikaDiag.log("shot", "failed: $e")
       executor.execute { done.done(null, FAILED) }
+    }
+  }
+
+  /** Nika 846: the hidden screen is opened, the picture is taken, and the screen is hidden again, whatever happens. */
+  @RequiresApi(Build.VERSION_CODES.R)
+  private fun opened(service: AccessibilityService, executor: Executor, done: Done) {
+    val o = opener
+    if (o == null) {
+      executor.execute { done.done(null, CURTAIN) }
+      return
+    }
+    main.post {
+      o.open(
+        {
+          val finished = java.util.concurrent.atomic.AtomicBoolean(false)
+          fun finish(picture: Bitmap?, state: Int) {
+            if (!finished.compareAndSet(false, true)) return
+            main.post { o.close() }
+            NikaDiag.log("shot", "with the open screen: state $state")
+            executor.execute { done.done(picture, state) }
+          }
+          // The screen must not stay open when the phone does not answer.
+          main.postDelayed({ finish(null, FAILED) }, 4000L)
+          try {
+            display(service, executor, true) { picture, state -> finish(picture, state) }
+          } catch (e: RuntimeException) {
+            NikaDiag.log("shot", "with the open screen failed: $e")
+            finish(null, FAILED)
+          }
+        },
+        { state -> executor.execute { done.done(null, state) } },
+      )
     }
   }
 
@@ -76,7 +132,7 @@ object NikaShot {
     }
 
   @RequiresApi(Build.VERSION_CODES.R)
-  private fun display(service: AccessibilityService, executor: Executor, done: Done) {
+  private fun display(service: AccessibilityService, executor: Executor, again: Boolean, done: Done) {
     service.takeScreenshot(
       Display.DEFAULT_DISPLAY,
       executor,
@@ -94,6 +150,20 @@ object NikaShot {
 
         override fun onFailure(errorCode: Int) {
           NikaDiag.log("shot", "the screen: error $errorCode")
+          if (errorCode == ERROR_TOO_SOON && again) {
+            // Android 11 and 12 allow one picture of the screen in a second.
+            main.postDelayed(
+              {
+                try {
+                  display(service, executor, false, done)
+                } catch (e: RuntimeException) {
+                  executor.execute { done.done(null, FAILED) }
+                }
+              },
+              1100L,
+            )
+            return
+          }
           done.done(null, if (errorCode == ERROR_SECURE) SECURE else FAILED)
         }
       },

@@ -59,6 +59,7 @@ object NikaFocusActions {
       Action(NikaQuickActions.REMEMBER, R.string.nika_act_btn_remember),
       Action(NikaQuickActions.PRESS, R.string.nika_act_btn_press),
       Action(NikaQuickActions.SHARE_ITEM, R.string.nika_act_share_item),
+      Action(NikaQuickActions.SHARE_SCREEN, R.string.nika_act_share_screen),
       Action(NikaQuickActions.LOCATION, R.string.nika_act_location),
       Action(NikaQuickActions.NFC, R.string.nika_act_nfc),
       Action(NikaOcr.PICTURE, R.string.nika_act_describe_item),

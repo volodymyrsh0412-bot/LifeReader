@@ -179,6 +179,70 @@ public class DimScreenActor implements OnConfigurationChangedListener {
     stopFeedback = false;
 
     dimScreenDialog = new DimScreenDialog(service, this);
+    com.google.android.accessibility.utils.screencapture.NikaShot.opener =
+        new com.google.android.accessibility.talkback.nikafocus.NikaCurtain(service, this);
+  }
+
+  /** Nika 846: the curtain is off for a moment, for a picture of the screen. */
+  private boolean nikaOpen = false;
+
+  @Nullable private android.view.View nikaDark;
+
+  /** Nika 846: takes the curtain off; a point of the screen keeps the lowest brightness. False when it is not possible. */
+  public boolean nikaOpenCurtain() {
+    if (!isDimmed || nikaOpen || view == null) {
+      return false;
+    }
+    try {
+      android.view.View dark = new android.view.View(service);
+      dark.setImportantForAccessibility(android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+      LayoutParams p = new LayoutParams();
+      p.type = DialogUtils.getDialogType();
+      p.flags = LayoutParams.FLAG_NOT_FOCUSABLE | LayoutParams.FLAG_NOT_TOUCHABLE;
+      p.format = PixelFormat.TRANSLUCENT;
+      p.width = 1;
+      p.height = 1;
+      p.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
+      p.screenBrightness = 0.01f;
+      p.buttonBrightness = 0f;
+      windowManager.addView(dark, p);
+      nikaDark = dark;
+    } catch (RuntimeException e) {
+      nikaDark = null;
+    }
+    nikaOpen = true;
+    nikaRemoveStrip();
+    try {
+      windowManager.removeViewImmediate(view);
+    } catch (RuntimeException e) {
+      // it was not on the screen
+    }
+    return true;
+  }
+
+  /** Nika 846: puts the curtain back, if the screen is still to be hidden. */
+  public void nikaCloseCurtain() {
+    if (!nikaOpen) {
+      return;
+    }
+    nikaOpen = false;
+    if (isDimmed && view != null) {
+      windowManager.addView(view, viewParams);
+      nikaAddStrip();
+    }
+    nikaRemoveDark();
+  }
+
+  private void nikaRemoveDark() {
+    android.view.View dark = nikaDark;
+    nikaDark = null;
+    if (dark != null) {
+      try {
+        windowManager.removeViewImmediate(dark);
+      } catch (RuntimeException e) {
+        // skip
+      }
+    }
   }
 
   public void setPipeline(FeedbackReturner pipeline) {
@@ -347,7 +411,7 @@ public class DimScreenActor implements OnConfigurationChangedListener {
   }
 
   private void updateView() {
-    if (isDimmed) {
+    if (isDimmed && !nikaOpen) {
       windowManager.removeViewImmediate(view);
       windowManager.addView(view, viewParams);
     }
@@ -382,7 +446,12 @@ public class DimScreenActor implements OnConfigurationChangedListener {
       DialogUtils.nikaCurtain = false;
       isInstructionDisplayed = false;
 
-      windowManager.removeViewImmediate(view);
+      if (nikaOpen) {
+        nikaOpen = false;
+        nikaRemoveDark();
+      } else {
+        windowManager.removeViewImmediate(view);
+      }
       dimmingHandler.removeMessages(START_DIMMING_MESSAGE);
       dimmingHandler.removeMessages(UPDATE_TIMER_MESSAGE);
 
@@ -420,7 +489,7 @@ public class DimScreenActor implements OnConfigurationChangedListener {
 
   @Override
   public void onConfigurationChanged(Configuration newConfig) {
-    if (isDimmed) {
+    if (isDimmed && !nikaOpen) {
       windowManager.removeViewImmediate(view);
     }
     view = null;
@@ -431,7 +500,9 @@ public class DimScreenActor implements OnConfigurationChangedListener {
       } else {
         view.hideText();
       }
-      windowManager.addView(view, viewParams);
+      if (!nikaOpen) {
+        windowManager.addView(view, viewParams);
+      }
     }
   }
 

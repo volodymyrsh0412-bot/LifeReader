@@ -226,6 +226,13 @@ public class TalkbackMenuProcessor {
           service.getString(R.string.nika_act_bme_call),
           node -> com.google.android.accessibility.talkback.nikafocus.NikaBeMyEyes.perform(service, "nika_bme_call"));
     }
+    // Nika 846: the picture of the screen; it is shown when the person has put it into the menu.
+    addAfterMenuCloses(
+        menu,
+        R.id.nika_share_screen,
+        ORDER_SCRIPT_COMMANDS,
+        service.getString(R.string.nika_act_share_screen),
+        node -> com.google.android.accessibility.talkback.nikafocus.NikaQuickActions.perform(service, "nika_share_screen"));
     // Nika 843: one item for links, numbers and cards, with a place of its own in the menu.
     com.google.android.accessibility.talkback.nikafocus.NikaLinkActions.Group nikaGroup =
         com.google.android.accessibility.talkback.nikafocus.NikaLinkActions.oneGroup(service, currentNode == null ? null : currentNode.unwrap());

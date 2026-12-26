@@ -106,6 +106,7 @@ object NikaBeMyEyes {
     when (state) {
       NikaShot.SECURE -> R.string.nika_shot_secure
       NikaShot.CURTAIN -> R.string.nika_shot_curtain
+      NikaShot.REFUSED -> R.string.nika_co_cancelled // Nika 846
       else -> R.string.nika_share_failed
     }
 

@@ -71,7 +71,8 @@ public class ScreenshotCapture {
       AccessibilityService service, CaptureListener listener, Executor executor) {
     // Nika 843: under the hidden screen the windows are photographed by themselves.
     if (com.google.android.accessibility.utils.widget.DialogUtils.nikaCurtain) {
-      NikaShot.take(
+      // Nika 846: these pictures are also taken by themselves (automatic descriptions), so nothing is asked.
+      NikaShot.takeQuiet(
           service,
           /* windowId= */ -1,
           executor,

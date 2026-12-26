@@ -208,7 +208,8 @@ class ScriptManager(
   }
 
   override fun menuItems(): List<ScriptMenuItem> =
-    bindings.menu.map { bound ->
+    // Nika 846: without the spare commands of Nika AI.
+    bindings.menu.filter { com.google.android.accessibility.talkback.macros.NikaScriptCmds.inMenu(it.runtime.id, it.command.id) }.map { bound ->
       ScriptMenuItem(bound.command.title) { node -> runCommand(bound, "menu", node = node) }
     }
 

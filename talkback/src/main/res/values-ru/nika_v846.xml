@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<resources>
+  <string name="nika_co_title">Открывать скрытый экран для снимка</string>
+  <string name="nika_co_question">Открыть экран на мгновение, чтобы сделать снимок?</string>
+  <string name="nika_co_open">Открыть</string>
+  <string name="nika_co_remember">Всегда делать так</string>
+  <string name="nika_co_ask">Спрашивать</string>
+  <string name="nika_co_always">Всегда</string>
+  <string name="nika_co_never">Никогда</string>
+  <string name="nika_co_cancelled">Отменено</string>
+  <string name="nika_act_share_screen">Поделиться снимком экрана</string>
+</resources>

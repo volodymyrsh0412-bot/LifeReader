@@ -380,11 +380,14 @@ class ScriptRuntime(
         }
       val nikaApp = args.optString("app")
       promise { settle ->
-        com.google.android.accessibility.utils.screencapture.ScreenshotCapture.takeScreenshot(
-          manager.service
-        ) { whole, _ ->
+        // Nika 846: the person has asked for this picture, so the hidden screen may be opened for it.
+        com.google.android.accessibility.utils.screencapture.NikaShot.take(
+          manager.service, -1, manager.service.mainExecutor
+        ) { whole, nikaState ->
           val bitmap = com.google.android.accessibility.talkback.nikafocus.NikaShareShot.crop(whole, nikaCrop)
-          if (bitmap == null) {
+          if (whole == null) {
+            settle(false, manager.service.getString(com.google.android.accessibility.talkback.nikafocus.NikaBeMyEyes.noPicture(nikaState)))
+          } else if (bitmap == null) {
             settle(false, "screenshot not available")
           } else {
             try {

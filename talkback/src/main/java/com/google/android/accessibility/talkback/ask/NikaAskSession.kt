@@ -750,11 +750,12 @@ object NikaAskSession {
     return if (NikaAskTorch.set(app, on)) ok(if (on) "the flashlight is on" else "the flashlight is off") else err("this phone has no flashlight or it is busy")
   }
 
-  private fun shootScreen(): Bitmap? {
+  /** Nika 846: in a conversation there is no question about the hidden screen: it is opened only when the person has chosen "always". */
+  private fun shootScreen(asked: Boolean = false): Bitmap? {
     val service = TalkBackService.getInstance() ?: return null
     val latch = CountDownLatch(1)
     var bmp: Bitmap? = null
-    NikaAskScreen.shoot(service) {
+    NikaAskScreen.shoot(service, asked && com.google.android.accessibility.talkback.nikafocus.NikaCurtain.how(service) == com.google.android.accessibility.talkback.nikafocus.NikaCurtain.ALWAYS) {
       bmp = it
       latch.countDown()
     }
@@ -769,7 +770,7 @@ object NikaAskSession {
 
   private fun lookAtScreen(): JSONObject {
     val service = TalkBackService.getInstance() ?: return err("the screen reader is not running")
-    val bmp = shootScreen() ?: return err("the screenshot failed or the program forbids it")
+    val bmp = shootScreen(true) ?: return err("the screenshot failed or the program forbids it")
     sendFrame(NikaAskScreen.jpeg(bmp, 1280, 70))
     val text = NikaAskScreen.screenText(service, 3500)
     return ok("the screenshot is sent to you as a picture").put("screen_text", text)
@@ -826,7 +827,7 @@ object NikaAskSession {
   }
 
   private fun saveScreenshot(app: Context): JSONObject {
-    val bmp = shootScreen() ?: return err("the screenshot failed or the program forbids it")
+    val bmp = shootScreen(true) ?: return err("the screenshot failed or the program forbids it")
     val where = NikaAskStore.saveImage(app, NikaAskScreen.png(bmp), "image/png", "screenshot") ?: return err("the screenshot could not be saved")
     NikaAskBeep.play(3)
     return ok("the screenshot is saved in the gallery, folder Nika").put("file", where)

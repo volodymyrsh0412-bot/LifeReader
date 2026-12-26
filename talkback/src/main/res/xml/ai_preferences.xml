@@ -11,6 +11,10 @@
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:key="pref_nika_describe_how"
         android:title="@string/nika_dh_title" />
+  <!-- Nika 846: opening the hidden screen for a picture. -->
+  <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
+        android:key="pref_nika_shot_open"
+        android:title="@string/nika_co_title" />
   <com.google.android.accessibility.material.preference.AccessibilitySuitePreference
         android:fragment="com.google.android.accessibility.talkback.scripting.NikaAgentFragment"
         android:key="pref_nika_ai_agent"

@@ -72,6 +72,7 @@ object NikaMenuOrder {
     linkedMapOf(
       "i:nika_describe_screen" to R.string.nika_act_describe_screen,
       "i:nika_bme_call" to R.string.nika_act_bme_call,
+      "i:nika_share_screen" to R.string.nika_act_share_screen,
     )
 
   /** Nika 844: Be My Eyes is one of the ways of "Describe": its two items stay only where the person has put them. */
@@ -98,6 +99,17 @@ object NikaMenuOrder {
     val hidden = load(context, HIDDEN_KEY)
     val titles = loadTitles(context)
     var changed = false
+    // Nika 846: the command of the script Nika AI has become an action of Nika: it stays in its place, or waits as before.
+    val oldShare = "t:Поділитися знімком екрана"
+    val newShare = "i:nika_share_screen"
+    val shareAt = order.indexOf(oldShare)
+    if (shareAt >= 0) {
+      if (newShare in order || oldShare in gone) order.removeAt(shareAt) else order[shareAt] = newShare
+      changed = true
+    }
+    if (gone.remove(oldShare)) changed = true
+    if (hidden.remove(oldShare)) save(context, HIDDEN_KEY, hidden)
+    if (titles.remove(oldShare) != null) changed = true
     for ((key, title) in OPTIONAL) {
       if (key !in order && key !in gone) {
         gone.add(key)

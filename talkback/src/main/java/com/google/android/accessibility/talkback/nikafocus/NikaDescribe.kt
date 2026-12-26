@@ -41,10 +41,11 @@ object NikaDescribe {
 
   @JvmStatic fun isAction(value: String?): Boolean = value == NikaOcr.PICTURE || value == NikaOcr.DESCRIBE
 
-  /** True for the older actions: they are shown only where they are chosen already. */
+  /** True for the older actions and for the spare ones of Nika AI (846): they are shown only where they are chosen already. */
   @JvmStatic
   fun isOld(value: String?): Boolean =
-    value == NikaBeMyEyes.ITEM || value == NikaBeMyEyes.SCREEN || value == "DESCRIBE_IMAGE" || value == "SCREEN_OVERVIEW"
+    value == NikaBeMyEyes.ITEM || value == NikaBeMyEyes.SCREEN || value == "DESCRIBE_IMAGE" || value == "SCREEN_OVERVIEW" ||
+      com.google.android.accessibility.talkback.macros.NikaScriptCmds.isSpare(value)
 
   @JvmStatic
   fun how(context: Context): String =

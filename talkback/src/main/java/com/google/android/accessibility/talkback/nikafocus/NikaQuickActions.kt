@@ -35,12 +35,13 @@ object NikaQuickActions {
   const val REMEMBER = "nika_btn_remember"
   const val PRESS = "nika_btn_press"
   const val SHARE_ITEM = "nika_share_item"
+  const val SHARE_SCREEN = "nika_share_screen"
   const val LOCATION = "nika_toggle_location"
   const val NFC = "nika_toggle_nfc"
 
   private const val PREF_BUTTONS = "nika_remembered_buttons"
   private const val MAX_NODES = 3000
-  private val ALL = setOf(SEND, SPACE, EMOJI, SYMBOLS, REMEMBER, PRESS, SHARE_ITEM, LOCATION, NFC)
+  private val ALL = setOf(SEND, SPACE, EMOJI, SYMBOLS, REMEMBER, PRESS, SHARE_ITEM, SHARE_SCREEN, LOCATION, NFC)
 
   private val SPACE_WORDS = setOf("space", "пробіл", "пробел", "прабел", "spacja", "spacebar", "space bar")
 
@@ -59,6 +60,7 @@ object NikaQuickActions {
         REMEMBER -> remember(service)
         PRESS -> pressRemembered(service)
         SHARE_ITEM -> shareItem(service)
+        SHARE_SCREEN -> shareScreen(service)
         LOCATION -> NikaPhoneSwitch.toggle(service, NikaPhoneSwitch.Kind.LOCATION)
         NFC -> NikaPhoneSwitch.toggle(service, NikaPhoneSwitch.Kind.NFC)
       }
@@ -243,6 +245,13 @@ object NikaQuickActions {
       if (picture == null || !share(service, picture, "")) say(service, service.getString(R.string.nika_share_failed))
     }
   }
+
+  /** Nika 846: the picture of the whole screen goes to the list "Share"; it was a command of the script Nika AI. */
+  private fun shareScreen(service: TalkBackService) =
+    NikaShot.take(service, -1, service.mainExecutor) { whole, state ->
+      if (whole == null) say(service, service.getString(NikaBeMyEyes.noPicture(state)))
+      else if (!share(service, whole, "")) say(service, service.getString(R.string.nika_share_failed))
+    }
 
   /** Gives the picture to [app], or shows the list "Share" when it is empty. */
   internal fun share(service: TalkBackService, picture: android.graphics.Bitmap, app: String): Boolean {

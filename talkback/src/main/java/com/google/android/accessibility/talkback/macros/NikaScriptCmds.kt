@@ -41,6 +41,22 @@ object NikaScriptCmds {
 
   @JvmStatic fun valueOf(scriptId: String, commandId: String): String = PREFIX + scriptId + "|" + commandId
 
+  private const val AGENT = "ai-agent"
+
+  /**
+   * Nika 846: the commands of Nika AI that are not needed in the lists: the second start of a task stops it, the picture of the
+   * screen is an action of Nika itself, and the creation is cancelled while it goes on. On a gesture they work as before.
+   */
+  private val SPARE = setOf("agentStop", "shareScreenshot", "cancelPlugin")
+
+  @JvmStatic fun isSpare(value: String?): Boolean = SPARE.any { value == valueOf(AGENT, it) }
+
+  /** The same for the menu; the item that cancels the creation is there while a plugin is being created. */
+  @JvmStatic
+  fun inMenu(scriptId: String, commandId: String): Boolean =
+    scriptId != AGENT || commandId !in SPARE ||
+      (commandId == "cancelPlugin" && com.google.android.accessibility.talkback.nikafocus.NikaPluginWork.active)
+
   /** The commands of the scripts that run now. */
   @JvmStatic
   fun commands(): List<Cmd> =
